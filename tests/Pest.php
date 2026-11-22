@@ -4,8 +4,10 @@ use App\Models\Customer;
 use App\Models\Offer;
 use App\Models\StaffMember;
 use App\Models\Tenant;
+use App\Models\User;
 use App\Models\WorkingHour;
 use App\Tenancy\CurrentTenant;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -26,7 +28,8 @@ pest()->extend(TestCase::class)
  */
 function bookingFixture(array $tenantAttributes = []): array
 {
-    $tenant = Tenant::factory()->create($tenantAttributes);
+    // Professional plan by default: several tests add more staff (the DB enforces plan staff limits).
+    $tenant = Tenant::factory()->create($tenantAttributes + ['plan_code' => 'profesyonel']);
 
     return app(CurrentTenant::class)->run($tenant, function () use ($tenant) {
         $staff = StaffMember::factory()->create(['name' => 'Kadir']);
@@ -41,4 +44,18 @@ function bookingFixture(array $tenantAttributes = []): array
 
         return [$tenant, $staff, $offer, $customer];
     });
+}
+
+/** Signs in as the owner of a new tenant inside the esnaf panel (livewire tests skip panel middleware). */
+function actAsEsnaf(array $tenantAttributes = []): Tenant
+{
+    $tenant = Tenant::factory()->create($tenantAttributes);
+    $owner = User::factory()->create();
+    $owner->tenants()->attach($tenant, ['role' => 'owner']);
+    test()->actingAs($owner);
+    Filament::setCurrentPanel('esnaf');
+    Filament::setTenant($tenant);
+    app(CurrentTenant::class)->set($tenant);
+
+    return $tenant;
 }

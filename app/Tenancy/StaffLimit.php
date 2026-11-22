@@ -6,6 +6,9 @@ use App\Billing\Entitlements;
 use App\Enums\Limit;
 use App\Models\StaffMember;
 use App\Models\Tenant;
+use Closure;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Plan limit on active staff members (inactive ones do not count; null limit = unlimited). */
@@ -30,6 +33,30 @@ final class StaffLimit
             throw ValidationException::withMessages([
                 $field => __('staff.limit_reached', ['limit' => $this->entitlements->limit($tenant, Limit::Staff)]),
             ]);
+        }
+    }
+
+    /**
+     * Run a staff write; if the database refuses it for the plan limit (a concurrent save won
+     * the last seat after our pre-check), report it as the same validation error.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $write
+     * @return T
+     */
+    public function guard(Tenant $tenant, Closure $write, string $field = 'is_active'): mixed
+    {
+        try {
+            return DB::transaction($write); // own savepoint: a refused write must not poison the caller's transaction
+        } catch (QueryException $e) {
+            if (str_contains($e->getMessage(), 'staff_limit_reached')) {
+                throw ValidationException::withMessages([
+                    $field => __('staff.limit_reached', ['limit' => $this->entitlements->limit($tenant, Limit::Staff)]),
+                ]);
+            }
+
+            throw $e;
         }
     }
 

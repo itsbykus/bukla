@@ -5,26 +5,10 @@ use App\Filament\Esnaf\Resources\StaffMembers\Pages\EditStaffMember;
 use App\Filament\Esnaf\Resources\StaffMembers\Pages\ListStaffMembers;
 use App\Models\StaffMember;
 use App\Models\Tenant;
-use App\Models\User;
 use App\Models\WorkingHour;
 use App\Tenancy\CurrentTenant;
-use Filament\Facades\Filament;
 
 use function Pest\Livewire\livewire;
-
-/** Signs in as the owner of a new tenant inside the esnaf panel (livewire tests skip panel middleware). */
-function actAsEsnaf(array $tenantAttributes = []): Tenant
-{
-    $tenant = Tenant::factory()->create($tenantAttributes);
-    $owner = User::factory()->create();
-    $owner->tenants()->attach($tenant, ['role' => 'owner']);
-    test()->actingAs($owner);
-    Filament::setCurrentPanel('esnaf');
-    Filament::setTenant($tenant);
-    app(CurrentTenant::class)->set($tenant);
-
-    return $tenant;
-}
 
 it('creates a staff member with working hours', function () {
     $tenant = actAsEsnaf(['plan_code' => 'standart']);
