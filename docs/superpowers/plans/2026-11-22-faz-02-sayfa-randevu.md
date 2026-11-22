@@ -520,17 +520,17 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
 
   Sayfanın üstünde "Sayfamı görüntüle" linki bulunur.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
   - Kaydedilen tanıtım metni ve linkler herkese açık sayfada görünür.
   - `javascript:alert(1)` linki form hatası verir. Yalnızca `http(s)://` kabul edilir.
   - Tanıtım metnindeki `<script>` sayfada kaçışlı (escaped) görünür.
   - WhatsApp numarası E.164'e çevrilir. Geçersiz numara form hatası verir.
   - Saat aralığı adımı 7 seçilemez.
   - Randevu ayarları kaydedilince `AvailabilityService` sonucu değişir (min notice).
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=EditPageTest` → FAIL
-- [ ] **Step 3: Kodu yaz.**
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Commit.** `feat: esnaf paneli "Sayfam" (bio içerikleri ve randevu ayarları)`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=EditPageTest` → FAIL
+- [x] **Step 3: Kodu yaz.**
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Commit.** `feat: esnaf paneli "Sayfam" (bio içerikleri ve randevu ayarları)`
 
 ---
 
