@@ -2,6 +2,7 @@
 
 use App\Models\Tenant;
 use App\Tenancy\BelongsToTenant;
+use App\Tenancy\CrossTenantWrite;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\MissingTenantContext;
 use App\Tenancy\Rls;
@@ -50,3 +51,22 @@ it('fills tenant_id from the current tenant', function () {
 it('refuses to create without a tenant context', function () {
     RlsProbe::create(['v' => 'x']);
 })->throws(MissingTenantContext::class);
+
+it('refuses a preset tenant_id that differs from the current tenant', function () {
+    app(CurrentTenant::class)->set($this->a);
+
+    RlsProbe::create(['v' => 'x', 'tenant_id' => $this->b->id]);
+})->throws(CrossTenantWrite::class);
+
+it('accepts a preset tenant_id equal to the current tenant', function () {
+    app(CurrentTenant::class)->set($this->a);
+
+    expect(RlsProbe::create(['v' => 'x', 'tenant_id' => $this->a->id])->tenant_id)->toBe($this->a->id);
+});
+
+it('refuses to move a row to another tenant', function () {
+    app(CurrentTenant::class)->set($this->a);
+    $row = RlsProbe::create(['v' => 'x']);
+
+    $row->update(['tenant_id' => $this->b->id]);
+})->throws(CrossTenantWrite::class);

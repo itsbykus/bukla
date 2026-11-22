@@ -48,6 +48,33 @@ final class CurrentTenant
         }
     }
 
+    /** @var list<Tenant|null> */
+    private array $suspended = [];
+
+    /**
+     * Park the current context (e.g. before a queued job runs) so the job starts clean.
+     */
+    public function suspend(): void
+    {
+        $this->suspended[] = $this->tenant;
+        $this->clear();
+    }
+
+    /**
+     * Restore the context parked by the matching suspend().
+     */
+    public function resume(): void
+    {
+        if ($this->suspended === []) {
+            $this->clear();
+
+            return;
+        }
+
+        $previous = array_pop($this->suspended);
+        $previous ? $this->set($previous) : $this->clear();
+    }
+
     private function writeSetting(string $value): void
     {
         DB::select("select set_config('app.tenant_id', ?, false)", [$value]);
