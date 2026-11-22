@@ -1,9 +1,12 @@
-# Proje: Randevu + Mağaza Platformu (çalışma adı "platform")
+# Proje: Bukla (randevu + mağaza platformu)
 
 ## Önce oku
 - Tasarım: `docs/superpowers/specs/2026-11-22-randevu-magaza-platformu-design.md`
 - Yol haritası ve çalışma kuralları: `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md`
 - Durum: `docs/superpowers/PROGRESS.md`
+
+## Marka
+- Arayüz, metin ve tasarımla ilgili her işte önce `docs/brand/README.md` ve `docs/brand/MARKA-KITABI.md` dosyalarını oku. Renk, boşluk, köşe ve gölge değerlerini kodda sabit yazma; `docs/brand/tokens.css` değişkenlerini kullan. Ürün adı "Bukla"dır.
 
 ## Kurallar (kullanıcı kararı)
 - **Faz kapısı:** Her faz sonunda DUR, özet ver, onay iste. Kullanıcı "devam" demeden sonraki faza geçme. Yeni fazın ayrıntılı planı faz başında writing-plans ile yazılır.
