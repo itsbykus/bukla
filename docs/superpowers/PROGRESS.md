@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
 - **Faz durumu:** uygulanıyor (Native). Marka dalı birleştirildi.
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
-- **Son tamamlanan görev:** Faz 2 Task 6 (personel + hizmet ekranları)
-- **Sıradaki adım:** Faz 2 Task 7 / Step 1 (randevu + müşteri panel testleri)
-- **Son commit:** a9ffa6b
+- **Son tamamlanan görev:** Faz 2 Task 7 (randevu + müşteri ekranları)
+- **Sıradaki adım:** Faz 2 Task 8 / Step 1 (herkese açık sayfa testleri)
+- **Son commit:** 6db4016
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
 ## Fazlar

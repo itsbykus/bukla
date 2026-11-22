@@ -421,17 +421,17 @@ it('refuses a location the offer does not support', fn () => /* in_person-only +
 **Interfaces:**
 - Consumes: `BookAppointment`, `AvailabilityService` (Task 3–4)
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
   - Liste kiracının saat diliminde `04.01.2027 09:00` gösterir.
   - "İptal et" durumu `cancelled` yapar ve o saati yeniden müsait hale getirir (`AvailabilityService` ile doğrulanır).
   - "Gelmedi" sadece başlamış randevularda görünür.
   - Elle oluşturulan randevu 30 dakika sonrası için bile kabul edilir.
   - Dolu saate elle oluşturma form hatası verir, 500 vermez.
   - Başka kiracının randevusu görünmez.
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=AppointmentResourceTest` → FAIL
-- [ ] **Step 3: Kodu yaz.**
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Commit.** `feat: esnaf paneli randevu ve müşteri ekranları`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=AppointmentResourceTest` → FAIL
+- [x] **Step 3: Kodu yaz.**
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Commit.** `feat: esnaf paneli randevu ve müşteri ekranları`
 
 ---
 
