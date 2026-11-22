@@ -191,7 +191,7 @@ Tenant oluşturan testlerde artık FK geçerli olduğu için `PlanSeeder` gereki
   - `AppointmentStatus`: `pending_payment, confirmed, completed, no_show, cancelled`
   - `Appointment::ACTIVE_STATUSES` = iptal hariç hepsi.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
 
 ```php
 it('blocks overlapping appointments for the same staff member at the database level', function () {
@@ -219,10 +219,10 @@ it('rejects working hours that end before they start', function () { /* QueryExc
 
 `bookingFixture()` yardımcısı tests/Pest.php'ye eklenir. Bir kiracı, bir personel (Pzt–Cmt 09:00–18:00), 30 dakikalık bir hizmet ve bir müşteri oluşturur ve `[$tenant, $staff, $offer, $customer]` döndürür.
 
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=BookingSchemaTest` → FAIL
-- [ ] **Step 3: Kodu yaz.** Migration, enum'lar, modeller (`BelongsToTenant`, cast'ler, ilişkiler) ve factory'ler. Pivot tablonun tenant_id'si, `belongsToMany(...)->withPivotValue('tenant_id', fn () => CurrentTenant::id())` ile doldurulur, Laravel 13'te desteklenmiyorsa özel pivot modeliyle.
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → tüm testler PASS (RlsCoverageTest dahil)
-- [ ] **Step 5: Commit.** `feat: randevu veri modeli (personel, saatler, teklifler, müşteriler, randevular) ve çakışma kısıtı`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=BookingSchemaTest` → FAIL
+- [x] **Step 3: Kodu yaz.** Migration, enum'lar, modeller (`BelongsToTenant`, cast'ler, ilişkiler) ve factory'ler. Pivot tablonun tenant_id'si, `belongsToMany(...)->withPivotValue('tenant_id', fn () => CurrentTenant::id())` ile doldurulur, Laravel 13'te desteklenmiyorsa özel pivot modeliyle.
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → tüm testler PASS (RlsCoverageTest dahil)
+- [x] **Step 5: Commit.** `feat: randevu veri modeli (personel, saatler, teklifler, müşteriler, randevular) ve çakışma kısıtı`
 
 ---
 
