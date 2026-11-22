@@ -85,6 +85,11 @@ class Tenant extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function payoutProfile(): HasOne
+    {
+        return $this->hasOne(PayoutProfile::class);
+    }
+
     public function profile(): HasOne
     {
         return $this->hasOne(TenantProfile::class);

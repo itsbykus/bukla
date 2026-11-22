@@ -8,6 +8,7 @@ use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Times are UTC; blocked_until = ends_at + buffer (what the overlap constraint uses). */
 class Appointment extends Model
@@ -16,7 +17,7 @@ class Appointment extends Model
 
     protected $fillable = [
         'staff_member_id', 'offer_id', 'customer_id', 'booked_name', 'starts_at', 'ends_at', 'blocked_until',
-        'status', 'location', 'price_minor', 'currency', 'notes',
+        'status', 'location', 'price_minor', 'currency', 'notes', 'hold_expires_at', 'cancellation_reason',
     ];
 
     protected function casts(): array
@@ -25,10 +26,16 @@ class Appointment extends Model
             'starts_at' => 'immutable_datetime',
             'ends_at' => 'immutable_datetime',
             'blocked_until' => 'immutable_datetime',
+            'hold_expires_at' => 'immutable_datetime',
             'status' => AppointmentStatus::class,
             'location' => LocationMode::class,
             'price_minor' => 'integer',
         ];
+    }
+
+    public function order(): HasOne
+    {
+        return $this->hasOne(Order::class);
     }
 
     public function staffMember(): BelongsTo

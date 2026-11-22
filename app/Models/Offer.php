@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\LocationMode;
 use App\Enums\OfferType;
 use App\Enums\PaymentMode;
+use App\Support\Money;
 use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ class Offer extends Model
 
     protected $fillable = [
         'type', 'name', 'description', 'category', 'image_path', 'price_minor', 'compare_at_price_minor',
-        'currency', 'duration_minutes', 'buffer_minutes', 'location_mode', 'payment_mode', 'deposit_minor',
+        'currency', 'duration_minutes', 'buffer_minutes', 'location_mode', 'payment_mode', 'deposit_minor', 'deposit_bps',
         'is_active', 'sort',
     ];
 
@@ -38,6 +39,7 @@ class Offer extends Model
             'duration_minutes' => 'integer',
             'buffer_minutes' => 'integer',
             'deposit_minor' => 'integer',
+            'deposit_bps' => 'integer',
             'is_active' => 'boolean',
             'sort' => 'integer',
         ];
@@ -56,6 +58,20 @@ class Offer extends Model
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);
+    }
+
+    /** What the customer pays at booking: full price, the deposit (fixed or a share of the price), or nothing. */
+    public function amountDueNow(): Money
+    {
+        $price = Money::of($this->price_minor, $this->currency);
+
+        return match ($this->payment_mode) {
+            PaymentMode::Full => $price,
+            PaymentMode::Deposit => $this->deposit_minor !== null
+                ? Money::of($this->deposit_minor, $this->currency)
+                : $price->percentage((int) $this->deposit_bps),
+            default => Money::of(0, $this->currency),
+        };
     }
 
     public function isBookableService(): bool

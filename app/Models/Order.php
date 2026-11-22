@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\OrderStatus;
+use App\Enums\PayoutStatus;
+use App\Support\Money;
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** One paid offer (no basket). Amounts in minor units; amount = commission + to_tenant. */
+class Order extends Model
+{
+    use BelongsToTenant, HasFactory, HasUlids;
+
+    protected $fillable = [
+        'offer_id', 'appointment_id', 'customer_id', 'status', 'amount_minor', 'total_minor', 'currency',
+        'commission_bps', 'commission_minor', 'to_tenant_minor', 'provider_fee_minor', 'refunded_minor',
+        'provider', 'provider_token', 'provider_payment_id', 'provider_transaction_id',
+        'payout_status', 'payout_approved_at', 'consent_version', 'consent_text', 'consented_at', 'consent_ip',
+        'paid_at', 'failure_reason',
+    ];
+
+    protected $attributes = ['status' => 'pending', 'payout_status' => 'none', 'refunded_minor' => 0];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => OrderStatus::class,
+            'payout_status' => PayoutStatus::class,
+            'amount_minor' => 'integer',
+            'total_minor' => 'integer',
+            'commission_bps' => 'integer',
+            'commission_minor' => 'integer',
+            'to_tenant_minor' => 'integer',
+            'provider_fee_minor' => 'integer',
+            'refunded_minor' => 'integer',
+            'payout_approved_at' => 'immutable_datetime',
+            'consented_at' => 'immutable_datetime',
+            'paid_at' => 'immutable_datetime',
+        ];
+    }
+
+    public function amount(): Money
+    {
+        return Money::of($this->amount_minor, $this->currency);
+    }
+
+    public function appointment(): BelongsTo
+    {
+        return $this->belongsTo(Appointment::class);
+    }
+
+    public function offer(): BelongsTo
+    {
+        return $this->belongsTo(Offer::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(Refund::class);
+    }
+}
