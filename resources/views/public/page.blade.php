@@ -51,5 +51,7 @@
                 {{ __('bukla.built_with', ['brand' => mb_strtolower(config('bukla.name'))]) }}
             </footer>
         @endif
+
+        <livewire:booking-sheet :tenant-id="$tenant->id" />
     </div>
 </x-public.layout>

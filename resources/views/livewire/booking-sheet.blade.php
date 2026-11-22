@@ -1,0 +1,91 @@
+{{-- Bottom sheet on phones, centred dialog on wider screens. Never leaves the page. --}}
+<div x-data="{ open: @entangle('open') }" x-on:keydown.escape.window="open = false">
+    <div x-show="open" x-cloak class="fixed inset-0 z-40 bg-ink/40" x-on:click="open = false" aria-hidden="true"></div>
+
+    <div x-show="open" x-cloak role="dialog" aria-modal="true" aria-labelledby="booking-title"
+         class="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90vh] max-w-[480px] flex-col gap-4 overflow-y-auto rounded-t-lg bg-surface-raised p-4 shadow-sheet sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-lg"
+         x-transition:enter="transition ease-out duration-[240ms] motion-reduce:transition-none"
+         x-transition:enter-start="translate-y-full sm:translate-y-0 sm:opacity-0">
+
+        <div class="flex items-start justify-between gap-3">
+            <h2 id="booking-title" class="heading m-0">{{ $offer?->name ?? __('booking.title') }}</h2>
+            <button type="button" class="bk-btn bk-btn-ghost bk-btn-sm" x-on:click="open = false" aria-label="{{ __('booking.close') }}">✕</button>
+        </div>
+
+        @if ($error)
+            <p class="body m-0 rounded-sm bg-lokum p-3" role="alert">{{ $error }}</p>
+        @endif
+
+        @if ($offer && $step === 'pick')
+            <p class="small m-0 text-ink-muted">
+                {{ __('public.duration', ['minutes' => $offer->duration_minutes]) }} ·
+                {{ App\Support\Money::of($offer->price_minor, $offer->currency)->format(app()->getLocale()) }}
+            </p>
+
+            @if ($staffOptions->count() > 1)
+                <label class="flex flex-col gap-1">
+                    <span class="label">{{ __('booking.staff') }}</span>
+                    <select wire:model.live="staffId" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
+                        <option value="">{{ __('booking.anyone') }}</option>
+                        @foreach ($staffOptions as $member)
+                            <option value="{{ $member->id }}">{{ $member->name }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            @endif
+
+            <div class="flex gap-2 overflow-x-auto pb-1" role="radiogroup" aria-label="{{ __('booking.day') }}">
+                @foreach ($dates as $day)
+                    <button type="button" role="radio" aria-checked="{{ $date === $day['date'] ? 'true' : 'false' }}"
+                            @disabled(! $day['available'])
+                            wire:click="$set('date', '{{ $day['date'] }}')"
+                            @class(['bk-slot shrink-0 px-3', 'is-on' => $date === $day['date'], 'is-full' => ! $day['available']])>{{ $day['label'] }}</button>
+                @endforeach
+            </div>
+
+            @if ($times === [])
+                <p class="body m-0 text-ink-muted">{{ __('booking.no_times') }}</p>
+            @else
+                <x-bukla.time-slots :slots="$times" :value="$time" wire-model="time" />
+            @endif
+
+            @if ($allowsBoth)
+                <div class="flex gap-2" role="radiogroup" aria-label="{{ __('booking.where') }}">
+                    @foreach (['in_person', 'online'] as $mode)
+                        <button type="button" role="radio" aria-checked="{{ $location === $mode ? 'true' : 'false' }}"
+                                wire:click="$set('location', '{{ $mode }}')"
+                                @class(['bk-btn bk-btn-sm', 'bk-btn-primary' => $location === $mode, 'bk-btn-secondary' => $location !== $mode])>{{ __('public.locations.'.$mode) }}</button>
+                    @endforeach
+                </div>
+            @endif
+
+            @error('time') <p class="small m-0 text-danger">{{ $message }}</p> @enderror
+            <x-bukla.button block wire:click="next">{{ __('booking.continue') }}</x-bukla.button>
+        @endif
+
+        @if ($offer && $step === 'details')
+            <p class="body m-0">{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->translatedFormat('j F l') }}, {{ str_replace(':', '.', (string) $time) }}</p>
+            <label class="flex flex-col gap-1">
+                <span class="label">{{ __('booking.name') }}</span>
+                <input type="text" wire:model="name" autocomplete="name" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
+                @error('name') <span class="small text-danger">{{ $message }}</span> @enderror
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="label">{{ __('booking.phone') }}</span>
+                <input type="tel" wire:model="phone" autocomplete="tel" inputmode="tel" placeholder="0532 123 45 67" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
+                @error('phone') <span class="small text-danger">{{ $message }}</span> @enderror
+            </label>
+            <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ __('booking.confirm') }}</x-bukla.button>
+            <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+        @endif
+
+        @if ($step === 'done' && $summary)
+            <div class="flex flex-col gap-2">
+                <p class="heading m-0">{{ __('booking.done') }}</p>
+                <p class="body m-0">{{ $summary['offer'] }} · {{ $summary['when'] }}</p>
+                <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
+                <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>
+            </div>
+        @endif
+    </div>
+</div>

@@ -98,3 +98,11 @@ it('leaves no RLS bypass or foreign tenant context behind for the page', functio
     expect(Rls::isBypassed())->toBeFalse()
         ->and(app(CurrentTenant::class)->id())->toBe($tenant->id);
 });
+
+// Blade directives inside component attributes are not compiled; they must never reach the browser.
+it('sends no uncompiled Blade directives to the browser', function () {
+    $tenant = publicTenant(offers: 1);
+    app(CurrentTenant::class)->run($tenant, fn () => Offer::query()->update(['category' => 'Kesim']));
+
+    $this->get('/kadirberber/magaza')->assertOk()->assertDontSee('@js(', false)->assertDontSee('@php', false);
+});

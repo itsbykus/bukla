@@ -16,7 +16,7 @@
         <div class="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="{{ __('public.all') }}">
             <x-bukla.button size="sm" variant="secondary" x-on:click="cat = null" x-bind:aria-pressed="(cat === null).toString()">{{ __('public.all') }}</x-bukla.button>
             @foreach ($categories as $category)
-                <x-bukla.button size="sm" variant="secondary" x-on:click="cat = @js($category)" x-bind:aria-pressed="(cat === @js($category)).toString()">{{ $category }}</x-bukla.button>
+                <x-bukla.button size="sm" variant="secondary" x-on:click="cat = {{ \Illuminate\Support\Js::from($category) }}" x-bind:aria-pressed="(cat === {{ \Illuminate\Support\Js::from($category) }}).toString()">{{ $category }}</x-bukla.button>
             @endforeach
         </div>
     @endif
