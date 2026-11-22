@@ -18,19 +18,6 @@ use Illuminate\Support\Carbon;
 
 use function Pest\Livewire\livewire;
 
-/** Monday 2027-01-04 09:00 Istanbul; paid tenant; ₺450 full-payment service. */
-function paidFixture(array $tenantAttributes = []): array
-{
-    Carbon::setTestNow('2027-01-04 06:00:00');
-    $fx = bookingFixture($tenantAttributes);
-    app(CurrentTenant::class)->run($fx[0], function () use ($fx) {
-        PayoutProfile::factory()->active()->create();
-        $fx[2]->update(['price_minor' => 45000, 'payment_mode' => 'full']);
-    });
-
-    return $fx;
-}
-
 function bookPaid(array $fx, string $utc = '2027-01-04 08:00:00', string $phone = '+905321234567', ?bool $collect = null): Appointment
 {
     [$tenant, , $offer] = $fx;

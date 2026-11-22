@@ -75,8 +75,29 @@
                 <input type="tel" wire:model="phone" autocomplete="tel" inputmode="tel" placeholder="0532 123 45 67" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
                 @error('phone') <span class="small text-danger">{{ $message }}</span> @enderror
             </label>
-            <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ __('booking.confirm') }}</x-bukla.button>
+            <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ $amountNow && ! $amountNow->isZero() ? __('booking.continue') : __('booking.confirm') }}</x-bukla.button>
             <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+        @endif
+
+        @if ($offer && $step === 'consent')
+            <p class="body m-0">{{ __('booking.consent.intro') }}</p>
+            {{-- Plain text, always escaped here (the same text is stored on the order). --}}
+            <div class="small max-h-48 overflow-y-auto whitespace-pre-wrap rounded-sm border border-line bg-surface-sunken p-3" tabindex="0" aria-label="{{ __('booking.consent.title') }}">{{ $consentText }}</div>
+            <label class="flex items-start gap-2">
+                <input type="checkbox" wire:model="consent" class="mt-1 size-5 accent-bukla">
+                <span class="body">{{ __('booking.consent.accept') }}</span>
+            </label>
+            @error('consent') <p class="small m-0 text-danger">{{ $message }}</p> @enderror
+            <x-bukla.button block wire:click="pay" wire:loading.attr="disabled">
+                {{ $isDeposit ? __('booking.pay_deposit', ['amount' => $amountNow->format(app()->getLocale())]) : __('booking.pay', ['amount' => $amountNow->format(app()->getLocale())]) }}
+            </x-bukla.button>
+            <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+        @endif
+
+        @if ($step === 'pay' && $checkoutHtml)
+            <p class="small m-0 text-ink-muted">{{ __('booking.paying', ['minutes' => config('payments.hold_minutes')]) }}</p>
+            @include('payments.embedded-form', ['html' => $checkoutHtml])
+            <x-bukla.button variant="ghost" block wire:click="cancelPayment">{{ __('booking.cancel_payment') }}</x-bukla.button>
         @endif
 
         @if ($step === 'done' && $summary)

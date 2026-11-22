@@ -2,6 +2,7 @@
 
 use App\Models\Customer;
 use App\Models\Offer;
+use App\Models\PayoutProfile;
 use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
@@ -12,6 +13,7 @@ use App\Support\Money;
 use App\Tenancy\CurrentTenant;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -89,4 +91,17 @@ function fakeCheckoutRequest(string $orderId = '01ORDER'): CheckoutRequest
         buyer: new Buyer('1', 'Zeynep', 'Kaya', 'noreply@bukla.app', '+905321234567', 'Moda', '127.0.0.1'),
         callbackUrl: 'https://bukla.test/odeme/donus',
     );
+}
+
+/** Monday 2027-01-04 09:00 Istanbul; paid tenant; ₺450 full-payment service. */
+function paidFixture(array $tenantAttributes = []): array
+{
+    Carbon::setTestNow('2027-01-04 06:00:00');
+    $fx = bookingFixture($tenantAttributes);
+    app(CurrentTenant::class)->run($fx[0], function () use ($fx) {
+        PayoutProfile::factory()->active()->create();
+        $fx[2]->update(['price_minor' => 45000, 'payment_mode' => 'full']);
+    });
+
+    return $fx;
 }

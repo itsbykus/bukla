@@ -9,10 +9,16 @@ use App\Booking\SlotNotOffered;
 use App\Booking\SlotTaken;
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
+use App\Enums\PaymentMode;
 use App\Models\Appointment;
 use App\Models\Offer;
+use App\Models\Order;
 use App\Models\StaffMember;
 use App\Models\Tenant;
+use App\Payments\Checkout\ConsentDocuments;
+use App\Payments\Checkout\StartCheckout;
+use App\Payments\PaymentProviderError;
+use App\Payments\ReleaseExpiredHolds;
 use App\Support\PhoneNumber;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
@@ -51,8 +57,17 @@ class BookingSheet extends Component
 
     public string $phone = '';
 
-    /** pick → details → done */
+    /** Unpaid: pick → details → done. Paid (Faz 3): pick → details → consent → pay → (return) done. */
     public string $step = 'pick';
+
+    public bool $consent = false;
+
+    #[Locked]
+    public ?string $orderId = null;
+
+    /** The provider's form markup, rendered unescaped: locked so the browser can never set it. */
+    #[Locked]
+    public ?string $checkoutHtml = null;
 
     public ?string $error = null;
 
@@ -83,7 +98,7 @@ class BookingSheet extends Component
     #[On('open-booking')]
     public function openFor(int $offerId): void
     {
-        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'error', 'summary']);
+        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml']);
         $this->step = 'pick';
         $this->open = true;
 
@@ -160,33 +175,94 @@ class BookingSheet extends Component
         }
 
         $offer = $this->offer();
+        if ($offer !== null && $offer->payment_mode !== PaymentMode::Unpaid) {
+            // Paid: show the texts first; the time is held only once the customer chooses to pay.
+            $this->consent = false;
+            $this->error = null;
+            $this->step = 'consent';
+
+            return;
+        }
+
+        $appointment = $this->attemptBooking($booking);
+        if ($appointment === null) {
+            return;
+        }
+
+        $this->showDone($appointment);
+    }
+
+    public function pay(BookAppointment $booking, StartCheckout $start, ConsentDocuments $documents): void
+    {
+        $this->validate(['consent' => ['accepted']], ['consent.accepted' => __('booking.errors.consent')]);
+
+        $appointment = $this->attemptBooking($booking);
+        if ($appointment === null) {
+            return;
+        }
+
+        $offer = $appointment->offer;
+        $text = $documents->render($this->tenant, $offer, $appointment->starts_at, $offer->amountDueNow());
+
+        try {
+            ['order' => $order, 'session' => $session] = $start->handle($appointment, $text, (string) request()->ip());
+        } catch (PaymentProviderError) {
+            $this->error = __('booking.errors.payment_unavailable');
+            $this->step = 'consent';
+
+            return;
+        }
+
+        $this->orderId = $order->id;
+        $this->checkoutHtml = $session->formHtml;
+        $this->error = null;
+        $this->step = 'pay';
+    }
+
+    public function cancelPayment(ReleaseExpiredHolds $holds): void
+    {
+        $order = $this->orderId ? Order::query()->with('appointment')->find($this->orderId) : null;
+        if ($order?->appointment) {
+            $holds->release($order->appointment);
+        }
+
+        $this->reset(['orderId', 'checkoutHtml', 'consent', 'time']);
+        $this->step = 'pick';
+    }
+
+    /** Re-checks offer and staff, then books (paid offers are held as pending payment). */
+    private function attemptBooking(BookAppointment $booking): ?Appointment
+    {
+        $offer = $this->offer();
         // A chosen staff member who is gone must not silently become "anyone".
         $staff = $this->staffId ? $this->chosenStaff() : null;
         if ($offer === null || ($this->staffId && $staff === null)) {
             $this->staffId = null;
             $this->failBack(__('booking.errors.unavailable'));
 
-            return;
+            return null;
         }
 
         try {
-            $appointment = $booking->handle(
+            return $booking->handle(
                 $offer,
                 $staff,
                 CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(),
-                new CustomerData(trim($this->name), $phone),
+                new CustomerData(trim($this->name), PhoneNumber::normalize($this->phone)),
                 LocationMode::from($this->location),
             );
         } catch (SlotTaken) {
             $this->failBack(__('booking.errors.taken'));
-
-            return;
         } catch (SlotNotOffered $e) {
             $this->failBack($e->reason === SlotNotOffered::OFFER ? __('booking.errors.unavailable') : __('booking.errors.taken'));
-
-            return;
         }
 
+        return null;
+    }
+
+    private function showDone(Appointment $appointment): void
+    {
+        $offer = $appointment->offer;
         $local = $appointment->starts_at->setTimezone($this->tenant->timezone)->locale(app()->getLocale());
         $this->summary = [
             'offer' => $offer->name,
@@ -208,6 +284,11 @@ class BookingSheet extends Component
             'dates' => $offer ? $this->dates() : [],
             'times' => $offer && $this->date ? $this->slots($offer) : [],
             'allowsBoth' => $offer?->location_mode === LocationMode::Both,
+            'amountNow' => $offer?->amountDueNow(),
+            'isDeposit' => $offer?->payment_mode === PaymentMode::Deposit,
+            'consentText' => $offer && $this->step === 'consent' && $this->date && $this->time
+                ? app(ConsentDocuments::class)->render($this->tenant, $offer, CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(), $offer->amountDueNow())
+                : null,
         ]);
     }
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Tenancy\SlugGenerator;
@@ -11,6 +12,9 @@ Route::get('/', function () {
 });
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
+
+// iyzico posts the customer's browser back here after the payment form (Faz 3).
+Route::post('/odeme/donus', PaymentReturnController::class)->name('payment.return');
 
 // Brand component preview (docs/brand). Local development only.
 Route::get('/_bukla', function () {

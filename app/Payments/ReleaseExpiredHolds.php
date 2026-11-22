@@ -37,6 +37,17 @@ final class ReleaseExpiredHolds
         return $released;
     }
 
+    /** Frees one hold now (customer gave up, or the provider could not open the form). */
+    public function release(Appointment $appointment, OrderStatus $orderStatus = OrderStatus::Expired, ?string $failureReason = null): void
+    {
+        DB::transaction(function () use ($appointment, $orderStatus, $failureReason) {
+            Order::query()->where('appointment_id', $appointment->id)->where('status', OrderStatus::Pending)
+                ->update(array_filter(['status' => $orderStatus, 'failure_reason' => $failureReason]));
+            Appointment::query()->whereKey($appointment->id)->where('status', AppointmentStatus::PendingPayment)
+                ->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => 'hold_expired', 'hold_expires_at' => null]);
+        });
+    }
+
     private function releaseInCurrentTenant(CarbonImmutable $now): int
     {
         return DB::transaction(function () use ($now) {
