@@ -1,0 +1,15 @@
+# Proje: Randevu + Mağaza Platformu (çalışma adı "platform")
+
+## Önce oku
+- Tasarım: `docs/superpowers/specs/2026-11-22-randevu-magaza-platformu-design.md`
+- Yol haritası ve çalışma kuralları: `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md`
+- Durum: `docs/superpowers/PROGRESS.md`
+
+## Kurallar (kullanıcı kararı)
+- **Faz kapısı:** Her faz sonunda DUR, özet ver, onay iste. Kullanıcı "devam" demeden sonraki faza geçme. Yeni fazın ayrıntılı planı faz başında writing-plans ile yazılır.
+- **"Kaldığın yerden devam et":** PROGRESS.md → aktif plan dosyası → `git status` + `git log -3` → yarım değişiklik varsa incele ve testleri çalıştır → ilk `[ ]` adımdan devam et.
+- Biten her adımın kutusunu `[x]` yap. Biten her görevden sonra yerel commit at ve PROGRESS.md'yi güncelle.
+- **GitHub yok (MVP'ye kadar):** remote ekleme, push yapma. MVP'de `v1.0.0` etiketiyle GitHub'a yüklenir. Ondan sonra main'e push → testler → Coolify otomatik deploy.
+- n8n, Supabase, Cloudflare kullanılmaz.
+- Gizli değerler: `~/.secrets/anahtarlar.env` okunmaz. Gerekenler komutla `.env`'ye kopyalanır. `.env` git dışında kalır, adlar `.env.example`'da tutulur.
+- Kullanıcıyla Türkçe konuş.

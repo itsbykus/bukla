@@ -1,0 +1,64 @@
+# Randevu + Mağaza Platformu: Yol Haritası (MVP v1.0.0'a kadar)
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+- **Goal:** Tasarım dokümanındaki platformu fazlar halinde, her fazın sonunda kullanıcı onayı alarak MVP (v1.0.0) seviyesine getirmek.
+- **Architecture:** Tek parça Laravel uygulaması ve PostgreSQL. Çok kiracılı yapı iki katmanla korunur: Eloquent global scope ve PostgreSQL RLS. Superadmin ve esnaf panelleri Filament ile, herkese açık sayfalar Blade + Livewire ile yapılır. Arka plan işleri Laravel kuyruğu ve zamanlayıcısıyla yürür. Üretim ortamı Hetzner ve Coolify.
+- **Tech Stack:** PHP 8.4, Laravel (güncel kararlı), PostgreSQL 17, Filament (güncel kararlı, v4+), Livewire/Alpine, Pest, iyzico, Meta WhatsApp Cloud API, S3 uyumlu depolama (Hetzner Object Storage).
+- **Spec:** `docs/superpowers/specs/2026-11-22-randevu-magaza-platformu-design.md`
+
+## Çalışma kuralları (kullanıcı kararı, her faz için geçerli)
+
+1. **Faz kapısı:** Her fazın sonunda çalışma **durur**. Faz özeti verilir ve kullanıcıdan onay istenir. Kullanıcı **"devam"** demeden sonraki faza geçilmez.
+2. **Faz planı faz başında yazılır:** Bu dosya fazların hedefini ve kapsamını tanımlar. Ayrıntılı görev planı (`2026-11-22-faz-NN-*.md`), o faz başladığında, önceki fazın gerçek kodu üzerinden writing-plans ile yazılır. İstisna: Faz 1'in planı hazır.
+3. **Kaldığı yerden devam:** Durum `docs/superpowers/PROGRESS.md` dosyasında tutulur. Elektrik kesintisi, kredi bitmesi ya da kullanım limiti gibi durumlarda kayıp olmaması için:
+   - Biten her adımın plan dosyasındaki kutusu `[x]` yapılır.
+   - Biten her görevden sonra yerel commit atılır ve `PROGRESS.md` güncellenir.
+   - Kullanıcı **"kaldığın yerden devam et"** dediğinde şu sıra izlenir:
+     1. `PROGRESS.md` okunur.
+     2. Aktif plan dosyası okunur.
+     3. `git status` ve `git log -3` çalıştırılır.
+     4. Commit edilmemiş değişiklik varsa incelenir ve testleri çalıştırılır. Yarım kalan adım ya tamamlanır ya da geri alınıp yeniden yapılır.
+     5. İlk işaretlenmemiş adımdan devam edilir.
+4. **Git yalnızca yerelde:** MVP hazır olana kadar hiçbir şey GitHub'a ya da başka bir uzak depoya gönderilmez. Remote eklenmez, push yapılmaz. Her fazın sonunda yerel etiket atılır: `faz-NN-tamam`.
+5. **Yayın:** MVP bitince (Faz 9) GitHub'da depo açılır ve `v1.0.0` etiketiyle push edilir. Bundan sonra `main` dalına gelen her değişiklik üretim ortamına otomatik yansır.
+6. **n8n, Supabase ve Cloudflare kullanılmaz.**
+7. **Gizli bilgiler:** Anahtarlar `~/.secrets/anahtarlar.env` dosyasından **sadece gerekenler**, komutla projenin `.env` dosyasına kopyalanır. Değerler okunmaz ve ekrana yazdırılmaz. `.env` git'e girmez. Değişken adları değersiz olarak `.env.example`'a yazılır.
+
+## Kullanıcının paralel yürüteceği işler (kod dışı)
+
+Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `PROGRESS.md`'de izlenir.
+
+- [ ] Meta Business doğrulaması ve **Tech Provider** başvurusu (WhatsApp Embedded Signup v4 + coexistence için)
+- [ ] iyzico pazaryeri başvurusu. iyzico'ya sorulacaklar:
+  - Bireysel alt üye onay koşulları
+  - Pazaryeri modelinde tekrarlı çekim (üyelik teklifleri)
+  - Gerçek komisyon oranları
+- [ ] Marka adı ve alan adı. O zamana kadar kodda yapılandırmadan okunan "platform" adı kullanılır.
+- [ ] Avukat: mesafeli satış, aydınlatma metni, kullanım şartları ve veri işleme sözleşmesi şablonları (Faz 8'den önce)
+
+## Fazlar
+
+| Faz | Ad | Kapsam (spec bölümü) | Faz sonunda çalışan şey |
+|---|---|---|---|
+| 1 | Temel | Ortam, Laravel iskeleti, para tipi, çok kiracılı yapı + RLS, kullanıcı/rol/giriş, iki Filament paneli, çok dil + meslek terimleri, paketler + özellik açma, superadmin iskeleti (§5, §11, §12-superadmin iskeleti, §13) | Esnaf kayıt olur ve kendi paneline girer, başkasınınkine giremez. Superadmin esnafları ve paketleri yönetir. Fiyatlar panelden değişir |
+| 2 | Esnaf sayfası + randevu motoru | Personel, çalışma saatleri, hizmetler; müsaitlik hesabı; Bio/Mağaza sayfası (üstte sabit düğme, varsayılan Bio), `/{slug}` ve `/{slug}/magaza`, alt alan adı; randevu penceresi; ödemesiz randevu (§6, §8) | Müşteri esnaf sayfasından ödemesiz randevu alabilir. Çakışmalar engellenir |
+| 3 | Ödeme | Sağlayıcıdan bağımsız ödeme arayüzü + iyzico pazaryeri: alt üye kaydı, tahsilat (tam ödeme/kapora), kesinti (iyzico dahil, paket oranı), iade, aktarım; 10 dk saat rezervi; mesafeli satış onayı; platform abonelik tahsilatı + yıllık plan (§7, §10, §11) | iyzico test ortamında kapora/tam ödemeli randevu ve paket ücreti tahsil edilir, kesinti doğru hesaplanır |
+| 4 | Müşteri akışı | OTP (gönderici arayüzü; WhatsApp sürücüsü Faz 5'te, şimdilik log/e-posta sürücüsü), "Randevularım" (imzalı link), iptal/erteleme kuralları, seans paketleri ve bakiye, dijital dosya satışı + süreli link (§7) | Müşteri hesapsız alışveriş yapar, randevusunu yönetir, paketini kullanır, dosyasını indirir |
+| 5 | WhatsApp | Tech Provider entegrasyonu, Embedded Signup v4 + coexistence, şablonlar (dil bazlı), onay/hatırlatma/iptal/teslim/OTP; bağlı olmayan esnaf için kurallar (Başlangıç: e-posta; Standart/Pro: platform numarası + aylık sınır); kopan bağlantı uyarısı (§9) | Esnaf numarasını bağlar, bildirimler WhatsApp'tan gider |
+| 6 | Esnaf paneli tamamı | Bugün ekranı, takvim, müşteriler (şifreli notlar), kazançlar, ön muhasebe + Excel/PDF dışa aktarma, sayfam/görünüm ayarları, 5 dakikalık ilk kurulum sihirbazı, PWA + bildirimler, gelmedi işareti ve oranı (§12) | Spec'teki esnaf paneli eksiksiz çalışır |
+| 7 | Standart/Pro özellikleri | Kendi alan adı + otomatik SSL (doğrulanmış alan adına), kendi iyzico hesabı (%0 kesinti), üyelik teklifleri (tekrarlı tahsilat), Google Takvim/Meet bağlantısı, "platform ile oluşturuldu" yazısını kaldırma, paket düşürme kuralları (§6, §8, §10, §11) | Paket farkları çalışır |
+| 8 | KVKK, yasal ve güvenlik | Aydınlatma/açık rıza metinleri, çerez tercihleri, ilgili kişi talepleri (silme/erişim), yasal metin şablonları (ülke/dil), superadmin panelleri (iadeler, aktarımlar, WhatsApp, destek, loglar, esnafın gözünden görüntüleme + kayıt), 2FA zorunlulukları, istek sınırlaması (§12, §13, §14) | Uyum ve güvenlik kontrol listesi kapanır |
+| 9 | MVP yayını | Hetzner'de 2 sunucu + Coolify, PostgreSQL yedekleri (gece + WAL) ve geri yükleme testi, S3 depolama, SMTP, hata takibi; GitHub deposu, `v1.0.0` etiketi, GitHub Actions'ta testler → başarılıysa Coolify deploy webhook'u (main'e push = otomatik güncelleme) (§13) | Platform canlıda, GitHub'daki değişiklikler otomatik yayına çıkar |
+| 10 | MVP sonrası | Yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, EN dili, PayTR (§15/9) | Ayrı ayrı onaylanır |
+
+**[Öneri/Claude] Faz 9 dağıtım düzeni:** GitHub Actions testleri çalıştırır, sadece testler geçerse Coolify'ın deploy webhook'unu tetikler. Coolify veritabanı geçişlerini (`php artisan migrate --force`) dağıtım sırasında çalıştırır. Böylece kırık kod otomatik yayına çıkmaz.
+
+## Faz kapısı kontrol listesi (her fazın son görevi)
+
+- [ ] `php artisan test` → tüm testler geçiyor (çıktı kullanıcıya özetlenir)
+- [ ] `vendor/bin/pint --test` → kod biçimi temiz
+- [ ] Faz planındaki tüm kutular `[x]`
+- [ ] `git tag faz-NN-tamam` (yerel)
+- [ ] `PROGRESS.md`: faz "tamamlandı", sıradaki faz "onay bekliyor"
+- [ ] Kullanıcıya faz özeti: yapılanlar, açık kalanlar, sıradaki fazın kapsamı. Sonra **DUR**, "devam" bekle.
