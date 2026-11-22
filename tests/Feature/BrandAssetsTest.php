@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 // Fonts are served from our own server (KVKK: no visitor IP to Google; fewer external deps).
 
 it('ships both font families with their OFL licenses', function () {
@@ -27,7 +29,7 @@ it('declares swap-displayed font faces that cover Turkish letters and the lira s
 
 it('never links to Google Fonts', function () {
     $hits = collect(['resources', 'public', 'app', 'config'])
-        ->flatMap(fn ($dir) => Illuminate\Support\Facades\File::allFiles(base_path($dir)))
+        ->flatMap(fn ($dir) => File::allFiles(base_path($dir)))
         ->reject(fn ($f) => str_contains($f->getPathname(), DIRECTORY_SEPARATOR.'build'.DIRECTORY_SEPARATOR))
         ->filter(fn ($f) => in_array($f->getExtension(), ['css', 'php', 'js', 'html'], true))
         ->filter(fn ($f) => str_contains(file_get_contents($f->getPathname()), 'fonts.googleapis.com'))
