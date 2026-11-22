@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PayoutProfileStatus;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
 use Database\Factories\TenantFactory;
@@ -83,6 +84,14 @@ class Tenant extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /** Paid services need a registered, active payout profile (iyzico sub-merchant). */
+    public function canAcceptPayments(): bool
+    {
+        $profile = $this->payoutProfile;
+
+        return $profile !== null && $profile->status === PayoutProfileStatus::Active && $profile->provider_key !== null;
     }
 
     public function payoutProfile(): HasOne

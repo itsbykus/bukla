@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MembershipRole;
 use App\Enums\TenantStatus;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
@@ -75,6 +76,11 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function hasSuspendedTenant(): bool
     {
         return $this->tenants()->where('status', TenantStatus::Suspended)->exists();
+    }
+
+    public function isOwnerOf(Tenant $tenant): bool
+    {
+        return $this->tenants()->whereKey($tenant->getKey())->wherePivot('role', MembershipRole::Owner->value)->exists();
     }
 
     public function canAccessTenant(Model $tenant): bool
