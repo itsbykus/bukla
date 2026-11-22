@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Esnaf\Pages\RegisterTenant;
+use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
 use App\Tenancy\Middleware\ApplyTenantContext;
 use Filament\Http\Middleware\Authenticate;
@@ -58,6 +59,7 @@ class EsnafPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+                SetLocale::class,
+            ], isPersistent: true);
     }
 }
