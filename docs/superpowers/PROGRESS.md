@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 1: Temel
 - **Faz durumu:** uygulanıyor (Native)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-01-temel.md`
-- **Son tamamlanan görev:** Task 1 (ortam + Laravel 13 iskeleti)
-- **Sıradaki adım:** Task 2 / Step 1 (Money testleri)
-- **Son commit:** f9555dd
+- **Son tamamlanan görev:** Task 2 (Money)
+- **Sıradaki adım:** Task 3 / Step 1 (RLS testleri)
+- **Son commit:** 2f806f8
 - **Uygulama yöntemi:** Native (executing-plans), ledger: .superpowers/sdd/2026-11-22-faz-01-temel/progress.md
 
 ## Fazlar
