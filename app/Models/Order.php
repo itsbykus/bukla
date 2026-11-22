@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PayoutStatus;
 use App\Support\Money;
 use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,26 @@ class Order extends Model
     public function amount(): Money
     {
         return Money::of($this->amount_minor, $this->currency);
+    }
+
+    /** The tenant's share after refunds (each refund gives back its commission part). */
+    public function tenantShareMinor(): int
+    {
+        $refunds = $this->relationLoaded('refunds') ? $this->refunds : $this->refunds()->get();
+
+        return $this->to_tenant_minor - (int) $refunds->sum(fn (Refund $r) => $r->amount_minor - $r->commission_minor);
+    }
+
+    /** "Hesaba geçecek": paid, still in the provider pool (spec §10). */
+    public function scopeAwaitingPayout(Builder $query): void
+    {
+        $query->whereIn('status', [OrderStatus::Paid, OrderStatus::PartiallyRefunded])->where('payout_status', PayoutStatus::Held);
+    }
+
+    /** "Aktarıldı": approved for transfer to the tenant's IBAN. */
+    public function scopePaidOut(Builder $query): void
+    {
+        $query->where('payout_status', PayoutStatus::Approved);
     }
 
     public function appointment(): BelongsTo

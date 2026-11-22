@@ -18,6 +18,7 @@ return [
         'when' => 'Tarih',
         'customer' => 'Kişi',
         'status' => 'Durum',
+        'payment' => 'Ödeme',
     ],
     'statuses' => [
         'pending_payment' => 'Ödeme bekliyor',
@@ -28,6 +29,16 @@ return [
     ],
     'filters' => [
         'upcoming' => 'Bugün ve sonrası',
+    ],
+    'cancel_refund' => 'Müşteriye :amount iade edilir.',
+    'refund_failed' => 'İade yapılamadı: :message. Randevu iptal edilmedi.',
+    'payment' => [
+        'at_shop' => 'Salonda',
+        'paid' => ':amount ödendi',
+        'deposit_paid' => ':amount kapora ödendi',
+        'refunded' => ':amount iade edildi',
+        'pending' => 'Ödeme bekleniyor',
+        'not_paid' => 'Ödenmedi',
     ],
     'actions' => [
         'create' => 'Randevu ekle',

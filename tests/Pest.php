@@ -11,9 +11,11 @@ use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WorkingHour;
+use App\Payments\Checkout\CompleteCheckout;
 use App\Payments\Checkout\StartCheckout;
 use App\Payments\Data\Buyer;
 use App\Payments\Data\CheckoutRequest;
+use App\Payments\PaymentGateway;
 use App\Support\Money;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
@@ -122,4 +124,13 @@ function pendingOrder(array $fx, string $phone = '+905321234567', string $utc = 
 
         return app(StartCheckout::class)->handle($appointment, 'Sözleşme metni', '127.0.0.1')['order'];
     });
+}
+
+/** A paid order (₺450, 8%) for a confirmed 08:00–08:30 UTC appointment on Monday 2027-01-04. */
+function paidOrder(array $fx, string $phone = '+905321234567', string $utc = '2027-01-04 08:00:00'): Order
+{
+    $order = pendingOrder($fx, $phone, $utc);
+    app(PaymentGateway::class)->settle($order->provider_token, paid: true);
+
+    return app(CurrentTenant::class)->run($fx[0], fn () => app(CompleteCheckout::class)->handle($order->fresh()));
 }
