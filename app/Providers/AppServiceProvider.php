@@ -3,6 +3,11 @@
 namespace App\Providers;
 
 use App\Auth\CaseInsensitiveUserProvider;
+use App\Payments\Fake\FakeGateway;
+use App\Payments\Iyzico\IyzicoGateway;
+use App\Payments\Iyzico\IyzicoSubscriptions;
+use App\Payments\PaymentGateway;
+use App\Payments\SubscriptionGateway;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
@@ -20,6 +25,16 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentTenant::class);
+
+        // One provider instance serves marketplace payments and platform billing (plan Task 2).
+        $this->app->singleton(PaymentGateway::class, fn () => match (config('payments.driver')) {
+            'iyzico' => IyzicoGateway::fromConfig(),
+            default => new FakeGateway,
+        });
+        $this->app->singleton(SubscriptionGateway::class, fn ($app) => match (config('payments.driver')) {
+            'iyzico' => IyzicoSubscriptions::fromConfig(),
+            default => $app->make(PaymentGateway::class),
+        });
     }
 
     /**
