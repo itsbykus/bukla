@@ -20,6 +20,7 @@ class Tenant extends Model
 
     protected $fillable = [
         'name', 'slug', 'profession', 'locale', 'currency', 'timezone', 'country', 'plan_code', 'status',
+        'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
     ];
 
     protected $attributes = [
@@ -29,6 +30,9 @@ class Tenant extends Model
         'country' => 'TR',
         'plan_code' => 'baslangic',
         'status' => 'active',
+        'booking_min_notice_minutes' => 60,
+        'booking_max_advance_days' => 60,
+        'booking_slot_step_minutes' => 15,
     ];
 
     protected function casts(): array
@@ -36,6 +40,9 @@ class Tenant extends Model
         return [
             'profession' => Profession::class,
             'status' => TenantStatus::class,
+            'booking_min_notice_minutes' => 'integer',
+            'booking_max_advance_days' => 'integer',
+            'booking_slot_step_minutes' => 'integer',
         ];
     }
 
