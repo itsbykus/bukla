@@ -6,6 +6,9 @@ use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WorkingHour;
+use App\Payments\Data\Buyer;
+use App\Payments\Data\CheckoutRequest;
+use App\Support\Money;
 use App\Tenancy\CurrentTenant;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -71,4 +74,19 @@ function actAsEsnafFor(Tenant $tenant): User
     app(CurrentTenant::class)->set($tenant);
 
     return $owner;
+}
+
+/** A ₺450 checkout split ₺414 to the sub-merchant (8% commission). */
+function fakeCheckoutRequest(string $orderId = '01ORDER'): CheckoutRequest
+{
+    return new CheckoutRequest(
+        orderId: $orderId,
+        amount: Money::of(45000, 'TRY'),
+        itemId: 'offer-1',
+        itemName: 'Saç kesimi',
+        subMerchantKey: 'sm-1',
+        subMerchantPrice: Money::of(41400, 'TRY'),
+        buyer: new Buyer('1', 'Zeynep', 'Kaya', 'noreply@bukla.app', '+905321234567', 'Moda', '127.0.0.1'),
+        callbackUrl: 'https://bukla.test/odeme/donus',
+    );
 }

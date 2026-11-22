@@ -1,27 +1,10 @@
 <?php
 
-use App\Payments\Data\Buyer;
-use App\Payments\Data\CheckoutRequest;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentProviderError;
 use App\Payments\SubscriptionGateway;
-use App\Support\Money;
-
-function fakeCheckoutRequest(string $orderId = '01ORDER'): CheckoutRequest
-{
-    return new CheckoutRequest(
-        orderId: $orderId,
-        amount: Money::of(45000, 'TRY'),
-        itemId: 'offer-1',
-        itemName: 'Saç kesimi',
-        subMerchantKey: 'sm-1',
-        subMerchantPrice: Money::of(41400, 'TRY'),
-        buyer: new Buyer('1', 'Zeynep', 'Kaya', 'noreply@bukla.app', '+905321234567', 'Moda', '127.0.0.1'),
-        callbackUrl: 'https://bukla.test/odeme/donus',
-    );
-}
 
 it('binds the fake gateway by default and the iyzico gateway when configured', function () {
     expect(app(PaymentGateway::class))->toBeInstanceOf(FakeGateway::class)
@@ -31,7 +14,7 @@ it('binds the fake gateway by default and the iyzico gateway when configured', f
     config(['payments.driver' => 'iyzico', 'payments.iyzico.api_key' => 'k', 'payments.iyzico.secret_key' => 's']);
 
     expect(app(PaymentGateway::class))->toBeInstanceOf(IyzicoGateway::class);
-})->todo('IyzicoGateway arrives in Task 3');
+});
 
 it('binds one fake gateway for payments and subscriptions by default', function () {
     expect(app(PaymentGateway::class))->toBeInstanceOf(FakeGateway::class)
