@@ -15,7 +15,7 @@ class Appointment extends Model
     use BelongsToTenant, HasFactory;
 
     protected $fillable = [
-        'staff_member_id', 'offer_id', 'customer_id', 'starts_at', 'ends_at', 'blocked_until',
+        'staff_member_id', 'offer_id', 'customer_id', 'booked_name', 'starts_at', 'ends_at', 'blocked_until',
         'status', 'location', 'price_minor', 'currency', 'notes',
     ];
 

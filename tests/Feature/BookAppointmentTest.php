@@ -44,12 +44,26 @@ it('books an offered slot as confirmed and creates the customer', function () {
         ->and($a->customer->name)->toBe('Zeynep Kaya');
 });
 
-it('reuses the customer by phone and updates the name', function () {
-    $existing = Customer::factory()->create(['phone' => '+905321234567', 'name' => 'Eski Ad']);
+// Phones are not verified yet (OTP comes in Faz 4): an unverified booking must not
+// rewrite an existing customer's identity. What was typed is kept on the appointment.
+it('reuses the customer by phone without overwriting their name or e-mail', function () {
+    $existing = Customer::factory()->create(['phone' => '+905321234567', 'name' => 'Eski Ad', 'email' => 'eski@example.com']);
+    $who = new CustomerData('Başka Biri', '+905321234567', 'baska@example.com');
 
-    $a = $this->book->handle($this->offer, $this->staff, local('2027-01-04 10:00'), $this->who, LocationMode::InPerson, $this->now);
+    $a = $this->book->handle($this->offer, $this->staff, local('2027-01-04 10:00'), $who, LocationMode::InPerson, $this->now);
 
-    expect($a->customer_id)->toBe($existing->id)->and($existing->fresh()->name)->toBe('Zeynep Kaya');
+    expect($a->customer_id)->toBe($existing->id)
+        ->and($existing->fresh()->only(['name', 'email']))->toBe(['name' => 'Eski Ad', 'email' => 'eski@example.com'])
+        ->and($a->booked_name)->toBe('Başka Biri');
+});
+
+it('fills a missing e-mail on an existing customer', function () {
+    $existing = Customer::factory()->create(['phone' => '+905321234567', 'name' => 'Eski Ad', 'email' => null]);
+
+    $this->book->handle($this->offer, $this->staff, local('2027-01-04 10:00'),
+        new CustomerData('Eski Ad', '+905321234567', 'yeni@example.com'), LocationMode::InPerson, $this->now);
+
+    expect($existing->fresh()->email)->toBe('yeni@example.com');
 });
 
 it('rejects a start that is not an offered slot', function (string $startLocal) {
