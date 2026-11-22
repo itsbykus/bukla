@@ -60,3 +60,14 @@ it('raises the queued provider error once', function () {
 
     expect($gateway->startCheckout(fakeCheckoutRequest())->token)->toStartWith('fake-');
 });
+
+it('keeps checkouts across requests in a serializing cache store', function () {
+    config(['cache.default' => 'file']);
+    $first = new FakeGateway;
+    $session = $first->startCheckout(fakeCheckoutRequest('01SERIAL'));
+
+    $next = new FakeGateway; // a later request
+    $next->settle($session->token, paid: true);
+
+    expect((new FakeGateway)->fetchCheckout($session->token)->basketId)->toBe('01SERIAL');
+});

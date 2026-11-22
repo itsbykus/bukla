@@ -131,3 +131,19 @@ it('uses the tenant address and the customer e-mail for the buyer when known', f
     [$request] = app(PaymentGateway::class)->callsTo('startCheckout')[0];
     expect($request->buyer->email)->toBe('zeynep@example.com')->and($request->buyer->address)->toBe('Moda Cad. 5');
 });
+
+it('names the seller with the contact person in full', function () {
+    [$tenant, , $offer] = paidFixture(['name' => 'Ayşe Kuaför']);
+
+    paidSheet($tenant, $offer)->set('consent', true)->call('pay');
+
+    inTenant($tenant, fn () => expect(Order::sole()->consent_text)->toContain('Hizmet veren: Ayşe Kuaför (Ayşe Yılmaz)'));
+});
+
+it('decodes the embedded form as UTF-8 in the browser', function () {
+    $html = view('payments.embedded-form', ['html' => '<p>Ödemeyi tamamla ₺150</p>'])->render();
+
+    // atob() alone yields Latin-1 bytes ("Ã–demeyi"): the bytes must go through TextDecoder.
+    expect($html)->toContain('new TextDecoder()')
+        ->and($html)->toContain('data-html="'.base64_encode('<p>Ödemeyi tamamla ₺150</p>').'"');
+});

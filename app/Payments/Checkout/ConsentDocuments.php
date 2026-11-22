@@ -27,7 +27,7 @@ final class ConsentDocuments
         $data = [
             'platform' => config('bukla.name'),
             'seller' => [
-                'name' => $payout?->legal_company_title ?: trim("{$tenant->name} ({$payout?->contact_name} {$payout?->contact_surname})", ' ()'),
+                'name' => $payout?->legal_company_title ?: $this->sellerName($tenant->name, trim("{$payout?->contact_name} {$payout?->contact_surname}")),
                 'address' => $payout?->address ?? $profile?->address ?? '-',
                 'phone' => $profile?->whatsapp_phone ?? $payout?->gsm_number ?? '-',
                 'email' => $payout?->email ?? '-',
@@ -40,5 +40,11 @@ final class ConsentDocuments
         ];
 
         return trim(view('legal.tr.mesafeli-satis', $data)->render())."\n\n".trim(view('legal.tr.on-bilgilendirme', $data)->render());
+    }
+
+    /** "Ayşe Kuaför (Ayşe Yılmaz)": the business name with the person who is the seller. */
+    private function sellerName(string $business, string $person): string
+    {
+        return $person === '' || $person === $business ? $business : "{$business} ({$person})";
     }
 }

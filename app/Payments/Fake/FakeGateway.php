@@ -3,6 +3,7 @@
 namespace App\Payments\Fake;
 
 use App\Enums\BillingInterval;
+use App\Payments\Data\Buyer;
 use App\Payments\Data\CheckoutRequest;
 use App\Payments\Data\CheckoutResult;
 use App\Payments\Data\CheckoutSession;
@@ -14,6 +15,7 @@ use App\Payments\PaymentProviderError;
 use App\Payments\SubscriptionGateway;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use DateTimeZone;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -182,14 +184,22 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
         return $prefix.'-'.Str::lower(Str::random(16));
     }
 
+    /** Classes our cached values may contain; the cache itself refuses objects (cache.serializable_classes). */
+    private const STORED_CLASSES = [
+        CheckoutRequest::class, CheckoutResult::class, SubscriptionInfo::class, Buyer::class, Money::class,
+        CarbonImmutable::class, DateTimeZone::class,
+    ];
+
     private function store(string $kind, string $key, mixed $value): void
     {
-        Cache::put("fake-gateway:{$kind}:{$key}", $value, now()->addDay());
+        Cache::put("fake-gateway:{$kind}:{$key}", serialize($value), now()->addDay());
     }
 
     private function load(string $kind, string $key): mixed
     {
-        return Cache::get("fake-gateway:{$kind}:{$key}");
+        $raw = Cache::get("fake-gateway:{$kind}:{$key}");
+
+        return is_string($raw) ? unserialize($raw, ['allowed_classes' => self::STORED_CLASSES]) : null;
     }
 
     private function record(string $method, array $args): void

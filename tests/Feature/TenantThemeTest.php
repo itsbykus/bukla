@@ -4,6 +4,8 @@ use App\Filament\Esnaf\Pages\EditPage;
 use App\Models\TenantProfile;
 use App\Support\BrandTokens;
 use App\Tenancy\CurrentTenant;
+use App\Tenancy\Rls;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Livewire\livewire;
 
@@ -84,10 +86,10 @@ it('migrates existing profiles off the old free hex colour', function () {
     $migration = require database_path('migrations/2026_11_22_141000_theme_color_from_brand_list.php');
     [$tenant] = bookingFixture();
     $migration->down();
-    App\Tenancy\Rls::setBypass(true); // a deploy migrates with existing rows of every tenant
-    Illuminate\Support\Facades\DB::table('tenant_profiles')->insert(['tenant_id' => $tenant->id, 'headline' => 'Eski', 'theme_color' => '#3b4cca', 'created_at' => now(), 'updated_at' => now()]);
+    Rls::setBypass(true); // a deploy migrates with existing rows of every tenant
+    DB::table('tenant_profiles')->insert(['tenant_id' => $tenant->id, 'headline' => 'Eski', 'theme_color' => '#3b4cca', 'created_at' => now(), 'updated_at' => now()]);
 
     $migration->up();
 
-    expect(Illuminate\Support\Facades\DB::table('tenant_profiles')->where('tenant_id', $tenant->id)->value('theme_color'))->toBeNull();
+    expect(DB::table('tenant_profiles')->where('tenant_id', $tenant->id)->value('theme_color'))->toBeNull();
 });
