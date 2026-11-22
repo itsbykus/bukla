@@ -37,3 +37,4 @@
 
 - (yok)
 - Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
+- Faz 2'ye dönünce ilk iş: personel limiti yarış durumu (TOCTOU). Kontrol ve yazma tek transaction'da, tenants satırı FOR UPDATE ile kilitlenecek; kontrol model kaydetme hook'una taşınacak (güvenlik taraması, orta).
