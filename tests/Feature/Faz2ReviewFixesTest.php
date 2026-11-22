@@ -115,7 +115,7 @@ it('limits open future bookings per phone', function () {
 
     RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
     sheetFor($tenant, $offer)->set('time', '13:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')
-        ->assertSee(__('booking.errors.phone_limit', ['max' => BookingSheet::MAX_OPEN_PER_PHONE]));
+        ->assertSee(__('booking.errors.phone_limit', ['max' => 3]));
     Carbon::setTestNow();
 });
 
@@ -153,5 +153,18 @@ it('handles two first bookings from the same new phone at once', function () {
     expect($raced)->toBeTrue()
         ->and(Customer::where('phone', '+905321234567')->count())->toBe(1)
         ->and(Appointment::sole()->booked_name)->toBe('Zeynep');
+    Carbon::setTestNow();
+});
+
+it('uses the booking limits set by each tenant', function () {
+    Carbon::setTestNow('2027-01-04 06:00:00');
+    [$tenant, , $offer] = bookingFixture(['booking_attempts_per_hour' => 2, 'booking_max_open_per_phone' => 1]);
+    RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
+
+    sheetFor($tenant, $offer)->set('time', '10:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->assertSet('step', 'done');
+    sheetFor($tenant, $offer)->set('time', '11:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')
+        ->assertSee(__('booking.errors.phone_limit', ['max' => 1]));
+    sheetFor($tenant, $offer)->set('time', '12:00')->call('next')->set('name', 'Başka')->set('phone', '0532 444 44 44')->call('book')
+        ->assertSet('step', 'details')->assertSee(__('booking.errors.too_many'));
     Carbon::setTestNow();
 });

@@ -32,12 +32,6 @@ class BookingSheet extends Component
 {
     public const DAYS_SHOWN = 14;
 
-    /** Booking attempts per visitor (IP) and tenant per hour. */
-    public const MAX_ATTEMPTS_PER_HOUR = 5;
-
-    /** Upcoming active appointments one phone may hold at a tenant. */
-    public const MAX_OPEN_PER_PHONE = 3;
-
     #[Locked]
     public string $tenantId;
 
@@ -147,7 +141,7 @@ class BookingSheet extends Component
         $phone = PhoneNumber::normalize($this->phone);
 
         $throttle = "booking:{$this->tenant->id}:".request()->ip();
-        if (RateLimiter::tooManyAttempts($throttle, self::MAX_ATTEMPTS_PER_HOUR)) {
+        if (RateLimiter::tooManyAttempts($throttle, $this->tenant->booking_attempts_per_hour)) {
             $this->error = __('booking.errors.too_many');
 
             return;
@@ -159,8 +153,8 @@ class BookingSheet extends Component
             ->where('starts_at', '>', now())
             ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
             ->count();
-        if ($openForPhone >= self::MAX_OPEN_PER_PHONE) {
-            $this->error = __('booking.errors.phone_limit', ['max' => self::MAX_OPEN_PER_PHONE]);
+        if ($openForPhone >= $this->tenant->booking_max_open_per_phone) {
+            $this->error = __('booking.errors.phone_limit', ['max' => $this->tenant->booking_max_open_per_phone]);
 
             return;
         }

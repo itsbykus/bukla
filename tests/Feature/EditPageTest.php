@@ -15,6 +15,7 @@ function pageForm(array $override = []): array
         'socials' => ['instagram' => null, 'tiktok' => null, 'youtube' => null, 'facebook' => null, 'website' => null],
         'links' => [], 'testimonials' => [],
         'booking_min_notice_minutes' => 60, 'booking_max_advance_days' => 60, 'booking_slot_step_minutes' => 15,
+        'booking_attempts_per_hour' => 5, 'booking_max_open_per_phone' => 3,
     ];
 }
 
@@ -64,4 +65,18 @@ it('applies booking settings to availability', function () {
     $first = app(AvailabilityService::class)->slots($this->offer->fresh(), CarbonImmutable::parse('2027-01-04', 'Europe/Istanbul'))[0];
     expect($first->start->setTimezone('Europe/Istanbul')->format('H:i'))->toBe('12:00');
     Carbon::setTestNow();
+});
+
+it('saves the booking abuse limits per tenant', function () {
+    livewire(EditPage::class)->fillForm(pageForm(['booking_attempts_per_hour' => 12, 'booking_max_open_per_phone' => 1]))
+        ->call('save')->assertHasNoFormErrors();
+
+    expect($this->tenant->fresh())
+        ->booking_attempts_per_hour->toBe(12)
+        ->booking_max_open_per_phone->toBe(1);
+});
+
+it('keeps the booking abuse limits within sane bounds', function () {
+    livewire(EditPage::class)->fillForm(pageForm(['booking_attempts_per_hour' => 0, 'booking_max_open_per_phone' => 21]))
+        ->call('save')->assertHasFormErrors(['booking_attempts_per_hour', 'booking_max_open_per_phone']);
 });

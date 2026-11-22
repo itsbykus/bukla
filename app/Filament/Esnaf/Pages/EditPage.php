@@ -47,6 +47,11 @@ class EditPage extends Page
         return __('page.title');
     }
 
+    private const BOOKING_SETTINGS = [
+        'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
+        'booking_attempts_per_hour', 'booking_max_open_per_phone',
+    ];
+
     public function mount(): void
     {
         $tenant = $this->tenant();
@@ -57,7 +62,7 @@ class EditPage extends Page
             'socials' => array_merge(array_fill_keys(['instagram', 'tiktok', 'youtube', 'facebook', 'website'], null), $profile->socials ?? []),
             'links' => $profile->links ?? [],
             'testimonials' => $profile->testimonials ?? [],
-            ...$tenant->only(['booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes']),
+            ...$tenant->only(self::BOOKING_SETTINGS),
         ]);
     }
 
@@ -112,6 +117,10 @@ class EditPage extends Page
                     ->required()->integer()->minValue(1)->maxValue(365),
                 Select::make('booking_slot_step_minutes')->label(__('page.fields.slot_step'))->required()
                     ->options(array_combine(self::SLOT_STEPS, array_map(fn ($m) => "{$m} ".__('offers.minutes'), self::SLOT_STEPS))),
+                TextInput::make('booking_max_open_per_phone')->label(__('page.fields.max_open_per_phone'))
+                    ->helperText(__('page.help.max_open_per_phone'))->required()->integer()->minValue(1)->maxValue(20),
+                TextInput::make('booking_attempts_per_hour')->label(__('page.fields.attempts_per_hour'))
+                    ->helperText(__('page.help.attempts_per_hour'))->required()->integer()->minValue(1)->maxValue(50),
             ]),
         ]);
     }
@@ -147,7 +156,7 @@ class EditPage extends Page
             'testimonials' => array_values($data['testimonials'] ?? []),
         ])->save();
 
-        $tenant->update(collect($data)->only(['booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes'])->all());
+        $tenant->update(collect($data)->only(self::BOOKING_SETTINGS)->all());
 
         Notification::make()->success()->title(__('page.saved'))->send();
     }

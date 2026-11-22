@@ -25,6 +25,12 @@ return [
         'min_notice' => 'En az ne kadar önceden',
         'max_advance' => 'En fazla kaç gün sonrası',
         'slot_step' => 'Saat aralığı',
+        'max_open_per_phone' => 'Bir numaraya en fazla bekleyen randevu',
+        'attempts_per_hour' => 'Bir kişiden saatte en fazla deneme',
+    ],
+    'help' => [
+        'max_open_per_phone' => 'Aynı telefonla tutulabilecek ileri tarihli randevu sayısı.',
+        'attempts_per_hour' => 'Sahte randevu yağmuruna karşı. Aynı internet bağlantısından gelen denemeler sayılır.',
     ],
     'actions' => [
         'add_link' => 'Link ekle',
