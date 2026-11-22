@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 1: Temel
 - **Faz durumu:** uygulanıyor (Native)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-01-temel.md`
-- **Son tamamlanan görev:** Task 5 (çok dil + terimler)
-- **Sıradaki adım:** Task 6 / Step 1 (paket testleri)
-- **Son commit:** 78e52e4
+- **Son tamamlanan görev:** Task 6 (paketler + özellik açma)
+- **Sıradaki adım:** Task 7 / Step 1 (superadmin esnaf testleri)
+- **Son commit:** 5c7edf5
 - **Uygulama yöntemi:** Native (executing-plans), ledger: .superpowers/sdd/2026-11-22-faz-01-temel/progress.md
 
 ## Fazlar
