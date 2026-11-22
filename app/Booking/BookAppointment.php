@@ -52,10 +52,17 @@ final class BookAppointment
             return DB::transaction(function () use ($offer, $staff, $startUtc, $customer, $location) {
                 // Phone is not verified yet: never rewrite an existing customer's identity,
                 // only fill what is missing. The typed name is kept on the appointment.
-                $record = Customer::query()->firstOrNew(['phone' => $customer->phone]);
+                // firstOrCreate retries the look-up inside a savepoint if a parallel first booking
+                // from the same phone inserted the customer first.
+                $record = Customer::query()->firstOrCreate(
+                    ['phone' => $customer->phone],
+                    ['name' => $customer->name, 'email' => $customer->email],
+                );
                 $record->name ??= $customer->name;
                 $record->email ??= $customer->email;
-                $record->save();
+                if ($record->isDirty()) {
+                    $record->save();
+                }
 
                 $endsAt = $startUtc->addMinutes($offer->duration_minutes);
 

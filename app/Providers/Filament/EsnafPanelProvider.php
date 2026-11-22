@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
@@ -30,7 +31,7 @@ class EsnafPanelProvider extends PanelProvider
             ->id('esnaf')
             ->path('panel')
             ->login()
-            ->registration()
+            ->registration(Register::class)
             ->passwordReset()
             ->emailVerification()
             ->profile()

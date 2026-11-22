@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Anything a tenant sells. Faz 2 uses only type=service. */
 class Offer extends Model
@@ -40,6 +41,11 @@ class Offer extends Model
             'is_active' => 'boolean',
             'sort' => 'integer',
         ];
+    }
+
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
     }
 
     public function staffMembers(): BelongsToMany

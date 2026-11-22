@@ -70,7 +70,8 @@ return [
 
     'providers' => [
         'users' => [
-            'driver' => 'eloquent',
+            // Eloquent with case-insensitive e-mail look-ups (App\Auth\CaseInsensitiveUserProvider).
+            'driver' => 'eloquent-ci',
             'model' => env('AUTH_MODEL', User::class),
         ],
 

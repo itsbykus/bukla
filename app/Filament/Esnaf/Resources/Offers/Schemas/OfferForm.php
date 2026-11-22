@@ -3,6 +3,7 @@
 namespace App\Filament\Esnaf\Resources\Offers\Schemas;
 
 use App\Enums\LocationMode;
+use App\Models\StaffMember;
 use App\Support\DecimalInput;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -43,7 +44,9 @@ class OfferForm
                 Select::make('location_mode')->label(__('offers.fields.location'))->required()->default(LocationMode::InPerson->value)
                     ->options(collect(LocationMode::cases())->mapWithKeys(fn (LocationMode $m) => [$m->value => __("offers.locations.{$m->value}")])),
                 Select::make('staffMembers')->label(__('offers.fields.staff'))->multiple()->preload()
-                    ->relationship('staffMembers', 'name'),
+                    ->relationship('staffMembers', 'name')
+                    // A new service is bookable right away: every active staff member offers it unless changed.
+                    ->default(fn () => StaffMember::query()->where('is_active', true)->pluck('id')->all()),
             ]),
             Section::make()->columns(2)->schema([
                 Toggle::make('is_active')->label(__('offers.fields.is_active'))->default(true),

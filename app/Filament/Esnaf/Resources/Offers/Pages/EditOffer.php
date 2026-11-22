@@ -3,6 +3,7 @@
 namespace App\Filament\Esnaf\Resources\Offers\Pages;
 
 use App\Filament\Esnaf\Resources\Offers\OfferResource;
+use App\Models\Offer;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -13,7 +14,8 @@ class EditOffer extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
-            DeleteAction::make(),
+            // Appointments keep their history: a record they reference cannot be deleted.
+            DeleteAction::make()->hidden(fn (Offer $record): bool => $record->appointments()->exists()),
         ];
     }
 }

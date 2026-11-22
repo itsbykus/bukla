@@ -7,7 +7,9 @@ use App\Booking\BookAppointment;
 use App\Booking\CustomerData;
 use App\Booking\SlotNotOffered;
 use App\Booking\SlotTaken;
+use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
+use App\Models\Appointment;
 use App\Models\Offer;
 use App\Models\StaffMember;
 use App\Models\Tenant;
@@ -16,6 +18,7 @@ use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -28,6 +31,12 @@ use Livewire\Component;
 class BookingSheet extends Component
 {
     public const DAYS_SHOWN = 14;
+
+    /** Booking attempts per visitor (IP) and tenant per hour. */
+    public const MAX_ATTEMPTS_PER_HOUR = 5;
+
+    /** Upcoming active appointments one phone may hold at a tenant. */
+    public const MAX_OPEN_PER_PHONE = 3;
 
     #[Locked]
     public string $tenantId;
@@ -137,9 +146,31 @@ class BookingSheet extends Component
         );
         $phone = PhoneNumber::normalize($this->phone);
 
+        $throttle = "booking:{$this->tenant->id}:".request()->ip();
+        if (RateLimiter::tooManyAttempts($throttle, self::MAX_ATTEMPTS_PER_HOUR)) {
+            $this->error = __('booking.errors.too_many');
+
+            return;
+        }
+        RateLimiter::hit($throttle, 3600);
+
+        $openForPhone = Appointment::query()
+            ->whereIn('status', AppointmentStatus::active())
+            ->where('starts_at', '>', now())
+            ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
+            ->count();
+        if ($openForPhone >= self::MAX_OPEN_PER_PHONE) {
+            $this->error = __('booking.errors.phone_limit', ['max' => self::MAX_OPEN_PER_PHONE]);
+
+            return;
+        }
+
         $offer = $this->offer();
-        if ($offer === null) {
-            $this->error = __('booking.errors.unavailable');
+        // A chosen staff member who is gone must not silently become "anyone".
+        $staff = $this->staffId ? $this->chosenStaff() : null;
+        if ($offer === null || ($this->staffId && $staff === null)) {
+            $this->staffId = null;
+            $this->failBack(__('booking.errors.unavailable'));
 
             return;
         }
@@ -147,7 +178,7 @@ class BookingSheet extends Component
         try {
             $appointment = $booking->handle(
                 $offer,
-                $this->staffId ? StaffMember::find($this->staffId) : null,
+                $staff,
                 CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(),
                 new CustomerData(trim($this->name), $phone),
                 LocationMode::from($this->location),
@@ -193,6 +224,11 @@ class BookingSheet extends Component
         $this->step = 'pick';
     }
 
+    private function chosenStaff(): ?StaffMember
+    {
+        return StaffMember::query()->where('is_active', true)->find($this->staffId);
+    }
+
     private function offer(): ?Offer
     {
         return $this->offerId ? Offer::query()->active()->find($this->offerId) : null;
@@ -203,7 +239,7 @@ class BookingSheet extends Component
     {
         $offer = $this->offer();
         $today = CarbonImmutable::now($this->tenant->timezone)->startOfDay()->locale(app()->getLocale());
-        $staff = $this->staffId ? StaffMember::find($this->staffId) : null;
+        $staff = $this->staffId ? $this->chosenStaff() : null;
 
         return collect(range(0, self::DAYS_SHOWN - 1))->map(function (int $i) use ($today, $offer, $staff) {
             $day = $today->addDays($i);
@@ -220,7 +256,7 @@ class BookingSheet extends Component
     private function slots(Offer $offer): array
     {
         $tz = $this->tenant->timezone;
-        $staff = $this->staffId ? StaffMember::find($this->staffId) : null;
+        $staff = $this->staffId ? $this->chosenStaff() : null;
 
         return array_map(
             fn ($slot) => ['time' => $slot->start->setTimezone($tz)->format('H:i'), 'full' => false],
