@@ -46,7 +46,7 @@ class PlanForm
             ]),
             Section::make(__('plans.sections.features'))->schema([
                 CheckboxList::make('features')->hiddenLabel()->columns(2)->options(
-                    collect(Feature::cases())->mapWithKeys(fn (Feature $f) => [$f->value => __("features.{$f->value}")])
+                    collect(Feature::cases())->mapWithKeys(fn (Feature $f) => [$f->value => __("features.{$f->value}", ['brand' => mb_strtolower(config('bukla.name'))])])
                 ),
             ]),
         ]);

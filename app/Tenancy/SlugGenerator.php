@@ -16,7 +16,7 @@ final class SlugGenerator
      * would shadow it, e.g. /panel/new), and likely future root paths and subdomains.
      */
     public const RESERVED = [
-        // platform routes
+        // our own routes
         'admin', 'panel', 'api', 'app', 'www', 'magaza', 'randevularim', 'login', 'giris',
         'register', 'kayit', 'destek', 'yardim', 'blog', 'fiyatlar', 'hakkimizda', 'iletisim',
         'kvkk', 'gizlilik', 'sozlesme', 'odeme', 'webhook', 'storage', 'assets', 'livewire',
