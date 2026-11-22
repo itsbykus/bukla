@@ -365,16 +365,16 @@ it('refuses a location the offer does not support', fn () => /* in_person-only +
   - `StaffLimit::canAdd(Tenant $tenant): bool`. Aktif personel sayısı `Entitlements::limit(Staff)` değerinden küçükse true döner, null limit sınırsız sayılır.
   - `StaffLimit::assertCanActivate(Tenant $tenant): void`. Limit aşılıyorsa `ValidationException(['is_active' => __('staff.limit_reached', ['limit' => N])])` fırlatır.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
   - Kayıt sonrası 1 personel, 6 çalışma saati satırı ve 1 profil oluşur.
   - Başlangıç paketinde 2. aktif personel eklenemez.
   - Standart pakette 5. personel eklenebilir, 6. eklenemez.
   - Profesyonel pakette 20 personel eklenebilir.
   - Pasif personel limite sayılmaz.
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=TenantDefaultsTest` → FAIL
-- [ ] **Step 3: Kodu yaz.**
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Commit.** `feat: yeni esnafa varsayılan personel, saatler, profil; personel limiti`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=TenantDefaultsTest` → FAIL
+- [x] **Step 3: Kodu yaz.**
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Commit.** `feat: yeni esnafa varsayılan personel, saatler, profil; personel limiti`
 
 ---
 
