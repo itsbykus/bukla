@@ -5,7 +5,7 @@
 ## Şu an
 
 - **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
-- **Faz durumu:** uygulanıyor (Native; kullanıcı "devam" dedi 2026-11-22)
+- **Faz durumu:** DURAKLATILDI, araya kullanıcı isteği girdi: Bukla marka paketi `marka/bukla` dalında uygulanıyor. Kullanıcı birleştirmeyi onaylayınca Faz 2 Task 7 ile devam.
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
 - **Son tamamlanan görev:** Faz 2 Task 6 (personel + hizmet ekranları)
 - **Sıradaki adım:** Faz 2 Task 7 / Step 1 (randevu + müşteri ekranları) — araya kullanıcı isteği: marka paketi (bukla)
