@@ -8,7 +8,7 @@
 - **Faz durumu:** uygulanıyor (Native; kullanıcı "devam" dedi 2026-11-22)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
 - **Son tamamlanan görev:** Faz 2 Task 5 (varsayılanlar + personel limiti)
-- **Sıradaki adım:** Güvenlik: doğrulanmamış rezervasyon müşteri adını ezmesin, sonra Task 6
+- **Sıradaki adım:** Faz 2 Task 6 / Step 1 (personel + hizmet panel testleri)
 - **Son commit:** 55af006
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
