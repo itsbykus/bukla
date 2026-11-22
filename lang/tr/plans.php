@@ -24,5 +24,6 @@ return [
     ],
     'validation' => [
         'decimal' => 'Örnek: 349 veya 349,90',
+        'max_percent' => 'En fazla %100 olabilir.',
     ],
 ];

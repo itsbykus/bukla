@@ -2,9 +2,11 @@
 
 namespace App\Filament\Admin\Resources\Plans\Pages;
 
+use App\Audit\AuditLogger;
 use App\Filament\Admin\Resources\Plans\PlanResource;
 use App\Support\DecimalInput;
 use Filament\Resources\Pages\EditRecord;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Plans are edited, never created or deleted from the panel.
@@ -36,5 +38,23 @@ class EditPlan extends EditRecord
         unset($data['monthly_price'], $data['yearly_price'], $data['commission_percent'], $data['own_provider_commission_percent']);
 
         return $data;
+    }
+
+    /** Price and rate changes affect every tenant on the plan, so they are audited. */
+    protected function handleRecordUpdate(Model $record, array $data): Model
+    {
+        $before = collect(array_keys($data))->mapWithKeys(fn (string $key) => [$key => $record->getAttribute($key)]);
+        $record = parent::handleRecordUpdate($record, $data);
+
+        $changes = collect(array_keys($record->getChanges()))
+            ->reject(fn (string $key) => $key === 'updated_at')
+            ->mapWithKeys(fn (string $key) => [$key => ['from' => $before[$key] ?? null, 'to' => $record->getAttribute($key)]])
+            ->all();
+
+        if ($changes !== []) {
+            app(AuditLogger::class)->log('plan.updated', $record, ['changes' => $changes]);
+        }
+
+        return $record;
     }
 }

@@ -48,31 +48,39 @@ final class CurrentTenant
         }
     }
 
-    /** @var list<Tenant|null> */
+    /** @var list<array{tenant: Tenant|null, bypass: bool}> */
     private array $suspended = [];
 
     /**
-     * Park the current context (e.g. before a queued job runs) so the job starts clean.
+     * Park the current context (tenant and RLS bypass) before a queued job runs,
+     * so the job starts with neither.
      */
     public function suspend(): void
     {
-        $this->suspended[] = $this->tenant;
+        $this->suspended[] = ['tenant' => $this->tenant, 'bypass' => Rls::isBypassed()];
         $this->clear();
+        Rls::setBypass(false);
     }
 
     /**
-     * Restore the context parked by the matching suspend().
+     * Restore the context parked by the matching suspend(); with nothing parked, reset to empty.
      */
     public function resume(): void
     {
-        if ($this->suspended === []) {
-            $this->clear();
+        $previous = array_pop($this->suspended) ?? ['tenant' => null, 'bypass' => false];
 
-            return;
-        }
+        $previous['tenant'] ? $this->set($previous['tenant']) : $this->clear();
+        Rls::setBypass($previous['bypass']);
+    }
 
-        $previous = array_pop($this->suspended);
-        $previous ? $this->set($previous) : $this->clear();
+    /**
+     * Drop tenant and bypass entirely (worker loop between jobs).
+     */
+    public function reset(): void
+    {
+        $this->suspended = [];
+        $this->clear();
+        Rls::setBypass(false);
     }
 
     private function writeSetting(string $value): void

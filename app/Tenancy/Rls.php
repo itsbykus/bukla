@@ -31,18 +31,27 @@ final class Rls
 
     public static function bypass(Closure $callback): mixed
     {
-        $previous = DB::selectOne("select current_setting('app.bypass_rls', true) as v")->v ?? '';
+        $previous = self::isBypassed();
         self::setBypass(true);
 
         try {
             return $callback();
         } finally {
-            self::setBypass($previous === 'on');
+            self::setBypass($previous);
         }
     }
 
+    /**
+     * @internal Use bypass() for scoped access. Only the admin request middleware and the
+     *           per-job isolation hooks set this directly.
+     */
     public static function setBypass(bool $on): void
     {
         DB::select("select set_config('app.bypass_rls', ?, false)", [$on ? 'on' : 'off']);
+    }
+
+    public static function isBypassed(): bool
+    {
+        return (DB::selectOne("select current_setting('app.bypass_rls', true) as v")->v ?? '') === 'on';
     }
 }

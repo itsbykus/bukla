@@ -36,6 +36,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Event::listen(JobProcessing::class, fn () => app(CurrentTenant::class)->suspend());
         Event::listen([JobProcessed::class, JobExceptionOccurred::class], fn () => app(CurrentTenant::class)->resume());
-        Event::listen(Looping::class, fn () => app(CurrentTenant::class)->clear());
+        Event::listen(Looping::class, fn () => app(CurrentTenant::class)->reset());
     }
 }

@@ -6,6 +6,7 @@ use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
 use App\Tenancy\Middleware\ApplyTenantContext;
+use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,6 +32,12 @@ class EsnafPanelProvider extends PanelProvider
             ->path('panel')
             ->login()
             ->registration()
+            ->passwordReset()
+            ->emailVerification()
+            ->profile()
+            ->multiFactorAuthentication([
+                AppAuthentication::make()->recoverable(),
+            ])
             ->tenant(Tenant::class, slugAttribute: 'slug', ownershipRelationship: 'tenant')
             ->tenantRegistration(RegisterTenant::class)
             ->tenantMiddleware([ApplyTenantContext::class], isPersistent: true)

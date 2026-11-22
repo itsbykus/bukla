@@ -10,6 +10,20 @@ it('falls back to Turkish when an English key is missing', function () {
     expect(__('terms.customer.consulting'))->toBe('Danışan');
 });
 
+// I5: the Turkish fallback must not depend on deployment env vars.
+it('defaults to Turkish even when the environment says otherwise', function () {
+    $_ENV['APP_LOCALE'] = $_SERVER['APP_LOCALE'] = 'en';
+    $_ENV['APP_FALLBACK_LOCALE'] = $_SERVER['APP_FALLBACK_LOCALE'] = 'en';
+
+    try {
+        $config = require config_path('app.php');
+    } finally {
+        unset($_ENV['APP_LOCALE'], $_SERVER['APP_LOCALE'], $_ENV['APP_FALLBACK_LOCALE'], $_SERVER['APP_FALLBACK_LOCALE']);
+    }
+
+    expect($config['fallback_locale'])->toBe('tr');
+});
+
 it('has no English key that Turkish lacks', function () {
     $files = glob(lang_path('en/*.php'));
     expect($files)->not->toBeEmpty();
