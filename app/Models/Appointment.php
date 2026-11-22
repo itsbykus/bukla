@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AppointmentStatus;
+use App\Enums\LocationMode;
+use App\Tenancy\BelongsToTenant;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+/** Times are UTC; blocked_until = ends_at + buffer (what the overlap constraint uses). */
+class Appointment extends Model
+{
+    use BelongsToTenant, HasFactory;
+
+    protected $fillable = [
+        'staff_member_id', 'offer_id', 'customer_id', 'starts_at', 'ends_at', 'blocked_until',
+        'status', 'location', 'price_minor', 'currency', 'notes',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'starts_at' => 'immutable_datetime',
+            'ends_at' => 'immutable_datetime',
+            'blocked_until' => 'immutable_datetime',
+            'status' => AppointmentStatus::class,
+            'location' => LocationMode::class,
+            'price_minor' => 'integer',
+        ];
+    }
+
+    public function staffMember(): BelongsTo
+    {
+        return $this->belongsTo(StaffMember::class);
+    }
+
+    public function offer(): BelongsTo
+    {
+        return $this->belongsTo(Offer::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+}
