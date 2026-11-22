@@ -40,6 +40,19 @@ it('turns the admin bypass off when the request terminates', function () {
     expect(bypassSetting())->toBe('off');
 });
 
+// Defense in depth: a bypass left on by an earlier request on a reused connection
+// (skipped terminate, persistent connection) must never reach an esnaf request.
+it('turns a leftover bypass off when an esnaf panel request sets its tenant', function () {
+    $tenant = Tenant::factory()->create();
+    $owner = User::factory()->create();
+    $owner->tenants()->attach($tenant, ['role' => 'owner']);
+    Rls::setBypass(true);
+
+    $this->actingAs($owner)->get("/panel/{$tenant->slug}")->assertOk();
+
+    expect(bypassSetting())->toBe('off');
+});
+
 // I4: jobs never inherit the dispatcher's bypass.
 it('starts a sync job without the dispatcher bypass and restores it afterwards', function () {
     Rls::bypass(function () {
