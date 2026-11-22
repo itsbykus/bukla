@@ -33,6 +33,7 @@ final class BookAppointment
         CustomerData $customer,
         LocationMode $location,
         ?CarbonImmutable $now = null,
+        ?int $minNoticeMinutes = null,
     ): Appointment {
         app(CurrentTenant::class)->id() ?? throw MissingTenantContext::forModel(Appointment::class);
 
@@ -45,7 +46,7 @@ final class BookAppointment
         }
 
         $startUtc = $startUtc->utc();
-        $staff = $this->resolveStaff($offer, $staff, $startUtc, $now);
+        $staff = $this->resolveStaff($offer, $staff, $startUtc, $now, $minNoticeMinutes);
 
         try {
             return DB::transaction(function () use ($offer, $staff, $startUtc, $customer, $location) {
@@ -81,10 +82,10 @@ final class BookAppointment
         }
     }
 
-    private function resolveStaff(Offer $offer, ?StaffMember $staff, CarbonImmutable $startUtc, ?CarbonImmutable $now): StaffMember
+    private function resolveStaff(Offer $offer, ?StaffMember $staff, CarbonImmutable $startUtc, ?CarbonImmutable $now, ?int $minNoticeMinutes): StaffMember
     {
         if ($staff !== null) {
-            if (! $this->availability->isOffered($offer, $startUtc, $staff, $now)) {
+            if (! $this->availability->isOffered($offer, $startUtc, $staff, $now, $minNoticeMinutes)) {
                 throw new SlotNotOffered(SlotNotOffered::TIME);
             }
 
@@ -92,7 +93,7 @@ final class BookAppointment
         }
 
         $localDate = $startUtc->setTimezone($offer->tenant->timezone)->startOfDay();
-        foreach ($this->availability->slots($offer, $localDate, null, $now) as $slot) {
+        foreach ($this->availability->slots($offer, $localDate, null, $now, $minNoticeMinutes) as $slot) {
             if ($slot->start->equalTo($startUtc)) {
                 return $this->assigner->pick($slot->staffIds, $localDate);
             }

@@ -19,8 +19,12 @@ use Illuminate\Support\Collection;
  */
 final class AvailabilityService
 {
-    /** @return list<Slot> */
-    public function slots(Offer $offer, CarbonImmutable $localDate, ?StaffMember $staff = null, ?CarbonImmutable $now = null): array
+    /**
+     * @param  int|null  $minNoticeMinutes  override of the tenant's minimum notice (the esnaf panel uses 0
+     *                                      for phone bookings); past times are never offered either way
+     * @return list<Slot>
+     */
+    public function slots(Offer $offer, CarbonImmutable $localDate, ?StaffMember $staff = null, ?CarbonImmutable $now = null, ?int $minNoticeMinutes = null): array
     {
         if (! $offer->isBookableService()) {
             return [];
@@ -44,7 +48,7 @@ final class AvailabilityService
         $duration = $offer->duration_minutes;
         $block = $duration + $offer->buffer_minutes;
         $step = max(1, $tenant->booking_slot_step_minutes);
-        $earliest = $now->addMinutes($tenant->booking_min_notice_minutes);
+        $earliest = $now->addMinutes(max(0, $minNoticeMinutes ?? $tenant->booking_min_notice_minutes));
         [$busy, $off] = $this->busyIntervals($members->modelKeys(), $date->utc()->subMinutes($block), $date->addDay()->utc()->addMinutes($block));
 
         $free = [];
@@ -73,11 +77,11 @@ final class AvailabilityService
         );
     }
 
-    public function isOffered(Offer $offer, CarbonImmutable $startUtc, ?StaffMember $staff, ?CarbonImmutable $now = null): bool
+    public function isOffered(Offer $offer, CarbonImmutable $startUtc, ?StaffMember $staff, ?CarbonImmutable $now = null, ?int $minNoticeMinutes = null): bool
     {
         $localDate = $startUtc->setTimezone($offer->tenant->timezone)->startOfDay();
 
-        foreach ($this->slots($offer, $localDate, $staff, $now) as $slot) {
+        foreach ($this->slots($offer, $localDate, $staff, $now, $minNoticeMinutes) as $slot) {
             if ($slot->start->equalTo($startUtc)) {
                 return true;
             }
