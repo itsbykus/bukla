@@ -3,14 +3,20 @@
 namespace App\Filament\Esnaf\Resources\Offers\Schemas;
 
 use App\Enums\LocationMode;
+use App\Enums\PaymentMode;
+use App\Models\Offer;
 use App\Models\StaffMember;
 use App\Support\DecimalInput;
+use Closure;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class OfferForm
@@ -35,7 +41,8 @@ class OfferForm
                     ->directory('offers')->maxSize(2048)->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])->columnSpanFull(),
             ]),
             Section::make(__('offers.sections.price_time'))->columns(2)->schema([
-                $money('price_minor', __('offers.fields.price'))->required(),
+                $money('price_minor', __('offers.fields.price'))->required()
+                    ->rule(fn (Get $get) => self::minChargeRule(fn () => $get('payment_mode') === PaymentMode::Full->value)),
                 $money('compare_at_price_minor', __('offers.fields.compare_at_price')),
                 TextInput::make('duration_minutes')->label(__('offers.fields.duration'))->suffix(__('offers.minutes'))
                     ->required()->integer()->minValue(5)->maxValue(600),
@@ -48,10 +55,91 @@ class OfferForm
                     // A new service is bookable right away: every active staff member offers it unless changed.
                     ->default(fn () => StaffMember::query()->where('is_active', true)->pluck('id')->all()),
             ]),
+            self::paymentSection(),
             Section::make()->columns(2)->schema([
                 Toggle::make('is_active')->label(__('offers.fields.is_active'))->default(true),
                 TextInput::make('sort')->label(__('offers.fields.sort'))->integer()->minValue(0)->maxValue(999)->default(0),
             ]),
         ]);
+    }
+
+    /**
+     * Faz 3: full payment or a deposit (fixed amount or a share of the price), only once the
+     * tenant can take payments. Paid options stay visible but disabled so the esnaf knows they exist.
+     */
+    private static function paymentSection(): Section
+    {
+        $deposit = fn (Get $get): bool => $get('payment_mode') === PaymentMode::Deposit->value;
+        $canPay = fn (): bool => (bool) Filament::getTenant()?->canAcceptPayments();
+
+        return Section::make(__('offers.sections.payment'))->columns(2)->schema([
+            Select::make('payment_mode')->label(__('offers.fields.payment_mode'))->required()->live()
+                ->default(PaymentMode::Unpaid->value)
+                ->options(collect(PaymentMode::cases())->mapWithKeys(fn (PaymentMode $m) => [$m->value => __("offers.payment_modes.{$m->value}")]))
+                ->disableOptionWhen(fn (string $value) => $value !== PaymentMode::Unpaid->value && ! $canPay())
+                ->helperText(fn () => $canPay() ? null : __('offers.help.enable_payments'))
+                // A disabled option can still be forced from the browser: check on the server too.
+                ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) use ($canPay) {
+                    if ($value !== PaymentMode::Unpaid->value && ! $canPay()) {
+                        $fail(__('offers.help.enable_payments'));
+                    }
+                }),
+            Radio::make('deposit_type')->label(__('offers.fields.deposit_type'))->inline()->live()
+                ->options(['amount' => __('offers.deposit_types.amount'), 'percent' => __('offers.deposit_types.percent')])
+                ->default('amount')->visible($deposit)
+                ->afterStateHydrated(fn (Radio $component, ?Offer $record) => $component->state($record?->deposit_bps !== null ? 'percent' : 'amount')),
+            TextInput::make('deposit_minor')->label(__('offers.fields.deposit_amount'))->suffix('₺')
+                ->visible(fn (Get $get) => $deposit($get) && $get('deposit_type') !== 'percent')
+                ->required(fn (Get $get) => $deposit($get) && $get('deposit_type') !== 'percent')
+                ->regex(DecimalInput::PATTERN)->validationMessages(['regex' => __('offers.validation.price')])
+                ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get) {
+                    if (blank($value) || preg_match(DecimalInput::PATTERN, (string) $value) !== 1) {
+                        return;
+                    }
+                    $minor = DecimalInput::toHundredths((string) $value);
+                    $priceText = (string) $get('price_minor');
+                    $price = preg_match(DecimalInput::PATTERN, $priceText) === 1 ? DecimalInput::toHundredths($priceText) : null;
+                    if ($minor < config('payments.min_charge_minor') || ($price !== null && $minor >= $price)) {
+                        $fail(__('offers.validation.deposit_amount'));
+                    }
+                })
+                ->formatStateUsing(fn ($state) => $state === null ? null : DecimalInput::money((int) $state))
+                ->dehydrateStateUsing(fn ($state) => blank($state) ? null : DecimalInput::toHundredths((string) $state)),
+            TextInput::make('deposit_bps')->label(__('offers.fields.deposit_percent'))->suffix('%')
+                ->visible(fn (Get $get) => $deposit($get) && $get('deposit_type') === 'percent')
+                ->required(fn (Get $get) => $deposit($get) && $get('deposit_type') === 'percent')
+                ->integer()->minValue(1)->maxValue(99)
+                ->formatStateUsing(fn ($state) => $state === null ? null : (string) intdiv((int) $state, 100))
+                ->dehydrateStateUsing(fn ($state) => blank($state) ? null : (int) $state * 100),
+        ]);
+    }
+
+    /**
+     * Hidden fields are not saved, so a value from an earlier choice could linger: keep only the
+     * deposit value that applies (the DB requires exactly one for deposits, none otherwise).
+     */
+    public static function normalizePayment(array $data): array
+    {
+        $type = $data['deposit_type'] ?? null;
+        unset($data['deposit_type']);
+
+        if (($data['payment_mode'] ?? PaymentMode::Unpaid->value) !== PaymentMode::Deposit->value) {
+            return ['deposit_minor' => null, 'deposit_bps' => null] + $data;
+        }
+
+        return $type === 'percent'
+            ? ['deposit_minor' => null] + $data
+            : ['deposit_bps' => null] + $data;
+    }
+
+    /** Refuses amounts below the smallest online charge while $applies() is true. */
+    private static function minChargeRule(Closure $applies): Closure
+    {
+        return function (string $attribute, mixed $value, Closure $fail) use ($applies) {
+            if ($applies() && filled($value) && preg_match(DecimalInput::PATTERN, (string) $value) === 1
+                && DecimalInput::toHundredths((string) $value) < config('payments.min_charge_minor')) {
+                $fail(__('offers.validation.min_charge'));
+            }
+        };
     }
 }

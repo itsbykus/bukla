@@ -89,7 +89,8 @@ class Tenant extends Model
     /** Paid services need a registered, active payout profile (iyzico sub-merchant). */
     public function canAcceptPayments(): bool
     {
-        $profile = $this->payoutProfile;
+        // Always fresh: the profile changes while a page that loaded the tenant is still open.
+        $profile = $this->payoutProfile()->first();
 
         return $profile !== null && $profile->status === PayoutProfileStatus::Active && $profile->provider_key !== null;
     }

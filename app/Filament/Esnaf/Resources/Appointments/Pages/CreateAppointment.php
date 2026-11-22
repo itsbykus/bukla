@@ -34,6 +34,7 @@ class CreateAppointment extends CreateRecord
                 new CustomerData($data['customer_name'], PhoneNumber::normalize($data['customer_phone'])),
                 LocationMode::from($data['location']),
                 minNoticeMinutes: 0,
+                collectPayment: false, // taken by phone: paid at the shop
             );
         } catch (SlotTaken|SlotNotOffered $e) {
             $field = $e instanceof SlotNotOffered && $e->reason === SlotNotOffered::LOCATION ? 'data.location' : 'data.time';

@@ -55,9 +55,3 @@ it('validates duration and price', function (array $override, string $field) {
     'too long' => [['duration_minutes' => 601], 'duration_minutes'],
     'bad price' => [['price_minor' => '3,5,0'], 'price_minor'],
 ]);
-
-it('does not offer paid modes in this phase', function () {
-    actAsEsnaf();
-
-    livewire(CreateOffer::class)->assertFormFieldDoesNotExist('payment_mode');
-});
