@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Billing\HandleSubscriptionEvent;
 use App\Models\Order;
 use App\Payments\Checkout\CompleteCheckout;
 use App\Payments\Checkout\OrderLocator;
@@ -9,7 +10,6 @@ use App\Payments\Iyzico\WebhookSignature;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
 
 /**
  * iyzico server-to-server notifications. The body is only a hint: payment state is always
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Log;
  */
 final class IyzicoWebhookController
 {
-    public function __invoke(Request $request, OrderLocator $locator, CompleteCheckout $complete, CurrentTenant $current): Response
+    public function __invoke(Request $request, OrderLocator $locator, CompleteCheckout $complete, HandleSubscriptionEvent $subscriptions, CurrentTenant $current): Response
     {
         $payload = $request->json()->all();
         $isSubscription = isset($payload['subscriptionReferenceCode']);
@@ -28,9 +28,9 @@ final class IyzicoWebhookController
         }
 
         if ($isSubscription) {
-            Log::info('payments.webhook.subscription', ['ref' => $payload['subscriptionReferenceCode'], 'event' => $payload['iyziEventType'] ?? null]);
+            $subscriptions->handle($payload);
 
-            return response('', 200); // handled from Task 10 (HandleSubscriptionEvent)
+            return response('', 200);
         }
 
         $found = $locator->byToken(isset($payload['token']) ? (string) $payload['token'] : null);

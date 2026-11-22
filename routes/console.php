@@ -1,5 +1,6 @@
 <?php
 
+use App\Billing\EnforceSubscriptions;
 use App\Billing\SyncPlanPrices;
 use App\Payments\ApproveDuePayouts;
 use App\Payments\ReconcilePendingOrders;
@@ -19,6 +20,8 @@ Schedule::call(fn () => app(ReconcilePendingOrders::class)->handle())
     ->name('reconcile-pending-orders')->everyFiveMinutes()->withoutOverlapping();
 Schedule::call(fn () => app(ApproveDuePayouts::class)->handle())
     ->name('approve-due-payouts')->hourly()->withoutOverlapping();
+Schedule::call(fn () => app(EnforceSubscriptions::class)->handle())
+    ->name('enforce-subscriptions')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 
 Artisan::command('bukla:billing-sync', function (SyncPlanPrices $sync) {
     $this->info('Pricing plans created: '.$sync->handle());

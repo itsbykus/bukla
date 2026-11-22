@@ -4,6 +4,7 @@ use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\SubscriptionReturnController;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Tenancy\SlugGenerator;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 
 // iyzico posts the customer's browser back here after the payment form (Faz 3).
 Route::post('/odeme/donus', PaymentReturnController::class)->middleware('throttle:60,1')->name('payment.return');
+Route::post('/abonelik/donus', SubscriptionReturnController::class)->middleware('throttle:60,1')->name('subscription.return');
 Route::post('/webhooks/iyzico', IyzicoWebhookController::class)->middleware('throttle:60,1')->name('webhooks.iyzico');
 
 // Brand component preview (docs/brand). Local development only.
