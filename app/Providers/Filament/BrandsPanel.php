@@ -22,7 +22,6 @@ final class BrandsPanel
             ->brandName(config('bukla.name'))
             ->brandLogo(fn () => Blade::render('<x-bukla.logo :size="28" />'))
             ->brandLogoHeight('2rem')
-            ->favicon(asset('favicon.svg'))
             ->colors(['primary' => Color::hex(BrandTokens::color('bukla'))])
             ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)
             ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.bukla-head'));

@@ -1,5 +1,6 @@
 {{-- Brand tokens, self-hosted fonts and component styles for the Filament panels. --}}
 @vite('resources/css/bukla-panel.css')
+@include('partials.app-icons')
 {{-- Filament marks dark mode with the "dark" class; the brand tokens use data-theme. Keep them in sync. --}}
 <script id="bukla-theme-sync">
     (() => {

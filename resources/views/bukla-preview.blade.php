@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ config('bukla.name') }} bileşenleri</title>
+    @include('partials.app-icons')
     @vite('resources/css/app.css')
     @livewireStyles
 </head>
