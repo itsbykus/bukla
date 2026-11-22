@@ -69,3 +69,9 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Faz 6:** `Tenant::$fillable`'dan `status` ve `plan_code`'u çıkar, bunları yalnızca admin metotlarıyla değiştir (M3). Panellerden birinden çıkış yapınca diğerinden de çıkılıyor, bunu incele (M13).
 - **Faz 8:** `audit_logs`'u veritabanı seviyesinde salt-ekleme yap (M12). Transaction rollback sonrası tenant GUC ile PHP durumunu eşitle (M2).
 - **Faz 9 (dağıtım değişmezi):** PHP-FPM, kalıcı (persistent) PDO bağlantısı yok, pgbouncer transaction pooling yok. Bunlardan biri değişirse istek sonunda tenant ve bypass ayarlarını sıfırlayan bir adım ekle (M1).
+
+## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
+
+- Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.
+- Kiracıya ait bir üst tabloya giden her yabancı anahtar bileşik olmalı: `(tenant_id, x_id)` → `üst(tenant_id, id)`. Üst tabloda `unique(tenant_id, id)` bulunmalı.
+- İki koruma testi bu kuralları denetler: `RlsCoverageTest` (RLS + FK). Yeni bir tablo kurala uymazsa test kırmızıya döner.
