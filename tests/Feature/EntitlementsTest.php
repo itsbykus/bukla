@@ -58,6 +58,7 @@ it('reflects a price edited in the database without code changes', function () {
     expect(app(Entitlements::class)->commissionBps(Tenant::factory()->create(['plan_code' => 'standart'])))->toBe(450);
 });
 
+// The DB forbids unknown plan codes (FK, see HardeningTest); an unsaved model still fails loudly.
 it('fails loudly for an unknown plan code', function () {
-    app(Entitlements::class)->can(Tenant::factory()->create(['plan_code' => 'yok']), Feature::Memberships);
+    app(Entitlements::class)->can(Tenant::factory()->make(['plan_code' => 'yok']), Feature::Memberships);
 })->throws(ModelNotFoundException::class);

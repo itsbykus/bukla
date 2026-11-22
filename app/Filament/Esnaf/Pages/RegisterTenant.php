@@ -14,6 +14,9 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class RegisterTenant extends BaseRegisterTenant
 {
@@ -75,11 +78,19 @@ class RegisterTenant extends BaseRegisterTenant
 
     protected function handleRegistration(array $data): Model
     {
-        $tenant = Tenant::create([
-            'name' => $data['name'],
-            'profession' => $data['profession'],
-            'slug' => $data['slug'],
-        ]);
+        try {
+            // Own savepoint: a failed INSERT must not poison the surrounding transaction.
+            $tenant = DB::transaction(fn () => Tenant::create([
+                'name' => $data['name'],
+                'profession' => $data['profession'],
+                'slug' => $data['slug'],
+            ]));
+        } catch (UniqueConstraintViolationException) {
+            // Someone took the slug between validation and insert.
+            throw ValidationException::withMessages([
+                'data.slug' => __('validation.unique', ['attribute' => __('tenants.fields.slug')]),
+            ]);
+        }
 
         $tenant->users()->attach(auth()->user(), ['role' => MembershipRole::Owner->value]);
         app(AuditLogger::class)->log('tenant.registered', $tenant);

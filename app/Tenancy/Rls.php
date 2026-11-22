@@ -14,8 +14,9 @@ final class Rls
 {
     public static function enable(string $table): void
     {
+        // Compare the column as-is (index-friendly); an empty setting becomes NULL → no rows.
         $condition = "current_setting('app.bypass_rls', true) = 'on' "
-            ."OR tenant_id::text = current_setting('app.tenant_id', true)";
+            ."OR tenant_id = nullif(current_setting('app.tenant_id', true), '')";
 
         DB::statement("ALTER TABLE \"{$table}\" ENABLE ROW LEVEL SECURITY");
         DB::statement("ALTER TABLE \"{$table}\" FORCE ROW LEVEL SECURITY");
