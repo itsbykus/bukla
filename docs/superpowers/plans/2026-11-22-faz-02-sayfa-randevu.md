@@ -576,10 +576,10 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
 
 ### Task 11: Faz kapısı
 
-- [ ] **Step 1:** `php artisan test` → tüm testler PASS
-- [ ] **Step 2:** `vendor/bin/pint --test` → PASS
-- [ ] **Step 3:** `npm run build` → başarılı
-- [ ] **Step 4:** `git status` temiz ve `git remote -v` boş olmalı. Planın tüm kutuları `[x]` olmalı.
-- [ ] **Step 5:** Bağımsız faz incelemesi (Native yöntem) yapılır. Kritik ve önemli bulgular tek turda, test önce gelecek şekilde düzeltilir.
-- [ ] **Step 6:** `git tag faz-02-tamam`, ardından `PROGRESS.md` güncellenir (Faz 2 tamamlandı, Faz 3 onay bekliyor).
-- [ ] **Step 7: DUR.** Kullanıcıya faz özeti verilir ve "devam" beklenir.
+- [x] **Step 1:** `php artisan test` → tüm testler PASS
+- [x] **Step 2:** `vendor/bin/pint --test` → PASS
+- [x] **Step 3:** `npm run build` → başarılı
+- [x] **Step 4:** `git status` temiz ve `git remote -v` boş olmalı. Planın tüm kutuları `[x]` olmalı.
+- [x] **Step 5:** Bağımsız faz incelemesi (Native yöntem) yapılır. Kritik ve önemli bulgular tek turda, test önce gelecek şekilde düzeltilir.
+- [x] **Step 6:** `git tag faz-02-tamam`, ardından `PROGRESS.md` güncellenir (Faz 2 tamamlandı, Faz 3 onay bekliyor).
+- [x] **Step 7: DUR.** Kullanıcıya faz özeti verilir ve "devam" beklenir.

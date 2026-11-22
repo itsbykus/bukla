@@ -4,12 +4,12 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
-- **Faz durumu:** uygulanıyor (Native). Marka dalı birleştirildi.
-- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
-- **Son tamamlanan görev:** Faz 2 Task 10 (randevu penceresi)
-- **Sıradaki adım:** Faz 2 Task 11, bağımsız inceleme sürüyor. Bulgular gelince düzeltme turu, ardından etiket faz-02-tamam, PROGRESS ve DUR.
-- **Son commit:** a6c3b1c
+- **Aktif faz:** Faz 3: Ödeme (henüz başlamadı)
+- **Faz durumu:** Faz 2 tamamlandı (faz-02-tamam). Faz 3 kullanıcı onayı bekliyor.
+- **Aktif plan dosyası:** yok (Faz 3 planı onaydan sonra writing-plans ile yazılacak)
+- **Son tamamlanan görev:** Faz 2 Task 11 (faz kapısı + inceleme düzeltmeleri)
+- **Sıradaki adım:** Kullanıcı "devam" derse Faz 3 ayrıntılı planını yaz.
+- **Son commit:** fc1a1f6
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
 ## Fazlar
@@ -17,7 +17,7 @@
 | Faz | Durum | Etiket |
 |---|---|---|
 | 1 Temel | tamamlandı | faz-01-tamam |
-| 2 Esnaf sayfası + randevu motoru | uygulanıyor | — |
+| 2 Esnaf sayfası + randevu motoru | tamamlandı | faz-02-tamam |
 | 3 Ödeme | bekliyor | — |
 | 4 Müşteri akışı | bekliyor | — |
 | 5 WhatsApp | bekliyor | — |
@@ -35,5 +35,5 @@
 
 ## Notlar / yarım kalanlar
 
-- (yok)
+- Kullanıcıya soruldu, yanıt bekliyor: esnafın seçebileceği tema renkleri listesi (marka kitabı 3:1 kontrast şartı; tokens.json'da yok). O zamana kadar sayfa --bukla rengini kullanır.
 - Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
