@@ -7,6 +7,18 @@
 @import './bukla-components.css';
 
 /*
+ * Light theme: Filament's generated palette does not land exactly on the brand colour at
+ * the shade it uses for filled buttons, so pin that shade and filled primary buttons to it.
+ */
+:root:not(.dark) {
+  --primary-600: var(--bukla);
+}
+:root:not(.dark) .fi-btn.fi-color-primary:not(.fi-outlined) {
+  --bg: var(--bukla);
+  --text: var(--on-bukla);
+}
+
+/*
  * Dark theme: the brand colour is the lighter bukla (tokens.css [data-theme=dark]) with dark
  * text on it (on-bukla). data-theme is kept in sync with Filament's .dark class (bukla-head).
  */
@@ -14,7 +26,8 @@
   --primary-400: var(--bukla);
   --primary-500: var(--bukla);
 }
-.dark .fi-color-primary {
+/* Filled primary buttons only: links and text keep the light bukla colour on dark surfaces. */
+.dark .fi-btn.fi-color-primary:not(.fi-outlined) {
   --dark-bg: var(--bukla);
   --dark-text: var(--on-bukla);
 }

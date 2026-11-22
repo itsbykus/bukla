@@ -8,6 +8,7 @@ use Filament\Panel;
 use Filament\Support\Colors\Color;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\HtmlString;
 
 /**
  * Bukla branding shared by the superadmin and esnaf panels (docs/brand/README.md rule 4):
@@ -20,7 +21,8 @@ final class BrandsPanel
     {
         return $panel
             ->brandName(config('bukla.name'))
-            ->brandLogo(fn () => Blade::render('<x-bukla.logo :size="28" />'))
+            // HtmlString: a plain string would be treated as an image URL.
+            ->brandLogo(fn () => new HtmlString(Blade::render('<x-bukla.logo :size="28" />')))
             ->brandLogoHeight('2rem')
             ->colors(['primary' => Color::hex(BrandTokens::color('bukla'))])
             ->font('Plus Jakarta Sans', provider: LocalFontProvider::class)

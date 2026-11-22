@@ -27,8 +27,17 @@ it('brands both panels: bukla primary, Plus Jakarta Sans from our server, Bukla 
 it('renders the Bukla logo, the panel stylesheet hook and the theme sync on the login pages', function (string $url) {
     $this->get($url)
         ->assertOk()
-        ->assertSee('bk-logo', false)
+        // Inline logo markup, not an <img> whose src happens to contain it.
+        ->assertSee('<span class="bk-logo bk-logo-brand"', false)
+        ->assertDontSee('alt="Bukla logo"', false)
         ->assertSee('id="bukla-theme-sync"', false)
         ->assertDontSee('fonts.bunny.net', false)
         ->assertDontSee('fonts.googleapis.com', false);
 })->with(['/admin/login', '/panel/login']);
+
+it('has Filament\'s own published assets so panels are styled', function () {
+    expect(public_path('css/filament/filament/app.css'))->toBeFile()
+        ->and(public_path('js/filament/filament/app.js'))->toBeFile()
+        ->and(json_decode(file_get_contents(base_path('composer.json')), true)['scripts']['post-autoload-dump'])
+        ->toContain('@php artisan filament:upgrade');
+});
