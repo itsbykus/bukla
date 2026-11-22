@@ -313,7 +313,7 @@ it('ignores inactive staff and staff not linked to the offer', fn () => /* … *
     - Transaction içinde müşteri bulunur ya da oluşturulur (`tenant_id + phone`, ad güncellenir), randevu `confirmed` olarak eklenir. `ends_at = start + duration`, `blocked_until = ends_at + buffer`, fiyat tekliften kopyalanır.
     - `appointments_no_overlap` ihlali `SlotTaken` olarak yeniden fırlatılır.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
 
 ```php
 // PhoneNumberTest
@@ -342,10 +342,10 @@ it('refuses paid services in this phase', fn () => /* payment_mode full → Slot
 it('refuses a location the offer does not support', fn () => /* in_person-only + online → SlotNotOffered */);
 ```
 
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter='PhoneNumberTest|BookAppointmentTest'` → FAIL
-- [ ] **Step 3: Kodu yaz.** `SlotTaken`, `QueryException` mesajında `appointments_no_overlap` geçtiğinde fırlatılır. Diğer `QueryException`'lar olduğu gibi yükselir.
-- [ ] **Step 4: Testleri çalıştır.** Aynı filtre → PASS. `php artisan test` → PASS
-- [ ] **Step 5: Commit.** `feat: randevu oluşturma, personel atama, telefon normalleştirme`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter='PhoneNumberTest|BookAppointmentTest'` → FAIL
+- [x] **Step 3: Kodu yaz.** `SlotTaken`, `QueryException` mesajında `appointments_no_overlap` geçtiğinde fırlatılır. Diğer `QueryException`'lar olduğu gibi yükselir.
+- [x] **Step 4: Testleri çalıştır.** Aynı filtre → PASS. `php artisan test` → PASS
+- [x] **Step 5: Commit.** `feat: randevu oluşturma, personel atama, telefon normalleştirme`
 
 ---
 
