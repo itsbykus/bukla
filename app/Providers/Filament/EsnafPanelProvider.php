@@ -14,7 +14,6 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
-use Filament\Support\Colors\Color;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -27,7 +26,7 @@ class EsnafPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        return $panel
+        return BrandsPanel::apply($panel)
             ->id('esnaf')
             ->path('panel')
             ->login()
@@ -41,9 +40,6 @@ class EsnafPanelProvider extends PanelProvider
             ->tenant(Tenant::class, slugAttribute: 'slug', ownershipRelationship: 'tenant')
             ->tenantRegistration(RegisterTenant::class)
             ->tenantMiddleware([ApplyTenantContext::class], isPersistent: true)
-            ->colors([
-                'primary' => Color::Indigo,
-            ])
             ->discoverResources(in: app_path('Filament/Esnaf/Resources'), for: 'App\Filament\Esnaf\Resources')
             ->discoverPages(in: app_path('Filament/Esnaf/Pages'), for: 'App\Filament\Esnaf\Pages')
             ->pages([

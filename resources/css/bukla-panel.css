@@ -1,7 +1,20 @@
 /*
  * Filament panels (esnaf + superadmin): same brand tokens and self-hosted fonts as the
- * public pages. Filament's own colours are set in the panel providers from the bukla colour.
+ * public pages. The light primary palette is generated from the bukla token in BrandsPanel.
  */
 @import '../../docs/brand/tokens.css';
 @import './fonts.css';
 @import './bukla-components.css';
+
+/*
+ * Dark theme: the brand colour is the lighter bukla (tokens.css [data-theme=dark]) with dark
+ * text on it (on-bukla). data-theme is kept in sync with Filament's .dark class (bukla-head).
+ */
+.dark {
+  --primary-400: var(--bukla);
+  --primary-500: var(--bukla);
+}
+.dark .fi-color-primary {
+  --dark-bg: var(--bukla);
+  --dark-text: var(--on-bukla);
+}
