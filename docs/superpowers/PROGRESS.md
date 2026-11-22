@@ -4,12 +4,12 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 3: Ödeme (henüz başlamadı)
-- **Faz durumu:** Faz 2 tamamlandı (faz-02-tamam). Faz 3 kullanıcı onayı bekliyor.
-- **Aktif plan dosyası:** yok (Faz 3 planı onaydan sonra writing-plans ile yazılacak)
-- **Son tamamlanan görev:** Faz 2 Task 11 (faz kapısı + inceleme düzeltmeleri)
-- **Sıradaki adım:** Kullanıcı "devam" derse Faz 3 ayrıntılı planını yaz.
-- **Son commit:** fc1a1f6
+- **Aktif faz:** Faz 3: Ödeme
+- **Faz durumu:** plan yazıldı, kullanıcı incelemesi ve uygulama yöntemi seçimi bekleniyor.
+- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-03-odeme.md`
+- **Son tamamlanan görev:** Faz 2 sonrası ekler (sınırlar işletme ayarı, tema rengi)
+- **Sıradaki adım:** Kullanıcı planı onaylayınca Task 1.
+- **Son commit:** a711629
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
 ## Fazlar
@@ -30,6 +30,7 @@
 
 - [ ] Meta Business doğrulaması + Tech Provider başvurusu
 - [ ] iyzico pazaryeri başvurusu ve sorular (bireysel alt üye, tekrarlı çekim, oranlar)
+- [ ] iyzico sandbox hesabı + IYZICO_API_KEY / IYZICO_SECRET_KEY / IYZICO_MERCHANT_ID anahtarlar.env'ye (Faz 3 Task 11 için; pazaryeri + Abonelik eklentisi açık olmalı)
 - [ ] Marka adı + alan adı
 - [ ] Avukat: yasal metin şablonları (Faz 8 öncesi)
 
