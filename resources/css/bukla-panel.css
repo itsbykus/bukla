@@ -1,0 +1,7 @@
+/*
+ * Filament panels (esnaf + superadmin): same brand tokens and self-hosted fonts as the
+ * public pages. Filament's own colours are set in the panel providers from the bukla colour.
+ */
+@import '../../docs/brand/tokens.css';
+@import './fonts.css';
+@import './bukla-components.css';
