@@ -259,7 +259,7 @@ merge by t, sort ascending
 
 Yaz saati değişen günde yerel saatleri Carbon'un `setTimeFromTimeString` ile tenant tz'de kur, sonra UTC'ye çevir. Var olmayan yerel saatleri (ileri sarma) Carbon kaydırır. Aynı UTC anı iki kez eklenmemelidir.
 
-- [ ] **Step 1: Başarısız testleri yaz.** Tüm testler sabit `$now` verir (`2027-01-04 06:00 UTC` = Pazartesi 09:00 İstanbul öncesi; tenant tz Europe/Istanbul):
+- [x] **Step 1: Başarısız testleri yaz.** Tüm testler sabit `$now` verir (`2027-01-04 06:00 UTC` = Pazartesi 09:00 İstanbul öncesi; tenant tz Europe/Istanbul):
 
 ```php
 it('offers every step inside working hours', function () {
@@ -284,10 +284,10 @@ it('isOffered accepts an offered start and rejects off-step, past and taken ones
 it('ignores inactive staff and staff not linked to the offer', fn () => /* … */);
 ```
 
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=AvailabilityTest` → FAIL
-- [ ] **Step 3: `AvailabilityService` ve `Slot`'u yaz.** Personelin o günkü randevuları ve izinleri tek sorguda çekilir (N+1 yok).
-- [ ] **Step 4: Testleri çalıştır.** Aynı filtre → PASS. `php artisan test` → tüm testler PASS
-- [ ] **Step 5: Commit.** `feat: müsaitlik motoru (çalışma saatleri, tampon, izin, önceden alma penceresi, yaz saati)`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=AvailabilityTest` → FAIL
+- [x] **Step 3: `AvailabilityService` ve `Slot`'u yaz.** Personelin o günkü randevuları ve izinleri tek sorguda çekilir (N+1 yok).
+- [x] **Step 4: Testleri çalıştır.** Aynı filtre → PASS. `php artisan test` → tüm testler PASS
+- [x] **Step 5: Commit.** `feat: müsaitlik motoru (çalışma saatleri, tampon, izin, önceden alma penceresi, yaz saati)`
 
 ---
 
