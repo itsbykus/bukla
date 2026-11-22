@@ -10,7 +10,7 @@
 - **Son tamamlanan görev:** Faz 1 tamamlandı (Task 1–8 + inceleme düzeltmeleri)
 - **Sıradaki adım:** Kullanıcı onayı bekleniyor → "devam" gelince Faz 2 planı yazılacak (docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md)
 - **Son commit:** d5e0e2d
-- **Uygulama yöntemi:** Native (executing-plans), ledger: .superpowers/sdd/2026-11-22-faz-01-temel/progress.md
+- **Uygulama yöntemi:** Native (executing-plans). Faz 1 kayıt defteri kapatıldı; kararlar git geçmişinde ve yol haritasında.
 
 ## Fazlar
 
