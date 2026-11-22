@@ -1,9 +1,63 @@
+/* Public pages (esnaf Bio/Mağaza, booking sheet). Brand: docs/brand/ */
 @import 'tailwindcss';
+@import '../../docs/brand/tokens.css';
+@import './fonts.css';
+@import './bukla-components.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Dark theme is driven by data-theme="dark" (tokens.css), not prefers-color-scheme. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+/*
+ * Tailwind theme bound to the brand tokens. `inline` makes utilities reference the
+ * tokens (var(--…)) so a tenant theme colour or the dark theme overrides them at runtime.
+ */
+@theme inline {
+    --color-surface: var(--surface);
+    --color-surface-raised: var(--surface-raised);
+    --color-surface-sunken: var(--surface-sunken);
+    --color-ink: var(--ink);
+    --color-ink-muted: var(--ink-muted);
+    --color-line: var(--line);
+    --color-line-strong: var(--line-strong);
+    --color-bukla: var(--bukla);
+    --color-bukla-soft: var(--bukla-soft);
+    --color-on-bukla: var(--on-bukla);
+    --color-safran: var(--safran);
+    --color-on-safran: var(--on-safran);
+    --color-lokum: var(--lokum);
+    --color-danger: var(--danger);
+    --color-info: var(--info);
+
+    --font-sans: var(--font-sans);
+    --font-display: var(--font-display);
+
+    --spacing-1: var(--space-1);
+    --spacing-2: var(--space-2);
+    --spacing-3: var(--space-3);
+    --spacing-4: var(--space-4);
+    --spacing-5: var(--space-5);
+    --spacing-6: var(--space-6);
+    --spacing-7: var(--space-7);
+
+    --radius-sm: var(--radius-sm);
+    --radius-md: var(--radius-md);
+    --radius-lg: var(--radius-lg);
+    --radius-pill: var(--radius-pill);
+
+    --shadow-card: var(--shadow-card);
+    --shadow-sheet: var(--shadow-sheet);
+}
+
+@layer base {
+    body {
+        background: var(--surface);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 22px;
+        -webkit-font-smoothing: antialiased;
+    }
 }

@@ -15,7 +15,7 @@ final class SetLocale
     {
         $locale = $request->user()?->locale;
 
-        if (in_array($locale, config('platform.locales'), true)) {
+        if (in_array($locale, config('bukla.locales'), true)) {
             app()->setLocale($locale);
         }
 

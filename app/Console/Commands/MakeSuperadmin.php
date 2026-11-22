@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 class MakeSuperadmin extends Command
 {
-    protected $signature = 'platform:superadmin {email} {--name=}';
+    protected $signature = 'bukla:superadmin {email} {--name=}';
 
     protected $description = 'Create a superadmin, or promote an existing user to superadmin';
 

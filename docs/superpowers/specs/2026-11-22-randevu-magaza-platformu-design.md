@@ -1,8 +1,8 @@
-# Randevu + Mağaza Platformu: Tasarım Dokümanı
+# Bukla (Randevu + Mağaza Platformu): Tasarım Dokümanı
 
 - **Tarih:** 2026-11-22
 - **Durum:** Taslak, onay bekliyor
-- **Çalışma adı:** "platform" (marka ve alan adı henüz belli değil; kodda yapılandırmadan okunacak)
+- **Ürün adı:** **Bukla**. Uygulama alanı `bukla.app`, tanıtım sitesi `getbukla.com`. Ad ve alan adları kodda sabit yazılmaz, yapılandırmadan okunur. Marka kimliği §19 ve `docs/brand/`.
 
 > İşaretler: **[Karar]** kullanıcının verdiği karar. **[Öneri/Claude]** kullanıcının itiraz etmediği ya da onayladığı, Claude'un önerdiği karar. **[Builder]** uygulayıcıya bırakılan konu.
 
@@ -114,9 +114,9 @@ Görsel referans: `.superpowers/brainstorm/*/content/bio-magaza-v2.html`, **A se
 - **Sepet yok [Karar]:** Her teklif tek tıkla doğrudan ödenir.
 - **Randevu penceresi:** "Randevu al"a basınca alttan bir pencere açılır. Sırasıyla tarih, (varsa) personel, saat ve yer (online / yüz yüze) seçilir, sonra ödemeye geçilir. Sayfadan çıkılmaz.
 - **Adres yapısı:**
-  - Başlangıç ve Standart paketler: `platform.link/{slug}` ya da `{slug}.platform.link`. Hangisinin birincil olacağı **[Builder]**, ikisi de desteklenmeli.
+  - Başlangıç ve Standart paketler: `bukla.app/{slug}` ya da `{slug}.bukla.app`. Hangisinin birincil olacağı **[Builder]**, ikisi de desteklenmeli.
   - Standart ve Profesyonel paketler: esnafın kendi alan adı. SSL sertifikası otomatik alınır (§13).
-- **Görünüm ayarları:** Esnaf panelden tema rengi, kapak görseli ve logo seçer. Ücretsiz pakette sayfanın altında "platform ile oluşturuldu" yazısı görünür.
+- **Görünüm ayarları:** Esnaf panelden tema rengi, kapak görseli ve logo seçer. Ücretsiz pakette sayfanın altında "bukla ile oluşturuldu" yazısı görünür.
 
 ## 7. Satın alma akışı (müşteri tarafı)
 
@@ -194,7 +194,7 @@ Görsel referans: `.superpowers/brainstorm/*/content/bio-magaza-v2.html`, **A se
 | WhatsApp bildirimleri | ✓ | ✓ | ✓ |
 | Seans paketi / dijital ürün | ✓ | ✓ | ✓ |
 | Üyelik (aylık tahsilat) | – | ✓ | ✓ |
-| Kendi alan adı, "platform" yazısı olmadan | – | ✓ | ✓ |
+| Kendi alan adı, "bukla ile oluşturuldu" yazısı olmadan | – | ✓ | ✓ |
 | Kendi ödeme altyapısı | – | – | ✓ |
 | Yapay zekâ ile WhatsApp randevusu | – | – | ✓ (sonraki aşama) |
 
@@ -207,7 +207,7 @@ Görsel referans: `.superpowers/brainstorm/*/content/bio-magaza-v2.html`, **A se
 
 ## 12. Paneller
 
-Görsel referans: `.superpowers/brainstorm/*/content/ekranlar-v1.html`. Panel 2 ve 3 onaylandı. Marka kimliğine göre ileride yeniden tasarlanacak **[Karar]**.
+Görsel referans: `.superpowers/brainstorm/*/content/ekranlar-v1.html`. Panel 2 ve 3 onaylandı. Görünüm `docs/brand`a göre uygulanır **[Karar]**.
 
 ### Esnaf paneli (telefona kurulabilir web uygulaması, PWA [Karar])
 
@@ -323,9 +323,19 @@ Canlıya çıkış kapsamın tamamı hazır olduğunda yapılacak. Ama işler ş
 
 ## 18. Uygulayıcıya bırakılanlar
 
-- Birincil adres yapısı (`platform.link/{slug}` mi, `{slug}.platform.link` mi), OTP hatırlama süresi
+- Birincil adres yapısı (`bukla.app/{slug}` mi, `{slug}.bukla.app` mi), OTP hatırlama süresi
 - "Farketmez" seçildiğinde personel atama kuralı
 - Abonelik tahsilatı başarısız olduğunda yeniden deneme süresi
 - Paket düşürüldüğünde hangi verinin pasife alınacağının ayrıntıları
 - Ön yüz kütüphanesi ayrıntıları, e-posta sağlayıcısı, hata takip aracı
 - Proxy ve SSL'in Coolify içinde nasıl kurulacağı
+
+## 19. Marka kimliği
+
+Kaynak: `docs/brand/`. Arayüz, metin ve tasarımla ilgili her işte önce `docs/brand/README.md` ve `docs/brand/MARKA-KITABI.md` okunur.
+
+- **Ad:** Bukla. Metinde her zaman baş harfi büyük yazılır, logoda küçük harf ("bukla") kullanılır. Uygulama alanı `bukla.app`, tanıtım sitesi `getbukla.com`.
+- **Token'lar:** Renk, boşluk, köşe, gölge ve yazı tipi değerleri `docs/brand/tokens.json` dosyasında tutulur. CSS değişkenleri bu dosyadan üretilir (`tokens.css`). Kodda bu değerler sabit yazılmaz.
+- **Yazı tipleri:** Bricolage Grotesque (başlıklar) ve Plus Jakarta Sans (metin). İkisi de kendi sunucumuzdan sunulur. Google Fonts'a çalışma anında bağlanılmaz (KVKK).
+- **Bileşenler:** `<x-bukla.*>` Blade bileşenleri. Kuralları `docs/brand/referans-bilesenler/` klasöründedir.
+- **Ses ve ton:** "Sen" dili, kısa cümleler, düğmeler fiille başlar. Para "450 ₺", saat "14.30" biçiminde yazılır.
