@@ -100,9 +100,16 @@
             <x-bukla.button variant="ghost" block wire:click="cancelPayment">{{ __('booking.cancel_payment') }}</x-bukla.button>
         @endif
 
+        @if ($step === 'result' && $result)
+            <div class="flex flex-col gap-2" role="status">
+                <p class="body m-0">{{ __('booking.result.'.$result) }}</p>
+                <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>
+            </div>
+        @endif
+
         @if ($step === 'done' && $summary)
             <div class="flex flex-col gap-2">
-                <p class="heading m-0">{{ __('booking.done') }}</p>
+                <p class="heading m-0">{{ $result === 'paid' ? __('booking.result.paid') : __('booking.done') }}</p>
                 <p class="body m-0">{{ $summary['offer'] }} · {{ $summary['when'] }}</p>
                 <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
                 <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>

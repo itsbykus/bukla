@@ -1,5 +1,6 @@
 <?php
 
+use App\Payments\ReconcilePendingOrders;
 use App\Payments\ReleaseExpiredHolds;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -12,3 +13,5 @@ Artisan::command('inspire', function () {
 // Payments (Faz 3)
 Schedule::call(fn () => app(ReleaseExpiredHolds::class)->handle())
     ->name('release-expired-holds')->everyMinute()->withoutOverlapping();
+Schedule::call(fn () => app(ReconcilePendingOrders::class)->handle())
+    ->name('reconcile-pending-orders')->everyFiveMinutes()->withoutOverlapping();

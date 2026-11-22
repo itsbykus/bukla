@@ -12,7 +12,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // The payment provider posts here from its own pages and servers (Faz 3).
+        $middleware->validateCsrfTokens(except: ['odeme/donus', 'webhooks/iyzico']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

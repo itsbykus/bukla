@@ -20,6 +20,14 @@ return [
     'pay_deposit' => ':amount kapora öde',
     'paying' => 'Saatin :minutes dakika senin için tutuluyor. Ödemeyi bu sürede tamamla.',
     'cancel_payment' => 'Vazgeç',
+    'result' => [
+        'paid' => 'Ödemen alındı, randevun kesinleşti.',
+        'failed' => 'Ödeme alınamadı. Kartından para çekilmedi. Başka bir kartla tekrar deneyebilirsin.',
+        'expired' => 'Ödeme süresi doldu ve saat serbest bırakıldı. Yeniden randevu alabilirsin.',
+        'pending' => 'Ödemen kontrol ediliyor. Birkaç dakika içinde sonuçlanır.',
+        'refunded' => 'Ödemende bir sorun çıktı ve iade edildi. Kartına birkaç gün içinde yansır.',
+        'slot_lost' => 'Bu saat sen öderken doldu. Ödemen iade edildi; kartına birkaç gün içinde yansır.',
+    ],
     'consent' => [
         'title' => 'Mesafeli satış sözleşmesi ve ön bilgilendirme formu',
         'intro' => 'Ödemeden önce sözleşmeyi oku.',

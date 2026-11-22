@@ -50,6 +50,11 @@ final readonly class Money
         return new self(intdiv($this->amount * $bps + 5000, 10000), $this->currency);
     }
 
+    public function equals(Money $other): bool
+    {
+        return $this->amount === $other->amount && $this->currency === $other->currency;
+    }
+
     public function isZero(): bool
     {
         return $this->amount === 0;

@@ -14,27 +14,19 @@ use App\Payments\PaymentProviderError;
 use App\Payments\SubscriptionGateway;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 /**
- * In-memory provider for tests and for local development without iyzico keys
+ * Provider stand-in for tests and for local development without iyzico keys
  * (PAYMENT_DRIVER=fake). Records every call; results are set with settle()/settleSubscription().
+ * Checkouts and results live in the cache so they survive between requests in a real browser.
  * Its payment page posts token + outcome to the callback like the real form would.
  */
 class FakeGateway implements PaymentGateway, SubscriptionGateway
 {
     /** @var list<array{0: string, 1: array<int, mixed>}> */
     public array $calls = [];
-
-    private int $sequence = 0;
-
-    /** @var array<string, CheckoutRequest> */
-    private array $checkouts = [];
-
-    /** @var array<string, CheckoutResult> */
-    private array $results = [];
-
-    /** @var array<string, SubscriptionInfo> */
-    private array $subscriptions = [];
 
     /** @var array<string, array{code: string, retryable: bool}> */
     private array $failures = [];
@@ -47,8 +39,8 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     /** Sets what fetchCheckout() returns for a token (defaults: the requested amount, approved). */
     public function settle(string $token, bool $paid, ?Money $paidAmount = null, int $fraudStatus = 1, ?string $basketId = null): void
     {
-        $request = $this->checkouts[$token] ?? null;
-        $this->results[$token] = new CheckoutResult(
+        $request = $this->load('checkout', $token);
+        $this->store('result', $token, new CheckoutResult(
             paid: $paid && $fraudStatus === 1,
             basketId: $basketId ?? $request?->orderId ?? '',
             paidAmount: $paid ? ($paidAmount ?? $request?->amount) : null,
@@ -57,12 +49,13 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
             providerFee: $paid && $request ? $request->amount->percentage(299) : null,
             fraudStatus: $fraudStatus,
             failureReason: $paid ? null : 'Kart reddedildi',
-        );
+        ));
     }
 
     public function settleSubscription(string $token, string $status = 'ACTIVE', ?CarbonImmutable $endsAt = null): void
     {
-        $this->subscriptions[$token] = new SubscriptionInfo("sub-{$token}", "cus-{$token}", $status, CarbonImmutable::now(), $endsAt);
+        $this->store('subscription', $token, new SubscriptionInfo("sub-{$token}", "cus-{$token}", $status, CarbonImmutable::now(), $endsAt));
+        $this->store('subscription-ref', "sub-{$token}", $token);
     }
 
     public function registerSubMerchant(SubMerchant $merchant): string
@@ -80,8 +73,8 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     public function startCheckout(CheckoutRequest $request): CheckoutSession
     {
         $this->record(__FUNCTION__, func_get_args());
-        $token = 'fake-'.(++$this->sequence);
-        $this->checkouts[$token] = $request;
+        $token = $this->newRef('fake');
+        $this->store('checkout', $token, $request);
 
         return new CheckoutSession($token, view('payments.fake-checkout', [
             'token' => $token,
@@ -94,7 +87,8 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return $this->results[$token] ?? new CheckoutResult(false, $this->checkouts[$token]->orderId ?? '', null, null, null, null, 1, 'Ödeme tamamlanmadı');
+        return $this->load('result', $token)
+            ?? new CheckoutResult(false, $this->load('checkout', $token)->orderId ?? '', null, null, null, null, 1, 'Ödeme tamamlanmadı');
     }
 
     public function approveItem(string $transactionId): void
@@ -106,27 +100,27 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return 'ref-'.(++$this->sequence);
+        return $this->newRef('ref');
     }
 
     public function createProduct(string $name): string
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return 'prod-'.(++$this->sequence);
+        return $this->newRef('prod');
     }
 
     public function createPricingPlan(string $productRef, string $name, Money $price, BillingInterval $interval): string
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return 'plan-'.(++$this->sequence);
+        return $this->newRef('plan');
     }
 
     public function startSubscriptionCheckout(SubscriptionCheckoutRequest $request): CheckoutSession
     {
         $this->record(__FUNCTION__, func_get_args());
-        $token = 'fsub-'.(++$this->sequence);
+        $token = $this->newRef('fsub');
 
         return new CheckoutSession($token, view('payments.fake-checkout', [
             'token' => $token,
@@ -139,20 +133,16 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return $this->subscriptions[$token] ?? new SubscriptionInfo('', null, 'CANCELED', null, null);
+        return $this->load('subscription', $token) ?? new SubscriptionInfo('', null, 'CANCELED', null, null);
     }
 
     public function getSubscription(string $ref): SubscriptionInfo
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        foreach ($this->subscriptions as $info) {
-            if ($info->ref === $ref) {
-                return $info;
-            }
-        }
+        $token = $this->load('subscription-ref', $ref);
 
-        return new SubscriptionInfo($ref, null, 'ACTIVE', null, null);
+        return ($token ? $this->load('subscription', $token) : null) ?? new SubscriptionInfo($ref, null, 'ACTIVE', null, null);
     }
 
     public function cancelSubscription(string $ref): void
@@ -174,8 +164,10 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     {
         $this->record(__FUNCTION__, func_get_args());
 
-        return new CheckoutSession('fcard-'.(++$this->sequence), view('payments.fake-checkout', [
-            'token' => 'fcard-'.$this->sequence, 'callbackUrl' => $callbackUrl, 'amount' => null,
+        $token = $this->newRef('fcard');
+
+        return new CheckoutSession($token, view('payments.fake-checkout', [
+            'token' => $token, 'callbackUrl' => $callbackUrl, 'amount' => null,
         ])->render());
     }
 
@@ -183,6 +175,21 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
     public function callsTo(string $method): array
     {
         return array_values(array_map(fn ($c) => $c[1], array_filter($this->calls, fn ($c) => $c[0] === $method)));
+    }
+
+    private function newRef(string $prefix): string
+    {
+        return $prefix.'-'.Str::lower(Str::random(16));
+    }
+
+    private function store(string $kind, string $key, mixed $value): void
+    {
+        Cache::put("fake-gateway:{$kind}:{$key}", $value, now()->addDay());
+    }
+
+    private function load(string $kind, string $key): mixed
+    {
+        return Cache::get("fake-gateway:{$kind}:{$key}");
     }
 
     private function record(string $method, array $args): void

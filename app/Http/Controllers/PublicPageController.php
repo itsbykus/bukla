@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Models\Offer;
+use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
 use App\Support\BrandTokens;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /** The tenant's public page: one view, two tabs (Bio default, Mağaza), switched client-side. */
@@ -48,7 +50,16 @@ final class PublicPageController
             'showBranding' => ! $this->entitlements->can($tenant, Feature::RemoveBranding),
             'bioUrl' => $this->url($request, $tenant, ''),
             'storeUrl' => $this->url($request, $tenant, '/magaza'),
+            // After the payment form: only an order of this tenant (scoped), by its unguessable id.
+            'paymentOrderId' => $this->paymentOrderId($request),
         ]);
+    }
+
+    private function paymentOrderId(Request $request): ?string
+    {
+        $id = $request->query('odeme');
+
+        return is_string($id) && Str::isUlid($id) ? Order::query()->whereKey(strtolower($id))->value('id') : null;
     }
 
     /** Same host the visitor used: path form (/{slug}) or subdomain form ({slug}.{app_domain}). */

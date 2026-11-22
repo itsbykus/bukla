@@ -60,6 +60,6 @@
             </footer>
         @endif
 
-        <livewire:booking-sheet :tenant-id="$tenant->id" />
+        <livewire:booking-sheet :tenant-id="$tenant->id" :order-id="$paymentOrderId" />
     </div>
 </x-public.layout>

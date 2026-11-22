@@ -9,6 +9,7 @@ use App\Booking\SlotNotOffered;
 use App\Booking\SlotTaken;
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
+use App\Enums\OrderStatus;
 use App\Enums\PaymentMode;
 use App\Models\Appointment;
 use App\Models\Offer;
@@ -62,6 +63,10 @@ class BookingSheet extends Component
 
     public bool $consent = false;
 
+    /** Outcome shown after the payment form: paid, failed, expired, pending, refunded, slot_lost. */
+    #[Locked]
+    public ?string $result = null;
+
     #[Locked]
     public ?string $orderId = null;
 
@@ -89,16 +94,43 @@ class BookingSheet extends Component
         }
     }
 
-    public function mount(string $tenantId): void
+    public function mount(string $tenantId, ?string $orderId = null): void
     {
         $this->tenantId = $tenantId;
         $this->boot();
+
+        $order = $orderId ? Order::query()->with('appointment.offer', 'appointment.staffMember')->find($orderId) : null;
+        if ($order?->appointment) {
+            $this->showResult($order);
+        }
+    }
+
+    /** Back from the payment form: open the sheet on the outcome (spec §7 step 6). */
+    private function showResult(Order $order): void
+    {
+        $this->open = true;
+        $this->offerId = $order->offer_id;
+        $this->result = match ($order->status) {
+            OrderStatus::Paid, OrderStatus::PartiallyRefunded => 'paid',
+            OrderStatus::Refunded => $order->failure_reason === 'slot_lost' ? 'slot_lost' : 'refunded',
+            OrderStatus::Pending => 'pending',
+            OrderStatus::Expired => 'expired',
+            OrderStatus::Failed => 'failed',
+        };
+
+        if ($this->result === 'paid') {
+            $this->showDone($order->appointment);
+
+            return;
+        }
+
+        $this->step = 'result';
     }
 
     #[On('open-booking')]
     public function openFor(int $offerId): void
     {
-        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml']);
+        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml', 'result']);
         $this->step = 'pick';
         $this->open = true;
 

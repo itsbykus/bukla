@@ -1,16 +1,22 @@
 <?php
 
+use App\Booking\BookAppointment;
+use App\Booking\CustomerData;
+use App\Enums\LocationMode;
 use App\Models\Customer;
 use App\Models\Offer;
+use App\Models\Order;
 use App\Models\PayoutProfile;
 use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Models\WorkingHour;
+use App\Payments\Checkout\StartCheckout;
 use App\Payments\Data\Buyer;
 use App\Payments\Data\CheckoutRequest;
 use App\Support\Money;
 use App\Tenancy\CurrentTenant;
+use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -104,4 +110,16 @@ function paidFixture(array $tenantAttributes = []): array
     });
 
     return $fx;
+}
+
+/** A held 08:00 UTC (11.00 Istanbul) appointment with its pending order, like after "Öde". */
+function pendingOrder(array $fx, string $phone = '+905321234567', string $utc = '2027-01-04 08:00:00'): Order
+{
+    [$tenant, , $offer] = $fx;
+
+    return app(CurrentTenant::class)->run($tenant, function () use ($offer, $phone, $utc) {
+        $appointment = app(BookAppointment::class)->handle($offer->fresh(), null, CarbonImmutable::parse($utc), new CustomerData('Zeynep Kaya', $phone), LocationMode::InPerson);
+
+        return app(StartCheckout::class)->handle($appointment, 'Sözleşme metni', '127.0.0.1')['order'];
+    });
 }

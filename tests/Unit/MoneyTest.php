@@ -48,3 +48,9 @@ it('knows when it is zero', function () {
     expect(Money::of(0, 'TRY')->isZero())->toBeTrue()
         ->and(Money::of(1, 'TRY')->isZero())->toBeFalse();
 });
+
+it('compares amount and currency for equality', function () {
+    expect(Money::of(45000, 'TRY')->equals(Money::of(45000, 'TRY')))->toBeTrue()
+        ->and(Money::of(45000, 'TRY')->equals(Money::of(45001, 'TRY')))->toBeFalse()
+        ->and(Money::of(45000, 'TRY')->equals(Money::of(45000, 'EUR')))->toBeFalse();
+});
