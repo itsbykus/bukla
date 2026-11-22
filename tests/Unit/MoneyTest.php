@@ -3,8 +3,21 @@
 use App\Support\CurrencyMismatch;
 use App\Support\Money;
 
-it('formats TRY for Turkish locale', function () {
-    expect(Money::of(123456, 'TRY')->format('tr'))->toBe('₺1.234,56');
+// Brand (docs/brand/MARKA-KITABI.md, user decision 2026-11-22): "₺450", symbol first, no space;
+// no ",00" for whole amounts.
+it('formats TRY the Bukla way for Turkish', function () {
+    expect(Money::of(123456, 'TRY')->format('tr'))->toBe('₺1.234,56')
+        ->and(Money::of(45000, 'TRY')->format('tr'))->toBe('₺450')
+        ->and(Money::of(240000, 'TRY')->format('tr'))->toBe('₺2.400')
+        ->and(Money::of(5, 'TRY')->format('tr'))->toBe('₺0,05');
+});
+
+it('puts other currencies\' symbols first too in Turkish', function () {
+    expect(Money::of(9900, 'EUR')->format('tr'))->toBe('€99');
+});
+
+it('keeps the locale\'s own pattern for other languages', function () {
+    expect(Money::of(45000, 'TRY')->format('en'))->toBe("TRY\u{00A0}450.00"); // ICU uses a no-break space
 });
 
 it('takes a basis-point share rounding half up', function () {

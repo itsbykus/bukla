@@ -29,12 +29,12 @@ Bukla esnafla **sen** diliyle konuşur; esnafın müşterisine de aynı şekilde
 - Düğmeler fiille başlar, cümle düzeninde yazılır: "Randevu al", "Satın al", "Abone ol", "Linki kopyala".
 - Ünlem en fazla bir tane, yalnızca gerçekten sevinilecek anda ("İlk randevun geldi!").
 - Emoji arayüzde yok. WhatsApp mesajlarında en fazla bir tane, satır başında değil.
-- Para: "450 ₺" (boşluklu, sembol sonda). Saat: "14.30". Tarih: "24 Kasım Pazartesi".
+- Para: "₺450" (sembol başta, boşluksuz; kuruşsuz tutarda ",00" yok: "₺1.234,56" ama "₺450"). Saat: "14.30". Tarih: "24 Kasım Pazartesi". *(Sembolün yeri 2026-11-22 kullanıcı kararıyla başa alındı.)*
 - Mesleğe göre kelime değişir: kuaför ve berberde **Müşteri / Usta**, danışmanlık mesleklerinde **Danışan / Uzman**. Bunu çeviri katmanı yapar; metinler sabit yazılmaz.
 
 **Örnek WhatsApp onay mesajı:**
 
-> Merhaba Elif, 24 Kasım Pazartesi 14.30'daki saç kesimi randevun Ayşe Kuaför'de kesinleşti. Kapora: 150 ₺. Randevunu görmek ya da değiştirmek için: bukla.app/r/…
+> Merhaba Elif, 24 Kasım Pazartesi 14.30'daki saç kesimi randevun Ayşe Kuaför'de kesinleşti. Kapora: ₺150. Randevunu görmek ya da değiştirmek için: bukla.app/r/…
 
 ## Renk
 

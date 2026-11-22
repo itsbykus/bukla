@@ -55,11 +55,25 @@ final readonly class Money
         return $this->amount === 0;
     }
 
+    /**
+     * Turkish follows the Bukla style: symbol first, no space, and no ",00" on whole amounts
+     * ("₺450", "₺1.234,56"). Other locales use their own ICU currency pattern.
+     */
     public function format(string $locale): string
     {
-        $formatter = new NumberFormatter($locale, NumberFormatter::CURRENCY);
+        if (! str_starts_with(strtolower($locale), 'tr')) {
+            return (new NumberFormatter($locale, NumberFormatter::CURRENCY))->formatCurrency($this->amount / 100, $this->currency);
+        }
 
-        return $formatter->formatCurrency($this->amount / 100, $this->currency);
+        $number = new NumberFormatter($locale, NumberFormatter::DECIMAL);
+        $digits = $this->amount % 100 === 0 ? 0 : 2;
+        $number->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $digits);
+        $number->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $digits);
+
+        $symbol = (new NumberFormatter("{$locale}@currency={$this->currency}", NumberFormatter::CURRENCY))
+            ->getSymbol(NumberFormatter::CURRENCY_SYMBOL);
+
+        return $symbol.$number->format($this->amount / 100);
     }
 
     private function assertSameCurrency(Money $other): void

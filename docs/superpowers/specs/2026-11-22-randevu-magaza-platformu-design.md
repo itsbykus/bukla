@@ -338,4 +338,4 @@ Kaynak: `docs/brand/`. Arayüz, metin ve tasarımla ilgili her işte önce `docs
 - **Token'lar:** Renk, boşluk, köşe, gölge ve yazı tipi değerleri `docs/brand/tokens.json` dosyasında tutulur. CSS değişkenleri bu dosyadan üretilir (`tokens.css`). Kodda bu değerler sabit yazılmaz.
 - **Yazı tipleri:** Bricolage Grotesque (başlıklar) ve Plus Jakarta Sans (metin). İkisi de kendi sunucumuzdan sunulur. Google Fonts'a çalışma anında bağlanılmaz (KVKK).
 - **Bileşenler:** `<x-bukla.*>` Blade bileşenleri. Kuralları `docs/brand/referans-bilesenler/` klasöründedir.
-- **Ses ve ton:** "Sen" dili, kısa cümleler, düğmeler fiille başlar. Para "450 ₺", saat "14.30" biçiminde yazılır.
+- **Ses ve ton:** "Sen" dili, kısa cümleler, düğmeler fiille başlar. Para "₺450" (sembol başta, kullanıcı kararı), saat "14.30" biçiminde yazılır.

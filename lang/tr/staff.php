@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'limit_reached' => 'Paketinizde en fazla :limit aktif personel olabilir. Daha fazlası için paketinizi yükseltin.',
+    'limit_reached' => 'Paketinde en fazla :limit aktif personel olabilir. Daha fazlası için paketini yükselt.',
     'staff' => 'Personel',
     'staff_plural' => 'Personel',
     'sections' => [

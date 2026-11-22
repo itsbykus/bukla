@@ -52,10 +52,10 @@
             <x-bukla.link-button href="#" label="Fiyat listesi (PDF)" />
         </div>
         <div x-show="view === 'shop'" x-cloak class="grid grid-cols-2 gap-3">
-            <x-bukla.offer-card type="appointment" title="Saç kesimi" price="400 ₺" meta="30 dk · Yüz yüze" />
-            <x-bukla.offer-card type="package" title="4 seans diyet paketi" price="2.400 ₺" old-price="3.000 ₺" badge="%20 indirim" />
-            <x-bukla.offer-card type="digital" title="30 günlük menü (PDF)" price="299 ₺" />
-            <x-bukla.offer-card type="membership" title="Aylık takip" price="990 ₺" badge="Yeni" />
+            <x-bukla.offer-card type="appointment" title="Saç kesimi" price="₺400" meta="30 dk · Yüz yüze" />
+            <x-bukla.offer-card type="package" title="4 seans diyet paketi" price="₺2.400" old-price="₺3.000" badge="%20 indirim" />
+            <x-bukla.offer-card type="digital" title="30 günlük menü (PDF)" price="₺299" />
+            <x-bukla.offer-card type="membership" title="Aylık takip" price="₺990" badge="Yeni" />
         </div>
     </section>
 

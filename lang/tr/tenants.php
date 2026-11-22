@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'suspended_notice' => 'İşletmeniz askıya alındı. Destek ekibimizle iletişime geçin.',
+    'suspended_notice' => 'İşletmen askıya alındı. Destek ekibimizle iletişime geç.',
     'register' => [
         'title' => 'İşletmeni oluştur',
     ],
