@@ -477,7 +477,7 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
     - Bio bölümünde tanıtım metni, sosyal medya ikonları, linkler, öne çıkan "Randevu al" düğmesi (mağazaya geçer), adres ve harita, yorumlar ve WhatsApp düğmesi (`https://wa.me/<E.164 rakamları>`) bulunur.
     - Ücretsiz pakette altta "platform ile oluşturuldu" yazısı çıkar (`Entitlements::can(RemoveBranding)` false ise).
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
   - `/kadirberber` 200 döner, Bio görünümünde açılır ve kiracının adı sayfada geçer.
   - `/kadirberber/magaza` aynı sayfayı `initialView=store` ile açar.
   - `/KadirBerber/magaza` → 301 ile `/kadirberber/magaza`'ya yönlenir.
@@ -489,15 +489,15 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
   - Başka kiracının teklifi asla görünmez (RLS bağlamı doğru).
   - `kadirberber.platform.test/` ve `/magaza` aynı içeriği sunar.
   - Ücretsiz pakette marka yazısı görünür, Standart pakette görünmez.
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=PublicPageTest` → FAIL
-- [ ] **Step 3: Kodu yaz.**
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=PublicPageTest` → FAIL
+- [x] **Step 3: Kodu yaz.**
   - Tailwind 4 kullanılır. `npm install` ve `npm run build` çalıştırılır. Build çıktısı (`public/build`) git dışında kalır.
   - Sayfa mobil önceliklidir: 360 px genişlikte yatay kaydırma olmamalı. `theme_color` CSS değişkeni olarak uygulanır.
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Elle kontrol et.**
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Elle kontrol et.**
   - `php artisan serve` ve `npm run dev` çalıştırılır. Tarayıcıda `/{slug}` açılır, düğme Bio ↔ Mağaza geçişi yapar, adres değişir, geri tuşu çalışır.
   - Kullanıcıya bağlantı verilir. Ekran görüntüsü alınamazsa kontrol listesi sunulur.
-- [ ] **Step 6: Commit.** `feat: herkese açık esnaf sayfası (Bio / Mağaza, alt alan adı, yönlendirmeler)`
+- [x] **Step 6: Commit.** `feat: herkese açık esnaf sayfası (Bio / Mağaza, alt alan adı, yönlendirmeler)`
 
 ---
 
