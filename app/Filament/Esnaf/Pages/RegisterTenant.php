@@ -7,6 +7,7 @@ use App\Enums\MembershipRole;
 use App\Enums\Profession;
 use App\Models\Tenant;
 use App\Tenancy\SlugGenerator;
+use App\Tenancy\TenantDefaults;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\Tenancy\RegisterTenant as BaseRegisterTenant;
@@ -93,6 +94,7 @@ class RegisterTenant extends BaseRegisterTenant
         }
 
         $tenant->users()->attach(auth()->user(), ['role' => MembershipRole::Owner->value]);
+        app(TenantDefaults::class)->apply($tenant, auth()->user());
         app(AuditLogger::class)->log('tenant.registered', $tenant);
 
         return $tenant;
