@@ -391,7 +391,7 @@ it('refuses a location the offer does not support', fn () => /* in_person-only +
 - Consumes: `StaffLimit` (Task 5), `DecimalInput` (Faz 1), `Terminology`. Menü ve etiketlerde "Usta / Uzman / Ekip üyesi" ifadeleri bu sınıftan gelir.
 - Produces: Esnaf panelinde iki menü öğesi. Kaynaklar Filament tenancy ile kendiliğinden kapsamlanır.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
   - Esnaf personel oluşturur ve çalışma saatlerini kaydeder.
   - Başka bir kiracının personelini listede görmez. Düzenleme sayfasına giderse 404 alır.
   - Limit dolunca oluşturma formu `is_active` alanında hata verir.
@@ -399,10 +399,10 @@ it('refuses a location the offer does not support', fn () => /* in_person-only +
   - Hizmete atanan personel pivot tablosunda doğru `tenant_id` ile yer alır.
   - Süre zorunludur ve 5–600 dakika aralığındadır.
   - Personel listesinin başlığı berberde "Ustalar", diyetisyende "Uzmanlar" olur.
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter='StaffResourceTest|OfferResourceTest'` → FAIL
-- [ ] **Step 3: Kodu yaz.** Görsel yükleme `public` disk, `offers/` dizini, en fazla 2 MB, jpg/png/webp. S3'e geçiş Faz 9'da.
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Commit.** `feat: esnaf paneli personel ve hizmet yönetimi`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter='StaffResourceTest|OfferResourceTest'` → FAIL
+- [x] **Step 3: Kodu yaz.** Görsel yükleme `public` disk, `offers/` dizini, en fazla 2 MB, jpg/png/webp. S3'e geçiş Faz 9'da.
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Commit.** `feat: esnaf paneli personel ve hizmet yönetimi`
 
 ---
 
