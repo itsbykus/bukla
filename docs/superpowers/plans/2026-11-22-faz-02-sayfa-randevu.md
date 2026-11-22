@@ -556,7 +556,7 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
     - Başarılı olursa `step=done` olur ve özet gösterilir: tarih, saat, hizmet, personel, adres ya da online bilgisi.
   - Personel seçimi yalnızca hizmeti birden fazla personel veriyorsa gösterilir. "Farketmez" ilk seçenektir.
 
-- [ ] **Step 1: Başarısız testleri yaz** (`Livewire::test` ile; `now` `Carbon::setTestNow` ile sabit)
+- [x] **Step 1: Başarısız testleri yaz** (`Livewire::test` ile; `now` `Carbon::setTestNow` ile sabit)
   - Pencere açılınca ilk uygun gün seçilir ve saatler listelenir.
   - Saat seçilip ad ve telefon girilince randevu `confirmed` olarak oluşur ve `step=done` olur.
   - Telefon `0532 123 45 67` girilince müşteri `+905321234567` olarak kaydedilir.
@@ -566,11 +566,11 @@ Route::middleware(ResolvePublicTenant::class)->group(fn () => [
   - Başka kiracının `offerId`'si gönderilirse bulunamaz ve hata mesajı görünür, sızıntı olmaz.
   - `tenantId` istemciden değiştirilemez (`#[Locked]`).
   - Tek personelli hizmette personel seçimi görünmez.
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter=BookingSheetTest` → FAIL
-- [ ] **Step 3: Kodu yaz.** Mobilde alttan açılan pencere (bottom sheet), masaüstünde ortalanmış modal. Sayfadan çıkılmaz.
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
-- [ ] **Step 5: Elle kontrol et.** Tarayıcıda uçtan uca randevu alınır: sayfa → mağaza → hizmet → saat → bilgiler → tamam. Ardından esnaf panelindeki Randevular listesinde görünür.
-- [ ] **Step 6: Commit.** `feat: herkese açık randevu penceresi (ödemesiz)`
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter=BookingSheetTest` → FAIL
+- [x] **Step 3: Kodu yaz.** Mobilde alttan açılan pencere (bottom sheet), masaüstünde ortalanmış modal. Sayfadan çıkılmaz.
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → PASS
+- [x] **Step 5: Elle kontrol et.** Tarayıcıda uçtan uca randevu alınır: sayfa → mağaza → hizmet → saat → bilgiler → tamam. Ardından esnaf panelindeki Randevular listesinde görünür.
+- [x] **Step 6: Commit.** `feat: herkese açık randevu penceresi (ödemesiz)`
 
 ---
 
