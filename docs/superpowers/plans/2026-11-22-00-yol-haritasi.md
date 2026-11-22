@@ -62,3 +62,10 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - [ ] `git tag faz-NN-tamam` (yerel)
 - [ ] `PROGRESS.md`: faz "tamamlandı", sıradaki faz "onay bekliyor"
 - [ ] Kullanıcıya faz özeti: yapılanlar, açık kalanlar, sıradaki fazın kapsamı. Sonra **DUR**, "devam" bekle.
+
+## Faz 1 incelemesinden sonraki fazlara devredilenler
+
+- **Faz 2:** RLS kapsam testi ekle. `tenant_id` sütunu olan her tablo RLS + FORCE açık olmalı (M8). Eşzamanlı aynı slug kaydında 500 yerine form hatası ver (M11). E-postaları küçük harfe çevir ve `lower(email)` üzerinde unique index oluştur (M5). `tenants.plan_code` → `plans.code` FK (M9). RLS koşulunda `current_setting` değerini sütun tipine cast et (M7).
+- **Faz 6:** `Tenant::$fillable`'dan `status` ve `plan_code`'u çıkar, bunları yalnızca admin metotlarıyla değiştir (M3). Panellerden birinden çıkış yapınca diğerinden de çıkılıyor, bunu incele (M13).
+- **Faz 8:** `audit_logs`'u veritabanı seviyesinde salt-ekleme yap (M12). Transaction rollback sonrası tenant GUC ile PHP durumunu eşitle (M2).
+- **Faz 9 (dağıtım değişmezi):** PHP-FPM, kalıcı (persistent) PDO bağlantısı yok, pgbouncer transaction pooling yok. Bunlardan biri değişirse istek sonunda tenant ve bypass ayarlarını sıfırlayan bir adım ekle (M1).
