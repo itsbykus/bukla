@@ -8,7 +8,7 @@
 - **Faz durumu:** uygulanıyor (Native; kullanıcı "devam" dedi 2026-11-22)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
 - **Son tamamlanan görev:** Faz 2 Task 3 (müsaitlik motoru)
-- **Sıradaki adım:** Güvenlik: kiracılar arası FK (composite FK), sonra Task 4
+- **Sıradaki adım:** Faz 2 Task 4 / Step 1 (randevu oluşturma + telefon testleri)
 - **Son commit:** a8db748
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
