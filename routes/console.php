@@ -1,5 +1,6 @@
 <?php
 
+use App\Billing\SyncPlanPrices;
 use App\Payments\ApproveDuePayouts;
 use App\Payments\ReconcilePendingOrders;
 use App\Payments\ReleaseExpiredHolds;
@@ -18,3 +19,7 @@ Schedule::call(fn () => app(ReconcilePendingOrders::class)->handle())
     ->name('reconcile-pending-orders')->everyFiveMinutes()->withoutOverlapping();
 Schedule::call(fn () => app(ApproveDuePayouts::class)->handle())
     ->name('approve-due-payouts')->hourly()->withoutOverlapping();
+
+Artisan::command('bukla:billing-sync', function (SyncPlanPrices $sync) {
+    $this->info('Pricing plans created: '.$sync->handle());
+})->purpose('Create provider pricing plans for the current package prices');

@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Plans\Pages;
 
 use App\Audit\AuditLogger;
+use App\Billing\SyncPlanPricesJob;
 use App\Filament\Admin\Resources\Plans\PlanResource;
 use App\Support\DecimalInput;
 use Filament\Resources\Pages\EditRecord;
@@ -53,6 +54,11 @@ class EditPlan extends EditRecord
 
         if ($changes !== []) {
             app(AuditLogger::class)->log('plan.updated', $record, ['changes' => $changes]);
+        }
+
+        // The provider needs a pricing plan for the new price (Faz 3 billing).
+        if (array_intersect(array_keys($changes), ['monthly_price_minor', 'yearly_price_minor', 'currency']) !== []) {
+            SyncPlanPricesJob::dispatch();
         }
 
         return $record;
