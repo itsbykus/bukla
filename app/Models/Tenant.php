@@ -8,6 +8,7 @@ use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Tenant extends Model
@@ -34,6 +35,11 @@ class Tenant extends Model
             'profession' => Profession::class,
             'status' => TenantStatus::class,
         ];
+    }
+
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class, 'plan_code', 'code');
     }
 
     public function users(): BelongsToMany
