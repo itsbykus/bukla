@@ -7,6 +7,7 @@ use App\Enums\Feature;
 use App\Models\Offer;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
+use App\Support\BrandTokens;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -30,10 +31,16 @@ final class PublicPageController
         /** @var Tenant $tenant */
         $tenant = $request->attributes->get('tenant');
         $offers = Offer::query()->active()->orderBy('sort')->orderBy('id')->get();
+        $profile = TenantProfile::query()->first() ?? new TenantProfile(['headline' => $tenant->name]);
+        $themes = BrandTokens::tenantThemes();
+        // An unknown id (e.g. an option removed from the list) falls back to the Bukla colour.
+        $themeId = isset($themes[$profile->theme_color]) && $profile->theme_color !== array_key_first($themes) ? $profile->theme_color : null;
 
         return view('public.page', [
             'tenant' => $tenant,
-            'profile' => TenantProfile::query()->first() ?? new TenantProfile(['headline' => $tenant->name]),
+            'profile' => $profile,
+            'themeId' => $themeId,
+            'theme' => $themeId ? $themes[$themeId] : null,
             'offers' => $offers,
             'categories' => $offers->pluck('category')->filter()->unique()->values(),
             'storeCount' => $offers->count(),

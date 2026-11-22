@@ -17,6 +17,7 @@ return [
         'address' => 'Adres',
         'map_url' => 'Harita linki',
         'whatsapp' => 'WhatsApp numaran',
+        'theme_color' => 'Sayfa rengi',
         'link_label' => 'Başlık',
         'link_url' => 'Link',
         'author' => 'Kim yazdı',

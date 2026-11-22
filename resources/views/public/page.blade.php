@@ -3,7 +3,15 @@
     (default Bio), instant switch with its own address via history.pushState.
 --}}
 <x-public.layout :title="$tenant->name" :description="$profile->headline">
+    @if ($theme)
+        {{-- Esnaf theme colour (brand book): overrides only the bukla tokens, on this container. Values are validated hex. --}}
+        <style>
+            [data-tenant-theme] { --bukla: {{ $theme['light']['bukla'] }}; --bukla-soft: {{ $theme['light']['bukla-soft'] }}; --on-bukla: {{ $theme['light']['on-bukla'] }}; --focus-ring: var(--bukla); }
+            [data-theme="dark"] [data-tenant-theme] { --bukla: {{ $theme['dark']['bukla'] }}; --bukla-soft: {{ $theme['dark']['bukla-soft'] }}; --on-bukla: {{ $theme['dark']['on-bukla'] }}; }
+        </style>
+    @endif
     <div class="mx-auto flex min-h-screen max-w-[480px] flex-col"
+         @if ($themeId) data-tenant-theme="{{ $themeId }}" @endif
          data-initial-view="{{ $initialView }}"
          x-data="{
              view: @js($initialView === 'store' ? 'shop' : 'bio'),

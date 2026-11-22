@@ -4,6 +4,7 @@ namespace App\Filament\Esnaf\Pages;
 
 use App\Models\Tenant;
 use App\Models\TenantProfile;
+use App\Support\BrandTokens;
 use App\Support\PhoneNumber;
 use BackedEnum;
 use Closure;
@@ -58,7 +59,7 @@ class EditPage extends Page
         $profile = TenantProfile::query()->firstOrNew([], ['headline' => $tenant->name]);
 
         $this->form->fill([
-            ...$profile->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone']),
+            ...$profile->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone', 'theme_color']),
             'socials' => array_merge(array_fill_keys(['instagram', 'tiktok', 'youtube', 'facebook', 'website'], null), $profile->socials ?? []),
             'links' => $profile->links ?? [],
             'testimonials' => $profile->testimonials ?? [],
@@ -87,6 +88,10 @@ class EditPage extends Page
                         }
                     })
                     ->dehydrateStateUsing(fn (?string $state) => blank($state) ? null : PhoneNumber::normalize($state)),
+                // Brand book: a fixed, contrast-checked list (docs/brand/tokens.json), no free colour picker.
+                Select::make('theme_color')->label(__('page.fields.theme_color'))->placeholder(BrandTokens::tenantThemes()['cini']['name'])
+                    ->options(collect(BrandTokens::tenantThemes())->map(fn (array $t, string $id) => '<span style="display:inline-block;width:.85em;height:.85em;border-radius:var(--radius-pill);vertical-align:-.1em;margin-inline-end:.4em;background:'.$t['light']['bukla'].'"></span>'.e($t['name']))->all())
+                    ->allowHtml()->native(false),
             ]),
             Section::make(__('page.sections.socials'))->columns(2)->schema(
                 collect(['instagram', 'tiktok', 'youtube', 'facebook', 'website'])
@@ -150,7 +155,7 @@ class EditPage extends Page
 
         $profile = TenantProfile::query()->firstOrNew();
         $profile->fill([
-            ...collect($data)->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone'])->all(),
+            ...collect($data)->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone', 'theme_color'])->all(),
             'socials' => array_filter($data['socials'] ?? []),
             'links' => array_values($data['links'] ?? []),
             'testimonials' => array_values($data['testimonials'] ?? []),

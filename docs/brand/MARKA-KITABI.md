@@ -49,6 +49,8 @@ Bukla esnafla **sen** diliyle konuşur; esnafın müşterisine de aynı şekilde
 
 **Esnaf tema rengi:** Esnaf panelden kendi sayfası için tema rengi seçebilir. Bu renk yalnızca `bukla` token'ının yerine geçer; seçenekler 3:1 kontrast sınırını geçen hazır bir listeden gelir, serbest renk seçici yoktur.
 
+Liste `tokens.json` içinde `color.tenantThemes` altındadır: Çini (Bukla, varsayılan), Deniz, Nar, Erik, Kiremit, Zeytin, Kahve, Antrasit. Her seçenek açık ve koyu tema için `bukla`, `bukla-soft` ve `on-bukla` değerlerini taşır. `bukla` bağlantı metni olarak da kullanıldığından şart 3:1'den sıkıdır: iki temada da `bukla` zemin üzerinde 4.5:1, `on-bukla` `bukla` üzerinde 4.5:1, `ink` `bukla-soft` üzerinde 4.5:1, `bukla` `bukla-soft` üzerinde 3:1. Bunu `tests/Feature/TenantThemeTest.php` denetler; yeni renk eklenirse test geçmeden listeye girmez. *(Liste 2026-11-22'de belirlendi.)*
+
 ## Tipografi
 
 - Başlıklar **Bricolage Grotesque** (`display`, `display-xl`, `title`): biraz kıvrak, karakterli, Türkçe karakterlerin tamamını taşır.
