@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Filament\Esnaf\Pages;
+
+use App\Enums\MembershipRole;
+use App\Enums\Profession;
+use App\Models\Tenant;
+use App\Tenancy\SlugGenerator;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Pages\Tenancy\RegisterTenant as BaseRegisterTenant;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
+
+class RegisterTenant extends BaseRegisterTenant
+{
+    public static function getLabel(): string
+    {
+        return __('tenants.register.title');
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('name')
+                ->label(__('tenants.fields.name'))
+                ->required()
+                ->maxLength(120)
+                ->live(onBlur: true)
+                ->afterStateUpdated(function (?string $state, Get $get, Set $set) {
+                    if (blank($get('slug')) && filled($state)) {
+                        $set('slug', app(SlugGenerator::class)->unique($state));
+                    }
+                }),
+            Select::make('profession')
+                ->label(__('tenants.fields.profession'))
+                ->options(collect(Profession::cases())->mapWithKeys(
+                    fn (Profession $p) => [$p->value => __("tenants.professions.{$p->value}")]
+                ))
+                ->required(),
+            TextInput::make('slug')
+                ->label(__('tenants.fields.slug'))
+                ->helperText(__('tenants.fields.slug_help'))
+                ->required()
+                ->minLength(3)
+                ->maxLength(40)
+                ->regex(SlugGenerator::PATTERN)
+                ->notIn(SlugGenerator::RESERVED)
+                ->unique(Tenant::class, 'slug'),
+        ]);
+    }
+
+    protected function handleRegistration(array $data): Model
+    {
+        $tenant = Tenant::create([
+            'name' => $data['name'],
+            'profession' => $data['profession'],
+            'slug' => $data['slug'],
+        ]);
+
+        $tenant->users()->attach(auth()->user(), ['role' => MembershipRole::Owner->value]);
+
+        return $tenant;
+    }
+}
