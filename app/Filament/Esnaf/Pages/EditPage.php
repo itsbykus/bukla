@@ -1,0 +1,159 @@
+<?php
+
+namespace App\Filament\Esnaf\Pages;
+
+use App\Models\Tenant;
+use App\Models\TenantProfile;
+use App\Support\PhoneNumber;
+use BackedEnum;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+/**
+ * "Sayfam": what visitors see on the Bio view, plus the tenant's booking settings.
+ * Links only accept http(s) (no javascript: etc.); everything is escaped on output.
+ */
+class EditPage extends Page
+{
+    public const SLOT_STEPS = [5, 10, 15, 20, 30, 60];
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaintBrush;
+
+    protected static ?int $navigationSort = 5;
+
+    /** @var array<string, mixed> */
+    public ?array $data = [];
+
+    public static function getNavigationLabel(): string
+    {
+        return __('page.title');
+    }
+
+    public function getTitle(): string
+    {
+        return __('page.title');
+    }
+
+    public function mount(): void
+    {
+        $tenant = $this->tenant();
+        $profile = TenantProfile::query()->firstOrNew([], ['headline' => $tenant->name]);
+
+        $this->form->fill([
+            ...$profile->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone']),
+            'socials' => array_merge(array_fill_keys(['instagram', 'tiktok', 'youtube', 'facebook', 'website'], null), $profile->socials ?? []),
+            'links' => $profile->links ?? [],
+            'testimonials' => $profile->testimonials ?? [],
+            ...$tenant->only(['booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes']),
+        ]);
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        $httpUrl = fn () => function (string $attribute, mixed $value, Closure $fail) {
+            if (filled($value) && ! preg_match('#^https?://[^\s]+$#i', (string) $value)) {
+                $fail(__('page.validation.url'));
+            }
+        };
+
+        return $schema->statePath('data')->components([
+            Section::make(__('page.sections.profile'))->columns(2)->schema([
+                TextInput::make('headline')->label(__('page.fields.headline'))->maxLength(120)->columnSpanFull(),
+                Textarea::make('bio')->label(__('page.fields.bio'))->rows(4)->maxLength(1000)->columnSpanFull(),
+                TextInput::make('address')->label(__('page.fields.address'))->maxLength(200),
+                TextInput::make('map_url')->label(__('page.fields.map_url'))->maxLength(500)->rule($httpUrl),
+                TextInput::make('whatsapp_phone')->label(__('page.fields.whatsapp'))->tel()
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
+                        if (filled($value) && PhoneNumber::normalize((string) $value) === null) {
+                            $fail(__('appointments.validation.phone'));
+                        }
+                    })
+                    ->dehydrateStateUsing(fn (?string $state) => blank($state) ? null : PhoneNumber::normalize($state)),
+            ]),
+            Section::make(__('page.sections.socials'))->columns(2)->schema(
+                collect(['instagram', 'tiktok', 'youtube', 'facebook', 'website'])
+                    ->map(fn (string $n) => TextInput::make("socials.{$n}")->label(__("public.socials.{$n}"))->maxLength(500)->rule($httpUrl))
+                    ->all()
+            ),
+            Section::make(__('page.sections.links'))->schema([
+                Repeater::make('links')->hiddenLabel()->columns(2)->defaultItems(0)->reorderable()->maxItems(20)
+                    ->addActionLabel(__('page.actions.add_link'))
+                    ->schema([
+                        TextInput::make('label')->label(__('page.fields.link_label'))->required()->maxLength(60),
+                        TextInput::make('url')->label(__('page.fields.link_url'))->required()->maxLength(500)->rule($httpUrl),
+                    ]),
+            ]),
+            Section::make(__('page.sections.testimonials'))->schema([
+                Repeater::make('testimonials')->hiddenLabel()->columns(3)->defaultItems(0)->maxItems(10)
+                    ->addActionLabel(__('page.actions.add_testimonial'))
+                    ->schema([
+                        TextInput::make('author')->label(__('page.fields.author'))->required()->maxLength(60),
+                        Textarea::make('text')->label(__('page.fields.text'))->required()->maxLength(400)->rows(2),
+                        Select::make('rating')->label(__('page.fields.rating'))->options(array_combine(range(1, 5), range(1, 5)))->default(5),
+                    ]),
+            ]),
+            Section::make(__('page.sections.booking'))->columns(3)->schema([
+                TextInput::make('booking_min_notice_minutes')->label(__('page.fields.min_notice'))->suffix(__('offers.minutes'))
+                    ->required()->integer()->minValue(0)->maxValue(10080),
+                TextInput::make('booking_max_advance_days')->label(__('page.fields.max_advance'))->suffix(__('page.days'))
+                    ->required()->integer()->minValue(1)->maxValue(365),
+                Select::make('booking_slot_step_minutes')->label(__('page.fields.slot_step'))->required()
+                    ->options(array_combine(self::SLOT_STEPS, array_map(fn ($m) => "{$m} ".__('offers.minutes'), self::SLOT_STEPS))),
+            ]),
+        ]);
+    }
+
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('save')
+                ->footer([Actions::make([Action::make('save')->label(__('common.save'))->submit('save')])]),
+        ]);
+    }
+
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('view')->label(__('page.actions.view'))->color('gray')
+                ->url(fn () => url('/'.$this->tenant()->slug))->openUrlInNewTab(),
+        ];
+    }
+
+    public function save(): void
+    {
+        $data = $this->form->getState();
+        $tenant = $this->tenant();
+
+        $profile = TenantProfile::query()->firstOrNew();
+        $profile->fill([
+            ...collect($data)->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone'])->all(),
+            'socials' => array_filter($data['socials'] ?? []),
+            'links' => array_values($data['links'] ?? []),
+            'testimonials' => array_values($data['testimonials'] ?? []),
+        ])->save();
+
+        $tenant->update(collect($data)->only(['booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes'])->all());
+
+        Notification::make()->success()->title(__('page.saved'))->send();
+    }
+
+    private function tenant(): Tenant
+    {
+        return Filament::getTenant();
+    }
+}

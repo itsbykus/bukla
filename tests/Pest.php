@@ -59,3 +59,16 @@ function actAsEsnaf(array $tenantAttributes = []): Tenant
 
     return $tenant;
 }
+
+/** Signs in as the owner of an existing tenant inside the esnaf panel. */
+function actAsEsnafFor(Tenant $tenant): User
+{
+    $owner = User::factory()->create();
+    $owner->tenants()->attach($tenant, ['role' => 'owner']);
+    test()->actingAs($owner);
+    Filament::setCurrentPanel('esnaf');
+    Filament::setTenant($tenant);
+    app(CurrentTenant::class)->set($tenant);
+
+    return $owner;
+}
