@@ -23,11 +23,12 @@ final class StaffLimit
         return $limit === null || $this->activeCount($tenant) < $limit;
     }
 
-    public function assertCanActivate(Tenant $tenant): void
+    /** @param string $field validation key (Filament forms use "data.is_active") */
+    public function assertCanActivate(Tenant $tenant, string $field = 'is_active'): void
     {
         if (! $this->canAdd($tenant)) {
             throw ValidationException::withMessages([
-                'is_active' => __('staff.limit_reached', ['limit' => $this->entitlements->limit($tenant, Limit::Staff)]),
+                $field => __('staff.limit_reached', ['limit' => $this->entitlements->limit($tenant, Limit::Staff)]),
             ]);
         }
     }
