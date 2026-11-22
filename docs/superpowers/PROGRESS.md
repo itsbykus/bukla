@@ -5,18 +5,18 @@
 ## Şu an
 
 - **Aktif faz:** Faz 1: Temel
-- **Faz durumu:** Plan hazır, uygulama kullanıcı onayı ve yöntem seçimi bekliyor
+- **Faz durumu:** uygulanıyor (Native)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-01-temel.md`
-- **Son tamamlanan görev:** —
-- **Sıradaki adım:** Task 1 / Step 1 (PostgreSQL 17 kurulumu)
-- **Son commit:** — (git henüz başlatılmadı)
-- **Uygulama yöntemi:** (kullanıcı seçecek)
+- **Son tamamlanan görev:** Task 1 (ortam + Laravel 13 iskeleti)
+- **Sıradaki adım:** Task 2 / Step 1 (Money testleri)
+- **Son commit:** f9555dd
+- **Uygulama yöntemi:** Native (executing-plans), ledger: .superpowers/sdd/2026-11-22-faz-01-temel/progress.md
 
 ## Fazlar
 
 | Faz | Durum | Etiket |
 |---|---|---|
-| 1 Temel | plan hazır | — |
+| 1 Temel | uygulanıyor | — |
 | 2 Esnaf sayfası + randevu motoru | bekliyor | — |
 | 3 Ödeme | bekliyor | — |
 | 4 Müşteri akışı | bekliyor | — |
@@ -26,7 +26,7 @@
 | 8 KVKK, yasal, güvenlik | bekliyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
 
-## Kullanıcının paralel işleri
+## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
 - [ ] Meta Business doğrulaması + Tech Provider başvurusu
 - [ ] iyzico pazaryeri başvurusu ve sorular (bireysel alt üye, tekrarlı çekim, oranlar)

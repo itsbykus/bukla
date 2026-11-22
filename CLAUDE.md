@@ -13,3 +13,10 @@
 - n8n, Supabase, Cloudflare kullanılmaz.
 - Gizli değerler: `~/.secrets/anahtarlar.env` okunmaz. Gerekenler komutla `.env`'ye kopyalanır. `.env` git dışında kalır, adlar `.env.example`'da tutulur.
 - Kullanıcıyla Türkçe konuş.
+
+## Yerel geliştirme ortamı
+- PostgreSQL 17 kümesi: `~/.pgdata/17` (Windows servisi değil). Bilgisayar yeniden başlarsa önce başlat:
+  `"/c/Program Files/PostgreSQL/17/bin/pg_ctl.exe" -D "$HOME/.pgdata/17" -l "$HOME/.pgdata/17.log" -o "-p 5432 -c listen_addresses=localhost" start` (arka planda çalıştır)
+  Kontrol: `"/c/Program Files/PostgreSQL/17/bin/pg_isready.exe" -h localhost`
+- Parolalar: `.local/pg-superuser.txt`, `.local/pg-app.txt` (git dışı, içerik yazdırılmaz). Uygulama rolü `platform` (superuser değil).
+- Görev kayıt defteri (ledger): `.superpowers/sdd/<plan-adı>/progress.md`
