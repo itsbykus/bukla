@@ -16,6 +16,7 @@ use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use InvalidArgumentException;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,13 +28,14 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CurrentTenant::class);
 
         // One provider instance serves marketplace payments and platform billing (plan Task 2).
-        $this->app->singleton(PaymentGateway::class, fn () => match (config('payments.driver')) {
+        // Fails closed: an unknown driver, or the fake one in production, is refused (review I1).
+        $this->app->singleton(PaymentGateway::class, fn () => match (self::paymentDriver()) {
             'iyzico' => IyzicoGateway::fromConfig(),
-            default => new FakeGateway,
+            'fake' => new FakeGateway,
         });
-        $this->app->singleton(SubscriptionGateway::class, fn ($app) => match (config('payments.driver')) {
+        $this->app->singleton(SubscriptionGateway::class, fn ($app) => match (self::paymentDriver()) {
             'iyzico' => IyzicoSubscriptions::fromConfig(),
-            default => $app->make(PaymentGateway::class),
+            'fake' => $app->make(PaymentGateway::class),
         });
     }
 
@@ -45,6 +47,18 @@ class AppServiceProvider extends ServiceProvider
         $this->isolateTenantContextPerJob();
 
         Auth::provider('eloquent-ci', fn ($app, array $config) => new CaseInsensitiveUserProvider($app['hash'], $config['model']));
+    }
+
+    private static function paymentDriver(): string
+    {
+        $driver = config('payments.driver');
+
+        return match (true) {
+            $driver === 'iyzico' => 'iyzico',
+            $driver === 'fake' && ! app()->isProduction() => 'fake',
+            $driver === 'fake' => throw new InvalidArgumentException('PAYMENT_DRIVER=fake is not allowed in production.'),
+            default => throw new InvalidArgumentException("Unknown PAYMENT_DRIVER: {$driver}"),
+        };
     }
 
     /**

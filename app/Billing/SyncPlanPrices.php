@@ -35,8 +35,9 @@ final class SyncPlanPrices
                     continue;
                 }
 
-                $productRef = PlanPrice::query()->where(['plan_code' => $plan->code, 'provider' => $provider])->value('provider_product_ref')
-                    ?? $this->gateway->createProduct(config('bukla.name').' '.$plan->localizedName('tr'));
+                // One product for every package: iyzico upgrades only between plans of the same product.
+                $productRef = PlanPrice::query()->where('provider', $provider)->value('provider_product_ref')
+                    ?? $this->gateway->createProduct((string) config('bukla.name'));
                 $price = Money::of($priceMinor, $plan->currency);
                 $planRef = $this->gateway->createPricingPlan($productRef, $this->planName($plan, $interval, $price), $price, $interval);
 

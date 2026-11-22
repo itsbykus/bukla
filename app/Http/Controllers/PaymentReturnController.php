@@ -7,6 +7,7 @@ use App\Payments\Checkout\CompleteCheckout;
 use App\Payments\Checkout\OrderLocator;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\PaymentGateway;
+use App\Payments\PaymentProviderError;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,12 +28,17 @@ final class PaymentReturnController
         }
         [$tenant, $orderId] = $found;
 
-        // Local development without keys: the fake form's buttons decide the outcome.
-        if ($gateway instanceof FakeGateway && $request->filled('outcome')) {
+        // Local development without keys: the fake form's buttons decide the outcome (never elsewhere).
+        if ($gateway instanceof FakeGateway && $request->filled('outcome') && app()->environment('local', 'testing')) {
             $gateway->settle($token, paid: $request->input('outcome') === 'paid');
         }
 
-        $current->run($tenant, fn () => $complete->handle(Order::query()->findOrFail($orderId)));
+        try {
+            $current->run($tenant, fn () => $complete->handle(Order::query()->findOrFail($orderId)));
+        } catch (PaymentProviderError $e) {
+            // The provider did not answer: the page says "checking", reconcile finishes it.
+            report($e);
+        }
 
         return redirect("/{$tenant->slug}?odeme={$orderId}", 303);
     }

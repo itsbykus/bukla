@@ -113,6 +113,7 @@ class BookingSheet extends Component
         $this->result = match ($order->status) {
             OrderStatus::Paid, OrderStatus::PartiallyRefunded => 'paid',
             OrderStatus::Refunded => $order->failure_reason === 'slot_lost' ? 'slot_lost' : 'refunded',
+            OrderStatus::RefundPending => 'refund_pending',
             OrderStatus::Pending => 'pending',
             OrderStatus::Expired => 'expired',
             OrderStatus::Failed => 'failed',
@@ -174,37 +175,7 @@ class BookingSheet extends Component
 
     public function book(BookAppointment $booking): void
     {
-        $this->validate(
-            [
-                'name' => ['required', 'string', 'min:2', 'max:80'],
-                'phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
-                    if (PhoneNumber::normalize((string) $value) === null) {
-                        $fail(__('booking.errors.phone'));
-                    }
-                }],
-            ],
-            ['name.*' => __('booking.errors.name'), 'phone.*' => __('booking.errors.phone')],
-        );
-        $phone = PhoneNumber::normalize($this->phone);
-
-        $throttle = "booking:{$this->tenant->id}:".request()->ip();
-        if (RateLimiter::tooManyAttempts($throttle, $this->tenant->booking_attempts_per_hour)) {
-            $this->error = __('booking.errors.too_many');
-
-            return;
-        }
-        RateLimiter::hit($throttle, 3600);
-
-        $openForPhone = Appointment::query()
-            ->whereIn('status', AppointmentStatus::active())
-            ->where('starts_at', '>', now())
-            ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
-            ->count();
-        if ($openForPhone >= $this->tenant->booking_max_open_per_phone) {
-            $this->error = __('booking.errors.phone_limit', ['max' => $this->tenant->booking_max_open_per_phone]);
-
-            return;
-        }
+        $this->validateDetails();
 
         $offer = $this->offer();
         if ($offer !== null && $offer->payment_mode !== PaymentMode::Unpaid) {
@@ -226,6 +197,17 @@ class BookingSheet extends Component
 
     public function pay(BookAppointment $booking, StartCheckout $start, ConsentDocuments $documents): void
     {
+        // A public action: only from the consent step, only for a paid service, details re-checked.
+        if ($this->step !== 'consent') {
+            return;
+        }
+        $offer = $this->offer();
+        if ($offer === null || $offer->payment_mode === PaymentMode::Unpaid) {
+            $this->failBack(__('booking.errors.unavailable'));
+
+            return;
+        }
+        $this->validateDetails();
         $this->validate(['consent' => ['accepted']], ['consent.accepted' => __('booking.errors.consent')]);
 
         $appointment = $this->attemptBooking($booking);
@@ -262,9 +244,54 @@ class BookingSheet extends Component
         $this->step = 'pick';
     }
 
-    /** Re-checks offer and staff, then books (paid offers are held as pending payment). */
+    private function validateDetails(): void
+    {
+        $this->validate(
+            [
+                'name' => ['required', 'string', 'min:2', 'max:80'],
+                'phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
+                    if (PhoneNumber::normalize((string) $value) === null) {
+                        $fail(__('booking.errors.phone'));
+                    }
+                }],
+            ],
+            ['name.*' => __('booking.errors.name'), 'phone.*' => __('booking.errors.phone')],
+        );
+    }
+
+    /** The tenant's abuse limits: attempts per visitor per hour, open bookings per phone. */
+    private function withinLimits(): bool
+    {
+        $throttle = "booking:{$this->tenant->id}:".request()->ip();
+        if (RateLimiter::tooManyAttempts($throttle, $this->tenant->booking_attempts_per_hour)) {
+            $this->error = __('booking.errors.too_many');
+
+            return false;
+        }
+        RateLimiter::hit($throttle, 3600);
+
+        $phone = PhoneNumber::normalize($this->phone);
+        $openForPhone = Appointment::query()
+            ->whereIn('status', AppointmentStatus::active())
+            ->where('starts_at', '>', now())
+            ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
+            ->count();
+        if ($openForPhone >= $this->tenant->booking_max_open_per_phone) {
+            $this->error = __('booking.errors.phone_limit', ['max' => $this->tenant->booking_max_open_per_phone]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /** Checks the limits, re-checks offer and staff, then books (paid offers are held as pending payment). */
     private function attemptBooking(BookAppointment $booking): ?Appointment
     {
+        if (! $this->withinLimits()) {
+            return null;
+        }
+
         $offer = $this->offer();
         // A chosen staff member who is gone must not silently become "anyone".
         $staff = $this->staffId ? $this->chosenStaff() : null;

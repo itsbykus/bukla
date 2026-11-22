@@ -1,10 +1,12 @@
 <?php
 
+use App\Enums\OrderStatus;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\PaymentGateway;
 use App\Payments\PaymentProviderError;
 use App\Payments\SubscriptionGateway;
+use App\Tenancy\CurrentTenant;
 
 it('binds the fake gateway by default and the iyzico gateway when configured', function () {
     expect(app(PaymentGateway::class))->toBeInstanceOf(FakeGateway::class)
@@ -70,4 +72,40 @@ it('keeps checkouts across requests in a serializing cache store', function () {
     $next->settle($session->token, paid: true);
 
     expect((new FakeGateway)->fetchCheckout($session->token)->basketId)->toBe('01SERIAL');
+});
+
+// Review I1
+it('refuses an unknown payment driver', function () {
+    app()->forgetInstance(PaymentGateway::class);
+    config(['payments.driver' => 'iyzco']);
+
+    app(PaymentGateway::class);
+})->throws(InvalidArgumentException::class);
+
+it('refuses the fake gateway in production', function () {
+    app()->forgetInstance(PaymentGateway::class);
+    app()->detectEnvironment(fn () => 'production');
+
+    try {
+        app(PaymentGateway::class);
+        $this->fail('expected the fake driver to be refused');
+    } catch (InvalidArgumentException $e) {
+        expect($e->getMessage())->toContain('PAYMENT_DRIVER');
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+});
+
+it('ignores the fake outcome button outside local and testing', function () {
+    $fx = paidFixture(['slug' => 'staging']);
+    $order = pendingOrder($fx);
+    app()->detectEnvironment(fn () => 'staging');
+
+    try {
+        $this->post('/odeme/donus', ['token' => $order->provider_token, 'outcome' => 'paid'])->assertRedirect();
+    } finally {
+        app()->detectEnvironment(fn () => 'testing');
+    }
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->not->toBe(OrderStatus::Paid));
 });

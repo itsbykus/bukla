@@ -9,6 +9,7 @@ use App\Models\TenantProfile;
 use App\Payments\PaymentGateway;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 
@@ -146,4 +147,37 @@ it('decodes the embedded form as UTF-8 in the browser', function () {
     // atob() alone yields Latin-1 bytes ("Ã–demeyi"): the bytes must go through TextDecoder.
     expect($html)->toContain('new TextDecoder()')
         ->and($html)->toContain('data-html="'.base64_encode('<p>Ödemeyi tamamla ₺150</p>').'"');
+});
+
+// Review I2
+it('refuses pay() outside the consent step', function () {
+    [$tenant, , $offer] = paidFixture();
+    app(CurrentTenant::class)->clear();
+
+    Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
+        ->call('openFor', $offer->id)->set('time', '10:00')
+        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->set('consent', true)
+        ->call('pay');
+
+    expect(inTenant($tenant, fn () => Appointment::count()))->toBe(0);
+});
+
+it('counts paying attempts against the booking limits', function () {
+    [$tenant, , $offer] = paidFixture(['booking_attempts_per_hour' => 1]);
+    RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
+
+    paidSheet($tenant, $offer)->set('consent', true)->call('pay')->assertSet('step', 'pay')->call('cancelPayment');
+    paidSheet($tenant, $offer)->set('consent', true)->call('pay')->assertSee(__('booking.errors.too_many'));
+
+    expect(inTenant($tenant, fn () => Appointment::where('status', 'pending_payment')->count()))->toBe(0);
+});
+
+it('refuses pay() for a service that takes no payment', function () {
+    [$tenant, , $offer] = paidFixture();
+    $sheet = paidSheet($tenant, $offer)->set('consent', true);
+    inTenant($tenant, fn () => $offer->update(['payment_mode' => 'unpaid']));
+
+    $sheet->call('pay');
+
+    expect(inTenant($tenant, fn () => Appointment::count()))->toBe(0);
 });

@@ -253,13 +253,18 @@ class MyPlan extends Page
 
     private function hasOpenSubscription(): bool
     {
-        return in_array($this->subscription()?->status, [SubscriptionStatus::Active, SubscriptionStatus::PastDue, SubscriptionStatus::Cancelled], true);
+        return $this->subscription() !== null;
     }
 
-    /** The latest subscription that still matters (pending forms are not shown). */
+    /**
+     * The subscription that still runs: active, past due, or cancelled by the esnaf but paid until
+     * the period ends. Forms that never became active (declined, abandoned) do not count.
+     */
     private function subscription(): ?Subscription
     {
-        return Subscription::query()->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::PastDue, SubscriptionStatus::Cancelled])
+        return Subscription::query()
+            ->where(fn ($query) => $query->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::PastDue])
+                ->orWhere(fn ($query) => $query->where('status', SubscriptionStatus::Cancelled)->where('cancel_at_period_end', true)))
             ->latest('id')->first();
     }
 }

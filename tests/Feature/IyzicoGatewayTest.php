@@ -169,3 +169,13 @@ it('approves an item and refunds a part of it', function () {
     Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/payment/refund')
         && $r['paymentTransactionId'] === '7001' && $r['price'] === '225.00' && $r['currency'] === 'TRY' && $r['ip'] === '10.0.0.1');
 });
+
+// Review I3: a declined card may come back as status=failure with the payment fields.
+it('reads a declined checkout answered with status failure as not paid', function () {
+    Http::fake([IYZ.'/*' => Http::response(['status' => 'failure', 'errorCode' => '10051', 'errorMessage' => 'Kart limiti yetersiz',
+        'paymentStatus' => 'FAILURE', 'token' => 'tok-1', 'basketId' => '01ORDER'], 200)]);
+
+    $result = iyzicoGateway()->fetchCheckout('tok-1');
+
+    expect($result->paid)->toBeFalse()->and($result->basketId)->toBe('01ORDER')->and($result->failureReason)->toBe('Kart limiti yetersiz');
+});

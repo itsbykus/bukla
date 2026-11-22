@@ -36,7 +36,8 @@ final class IyzicoWebhookController
         $found = $locator->byToken(isset($payload['token']) ? (string) $payload['token'] : null);
         if ($found !== null) {
             [$tenant, $orderId] = $found;
-            $current->run($tenant, fn () => $complete->handle(Order::query()->findOrFail($orderId)));
+            // Never final: a webhook can arrive while the customer is still in the form.
+            $current->run($tenant, fn () => $complete->handle(Order::query()->findOrFail($orderId), final: false));
         }
 
         return response('', 200);

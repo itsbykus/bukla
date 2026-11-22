@@ -189,3 +189,61 @@ it('expires pending orders after the reconcile window', function () {
     app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Expired)
         ->and($order->fresh()->appointment->status)->toBe(AppointmentStatus::Cancelled));
 });
+
+// Review I3
+it('shows "checking" instead of an error when the provider does not answer on return', function () {
+    $fx = paidFixture(['slug' => 'yavas']);
+    $order = pendingOrder($fx);
+    gateway()->failNext('fetchCheckout', 'timeout', retryable: true);
+
+    $this->post('/odeme/donus', ['token' => $order->provider_token])->assertRedirect("/yavas?odeme={$order->id}");
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Pending));
+    $this->get("/yavas?odeme={$order->id}")->assertSee(__('booking.result.pending'));
+});
+
+// Review I5
+it('never fails an order from a webhook', function () {
+    $fx = paidFixture();
+    $order = pendingOrder($fx);
+
+    $this->postJson('/webhooks/iyzico', ['token' => $order->provider_token, 'iyziEventType' => 'CHECKOUT_FORM_AUTH', 'status' => 'FAILURE'])->assertOk();
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Pending)
+        ->and($order->fresh()->appointment->status)->toBe(AppointmentStatus::PendingPayment));
+});
+
+it('still confirms a payment that arrives for a failed order', function () {
+    $fx = paidFixture();
+    $order = pendingOrder($fx);
+    gateway()->settle($order->provider_token, paid: false);
+    expect(complete($fx, $order)->status)->toBe(OrderStatus::Failed);
+
+    gateway()->settle($order->provider_token, paid: true); // the customer tried again in the same form
+    app(ReconcilePendingOrders::class)->handle();
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Paid)
+        ->and($order->fresh()->appointment->status)->toBe(AppointmentStatus::Confirmed));
+});
+
+// Review I8
+it('keeps a refund the provider refused as pending and retries it', function () {
+    $fx = paidFixture(['slug' => 'iadebekliyor']);
+    $order = pendingOrder($fx);
+    Carbon::setTestNow('2027-01-04 06:15:00');
+    pendingOrder($fx, '+905329998877');
+    gateway()->settle($order->provider_token, paid: true);
+    gateway()->failNext('refundItem');
+
+    $this->post('/odeme/donus', ['token' => $order->provider_token]);
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::RefundPending)
+        ->and($order->fresh()->refund_due_minor)->toBe(45000)
+        ->and($order->fresh()->refunds()->count())->toBe(0));
+    $this->get("/iadebekliyor?odeme={$order->id}")->assertSee(__('booking.result.refund_pending'));
+
+    app(ReconcilePendingOrders::class)->handle();
+
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Refunded)
+        ->and($order->fresh()->refunds()->sole()->provider_reference)->not->toBeNull());
+});

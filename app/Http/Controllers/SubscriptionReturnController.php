@@ -30,12 +30,18 @@ final class SubscriptionReturnController
         [$tenant, $id] = $found;
 
         // Local development without keys: the fake form's buttons decide the outcome.
-        if ($gateway instanceof FakeGateway && $request->filled('outcome')) {
+        if ($gateway instanceof FakeGateway && $request->filled('outcome') && app()->environment('local', 'testing')) {
             $gateway->settleSubscription($token, $request->input('outcome') === 'paid' ? 'ACTIVE' : 'CANCELED');
         }
 
         $current->run($tenant, function () use ($id, $complete, $gateway) {
-            $subscription = $complete->handle(Subscription::query()->findOrFail($id));
+            try {
+                $subscription = $complete->handle(Subscription::query()->findOrFail($id));
+            } catch (PaymentProviderError $e) {
+                report($e); // still pending; the page shows the current state
+
+                return;
+            }
             if ($subscription->status === SubscriptionStatus::PastDue && $subscription->last_failed_order_ref) {
                 try {
                     $gateway->retryPayment($subscription->last_failed_order_ref);

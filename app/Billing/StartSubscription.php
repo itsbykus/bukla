@@ -22,6 +22,7 @@ final class StartSubscription
     public function __construct(
         private readonly SubscriptionGateway $gateway,
         private readonly SyncPlanPrices $sync,
+        private readonly CompleteSubscription $complete,
     ) {}
 
     public function handle(Tenant $tenant, string $planCode, BillingInterval $interval, BillingCustomer $customer): CheckoutSession
@@ -29,7 +30,13 @@ final class StartSubscription
         if (Subscription::query()->whereIn('status', [SubscriptionStatus::Active, SubscriptionStatus::PastDue])->exists()) {
             throw new LogicException('The tenant already has an open subscription.');
         }
-        Subscription::query()->where('status', SubscriptionStatus::Pending)->update(['status' => SubscriptionStatus::Cancelled]);
+        // An earlier form may have been paid with its return lost: ask the provider before dropping it.
+        foreach (Subscription::query()->where('status', SubscriptionStatus::Pending)->get() as $pending) {
+            if ($this->complete->handle($pending)->status === SubscriptionStatus::Active) {
+                throw new LogicException('An earlier subscription form was paid.');
+            }
+            $pending->refresh()->status === SubscriptionStatus::Pending && $pending->update(['status' => SubscriptionStatus::Cancelled]);
+        }
 
         $price = $this->currentPrice($planCode, $interval);
         if ($price === null) {

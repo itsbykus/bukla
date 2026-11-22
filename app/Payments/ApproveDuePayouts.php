@@ -11,6 +11,7 @@ use App\Models\Tenant;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /**
  * Releases the tenant's share from the provider pool once the service is behind us:
@@ -30,7 +31,11 @@ final class ApproveDuePayouts
         $approved = 0;
 
         Tenant::query()->where('status', TenantStatus::Active)->select('id')->each(function (Tenant $tenant) use ($now, &$approved) {
-            $approved += $this->current->run($tenant, fn () => $this->approveInCurrentTenant($now));
+            try {
+                $approved += $this->current->run($tenant, fn () => $this->approveInCurrentTenant($now));
+            } catch (Throwable $e) {
+                report($e); // one tenant must not stop the others
+            }
         });
 
         return $approved;
@@ -48,11 +53,16 @@ final class ApproveDuePayouts
             ->whereHas('appointment', fn ($query) => $query
                 ->whereIn('status', [AppointmentStatus::Confirmed, AppointmentStatus::Completed, AppointmentStatus::NoShow])
                 ->where('ends_at', '<=', $due))
+            ->lazyById()
             ->each(function (Order $order) use ($now, &$count) {
                 try {
                     $this->gateway->approveItem($order->provider_transaction_id);
                 } catch (PaymentProviderError $e) {
                     Log::warning('payments.approve_failed', ['order' => $order->id, 'code' => $e->providerCode]);
+
+                    return;
+                } catch (Throwable $e) {
+                    report($e); // stays held; retried next run
 
                     return;
                 }

@@ -23,7 +23,7 @@ class Order extends Model
         'commission_bps', 'commission_minor', 'to_tenant_minor', 'provider_fee_minor', 'refunded_minor',
         'provider', 'provider_token', 'provider_payment_id', 'provider_transaction_id',
         'payout_status', 'payout_approved_at', 'consent_version', 'consent_text', 'consented_at', 'consent_ip',
-        'paid_at', 'failure_reason',
+        'paid_at', 'failure_reason', 'refund_due_minor',
     ];
 
     protected $attributes = ['status' => 'pending', 'payout_status' => 'none', 'refunded_minor' => 0];
@@ -40,6 +40,7 @@ class Order extends Model
             'to_tenant_minor' => 'integer',
             'provider_fee_minor' => 'integer',
             'refunded_minor' => 'integer',
+            'refund_due_minor' => 'integer',
             'payout_approved_at' => 'immutable_datetime',
             'consented_at' => 'immutable_datetime',
             'paid_at' => 'immutable_datetime',

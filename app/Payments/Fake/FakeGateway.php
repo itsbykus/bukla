@@ -192,7 +192,7 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
 
     private function store(string $kind, string $key, mixed $value): void
     {
-        Cache::put("fake-gateway:{$kind}:{$key}", serialize($value), now()->addDay());
+        Cache::forever("fake-gateway:{$kind}:{$key}", serialize($value));
     }
 
     private function load(string $kind, string $key): mixed

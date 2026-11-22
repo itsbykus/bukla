@@ -38,6 +38,7 @@ return [
         'deposit_paid' => ':amount kapora ödendi',
         'refunded' => ':amount iade edildi',
         'pending' => 'Ödeme bekleniyor',
+        'refund_pending' => 'İade işleniyor',
         'not_paid' => 'Ödenmedi',
     ],
     'actions' => [

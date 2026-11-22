@@ -26,6 +26,7 @@ return [
         'expired' => 'Ödeme süresi doldu ve saat serbest bırakıldı. Yeniden randevu alabilirsin.',
         'pending' => 'Ödemen kontrol ediliyor. Birkaç dakika içinde sonuçlanır.',
         'refunded' => 'Ödemende bir sorun çıktı ve iade edildi. Kartına birkaç gün içinde yansır.',
+        'refund_pending' => 'Ödemen alındı ama bu randevu kesinleşemedi. İaden işleniyor; kartına birkaç gün içinde yansır.',
         'slot_lost' => 'Bu saat sen öderken doldu. Ödemen iade edildi; kartına birkaç gün içinde yansır.',
     ],
     'consent' => [

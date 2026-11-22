@@ -18,12 +18,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Applies the provider's authoritative result to an order, exactly once (the row is locked;
- * anything not pending/expired is left alone). Return, webhook and reconcile all end here.
- * $final = false (reconcile) treats "not paid yet" as "still paying" instead of a failure.
+ * Applies the provider's authoritative result to an order, exactly once (the row is locked).
+ * Return, webhook and reconcile all end here. Pending, expired and failed orders are still
+ * open: a failed order can turn paid if the customer tried again in the same form.
+ * $final = false (webhook, reconcile) treats "not paid yet" as "still paying"; only the
+ * customer's own return can fail an order.
  */
 final class CompleteCheckout
 {
+    private const OPEN = [OrderStatus::Pending, OrderStatus::Expired, OrderStatus::Failed];
+
     public function __construct(
         private readonly PaymentGateway $gateway,
         private readonly ReleaseExpiredHolds $holds,
@@ -33,7 +37,7 @@ final class CompleteCheckout
     {
         return DB::transaction(function () use ($order, $final) {
             $order = Order::query()->lockForUpdate()->findOrFail($order->id);
-            if (! in_array($order->status, [OrderStatus::Pending, OrderStatus::Expired], true) || $order->provider_token === null) {
+            if (! in_array($order->status, self::OPEN, true) || $order->provider_token === null) {
                 return $order;
             }
 
@@ -76,6 +80,22 @@ final class CompleteCheckout
         });
     }
 
+    /** Retries a refund the provider refused earlier (reconcile). */
+    public function retryRefund(Order $order): Order
+    {
+        return DB::transaction(function () use ($order) {
+            $order = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if ($order->status !== OrderStatus::RefundPending || $order->provider_transaction_id === null || ! $order->refund_due_minor) {
+                return $order;
+            }
+
+            $amount = Money::of($order->refund_due_minor, $order->currency);
+            $reference = $this->gateway->refundItem($order->provider_transaction_id, $amount, '127.0.0.1');
+
+            return $this->recordRefund($order, $amount, (string) $order->failure_reason, $reference);
+        });
+    }
+
     /** pending → confirmed; an expired hold is re-confirmed only if the time is still free. */
     private function confirmAppointment(Appointment $appointment): bool
     {
@@ -103,22 +123,43 @@ final class CompleteCheckout
         }
     }
 
-    /** Gives back a payment we cannot keep (mismatch, lost slot); the hold is released. */
+    /**
+     * Gives back a payment we cannot keep (mismatch, lost slot). At most the item price is
+     * refunded (the provider charged no more). A refusal leaves the order refund_pending.
+     */
     private function refundUnwanted(Order $order, CheckoutResult $result, string $reason): Order
     {
-        $paid = $result->paidAmount ?? $order->amount();
-        $refundable = Money::of(min($paid->amount, $order->amount_minor), $order->currency);
+        $amount = Money::of(min(($result->paidAmount ?? $order->amount())->amount, $order->amount_minor), $order->currency);
+        $order->fill([
+            'provider_payment_id' => $result->paymentId,
+            'provider_transaction_id' => $result->transactionId,
+            'failure_reason' => $reason,
+        ]);
 
-        try {
-            $reference = $result->transactionId ? $this->gateway->refundItem($result->transactionId, $paid, (string) (request()?->ip() ?? '127.0.0.1')) : null;
-        } catch (PaymentProviderError $e) {
-            Log::error('payments.refund_failed', ['order' => $order->id, 'reason' => $reason, 'code' => $e->providerCode]);
-            $reference = null;
+        if ($order->appointment->status === AppointmentStatus::PendingPayment) {
+            $order->appointment->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => $reason, 'hold_expires_at' => null]);
         }
 
+        try {
+            if ($result->transactionId === null) {
+                throw new PaymentProviderError('No transaction to refund.', 'no_transaction');
+            }
+            $reference = $this->gateway->refundItem($result->transactionId, $amount, (string) (request()?->ip() ?? '127.0.0.1'));
+        } catch (PaymentProviderError $e) {
+            Log::error('payments.refund_failed', ['order' => $order->id, 'reason' => $reason, 'code' => $e->providerCode]);
+            $order->fill(['status' => OrderStatus::RefundPending, 'refund_due_minor' => $amount->amount])->save();
+
+            return $order;
+        }
+
+        return $this->recordRefund($order, $amount, $reason, $reference);
+    }
+
+    private function recordRefund(Order $order, Money $amount, string $reason, ?string $reference): Order
+    {
         Refund::create([
             'order_id' => $order->id,
-            'amount_minor' => $refundable->amount,
+            'amount_minor' => $amount->amount,
             'commission_minor' => $reason === 'slot_lost' ? $order->commission_minor : 0,
             'reason' => $reason,
             'provider_reference' => $reference,
@@ -126,16 +167,11 @@ final class CompleteCheckout
 
         $order->fill([
             'status' => OrderStatus::Refunded,
-            'refunded_minor' => $refundable->amount,
+            'refunded_minor' => $amount->amount,
+            'refund_due_minor' => null,
             'payout_status' => PayoutStatus::Refunded,
             'failure_reason' => $reason,
-            'provider_payment_id' => $result->paymentId,
-            'provider_transaction_id' => $result->transactionId,
         ])->save();
-
-        if ($order->appointment->status === AppointmentStatus::PendingPayment) {
-            $order->appointment->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => $reason, 'hold_expires_at' => null]);
-        }
 
         return $order;
     }

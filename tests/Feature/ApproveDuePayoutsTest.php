@@ -4,6 +4,7 @@ use App\Enums\AppointmentStatus;
 use App\Enums\PayoutStatus;
 use App\Models\Order;
 use App\Payments\ApproveDuePayouts;
+use App\Payments\Fake\FakeGateway;
 use App\Payments\PaymentGateway;
 use App\Payments\RefundOrder;
 use App\Support\Money;
@@ -83,4 +84,26 @@ it('sums awaiting and paid-out amounts per tenant', function () {
         expect(Order::query()->awaitingPayout()->get()->sum->tenantShareMinor())->toBe(41400 - 4600)
             ->and(Order::query()->paidOut()->get()->sum->tenantShareMinor())->toBe(41400);
     });
+});
+
+// Review I10
+it('keeps approving other tenants when one order blows up', function () {
+    $broken = paidFixture(['plan_code' => 'baslangic']);
+    $brokenOrder = paidOrder($broken);
+    $healthy = paidFixture(['plan_code' => 'baslangic']);
+    $healthyOrder = paidOrder($healthy);
+    $real = app(PaymentGateway::class);
+    app()->instance(PaymentGateway::class, new class($real, $brokenOrder->provider_transaction_id) extends FakeGateway
+    {
+        public function __construct(private FakeGateway $inner, private string $bad) {}
+
+        public function approveItem(string $transactionId): void
+        {
+            $transactionId === $this->bad ? throw new RuntimeException('boom') : $this->inner->approveItem($transactionId);
+        }
+    });
+
+    Carbon::setTestNow('2027-01-06 00:00:00');
+    expect(app(ApproveDuePayouts::class)->handle())->toBe(1);
+    app(CurrentTenant::class)->run($healthy[0], fn () => expect($healthyOrder->fresh()->payout_status)->toBe(PayoutStatus::Approved));
 });

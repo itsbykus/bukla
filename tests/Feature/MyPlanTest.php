@@ -110,3 +110,31 @@ it('is only for the owner', function () {
 
     expect(MyPlan::canAccess())->toBeFalse();
 });
+
+// Review C2
+it('lets the esnaf try again after a declined first card', function () {
+    livewire(MyPlan::class)->fillForm(billingForm())->call('subscribe');
+    $declined = Subscription::sole();
+    app(SubscriptionGateway::class)->settleSubscription($declined->provider_token, 'CANCELED');
+    $this->post('/abonelik/donus', ['token' => $declined->provider_token]);
+
+    livewire(MyPlan::class)->assertSee(__('billing.status.free', ['plan' => 'Başlangıç']))->assertSee(__('billing.subscribe'));
+    $subscription = subscribe();
+
+    expect($subscription->status)->toBe(SubscriptionStatus::Active)->and($this->tenant->fresh()->plan_code)->toBe('standart');
+});
+
+// Review I7
+it('completes a paid form whose return was lost instead of opening a second subscription', function () {
+    livewire(MyPlan::class)->fillForm(billingForm())->call('subscribe');
+    $first = Subscription::sole();
+    app(SubscriptionGateway::class)->settleSubscription($first->provider_token, 'ACTIVE'); // paid; browser closed
+
+    livewire(MyPlan::class)->fillForm(billingForm(['plan_code' => 'profesyonel']))->call('subscribe')
+        ->assertNotified(__('billing.errors.already_subscribed'));
+
+    expect($first->fresh()->status)->toBe(SubscriptionStatus::Active)
+        ->and(Subscription::count())->toBe(1)
+        ->and($this->tenant->fresh()->plan_code)->toBe('standart')
+        ->and(app(SubscriptionGateway::class)->callsTo('startSubscriptionCheckout'))->toHaveCount(1);
+});

@@ -109,6 +109,16 @@ class OfferForm
                 ->visible(fn (Get $get) => $deposit($get) && $get('deposit_type') === 'percent')
                 ->required(fn (Get $get) => $deposit($get) && $get('deposit_type') === 'percent')
                 ->integer()->minValue(1)->maxValue(99)
+                ->rule(fn (Get $get) => function (string $attribute, mixed $value, Closure $fail) use ($get) {
+                    $priceText = (string) $get('price_minor');
+                    if (blank($value) || ! is_numeric($value) || preg_match(DecimalInput::PATTERN, $priceText) !== 1) {
+                        return;
+                    }
+                    $deposit = intdiv(DecimalInput::toHundredths($priceText) * (int) $value * 100 + 5000, 10000);
+                    if ($deposit < config('payments.min_charge_minor')) {
+                        $fail(__('offers.validation.deposit_amount'));
+                    }
+                })
                 ->formatStateUsing(fn ($state) => $state === null ? null : (string) intdiv((int) $state, 100))
                 ->dehydrateStateUsing(fn ($state) => blank($state) ? null : (int) $state * 100),
         ]);

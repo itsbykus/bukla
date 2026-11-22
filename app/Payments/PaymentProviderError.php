@@ -13,6 +13,8 @@ class PaymentProviderError extends RuntimeException
         public readonly string $providerCode = 'unknown',
         public readonly bool $retryable = false,
         ?Throwable $previous = null,
+        /** The provider's decoded answer, when there was one. */
+        public readonly array $payload = [],
     ) {
         parent::__construct($message, 0, $previous);
     }

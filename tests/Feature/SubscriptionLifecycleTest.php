@@ -78,6 +78,7 @@ it('marks the subscription past due on a failed renewal', function () {
 
 it('retries a past due payment once a day', function () {
     $pair = activeSubscription(['status' => 'past_due', 'past_due_since' => '2027-02-04 06:00:00', 'last_failed_order_ref' => 'ord-2']);
+    app(SubscriptionGateway::class)->settleSubscription('1', 'UNPAID'); // the provider still has it unpaid
 
     Carbon::setTestNow('2027-02-05 05:00:00'); // 23 h
     app(EnforceSubscriptions::class)->handle();
@@ -106,6 +107,7 @@ it('stays active when a retry succeeds', function () {
 
 it('downgrades after the grace period without deleting data', function () {
     $pair = activeSubscription(['status' => 'past_due', 'past_due_since' => '2027-02-04 06:00:00', 'last_failed_order_ref' => 'ord-2']);
+    app(SubscriptionGateway::class)->settleSubscription('1', 'UNPAID'); // the provider still has it unpaid
     $counts = fn () => app(CurrentTenant::class)->run($pair[0], fn () => [StaffMember::count(), Offer::count(), Appointment::count()]);
     $before = $counts();
 
@@ -157,4 +159,60 @@ it('ignores renewal reports the provider does not confirm', function () {
     app(SubscriptionGateway::class)->settleSubscription('2', 'ACTIVE');
     $this->postJson('/webhooks/iyzico', subEvent('failure', 'ord-y', 'sub-2'))->assertOk();
     expect(freshSub($active)->status)->toBe(SubscriptionStatus::Active);
+});
+
+// Review C1: iyzico's retry reuses the failed order's reference.
+it('recovers when a retry of the same order succeeds', function () {
+    $pair = activeSubscription();
+    Carbon::setTestNow('2027-02-04 06:05:00');
+    app(SubscriptionGateway::class)->settleSubscription('1', 'UNPAID');
+    $this->postJson('/webhooks/iyzico', subEvent('failure', 'ord-2'))->assertOk();
+
+    Carbon::setTestNow('2027-02-05 07:00:00');
+    app(SubscriptionGateway::class)->settleSubscription('1', 'ACTIVE');
+    $this->postJson('/webhooks/iyzico', subEvent('success', 'ord-2'))->assertOk();
+
+    expect(freshSub($pair)->status)->toBe(SubscriptionStatus::Active);
+});
+
+// Review I6: the webhook may never arrive.
+it('asks the provider before downgrading and keeps a subscription it says is active', function () {
+    $pair = activeSubscription(['status' => 'past_due', 'past_due_since' => '2027-02-04 06:00:00', 'last_failed_order_ref' => 'ord-2']);
+    app(SubscriptionGateway::class)->settleSubscription('1', 'ACTIVE'); // a retry went through, its webhook got lost
+
+    Carbon::setTestNow('2027-02-11 07:00:00');
+    app(EnforceSubscriptions::class)->handle();
+
+    expect(freshSub($pair)->status)->toBe(SubscriptionStatus::Active)
+        ->and($pair[0]->fresh()->plan_code)->toBe('standart')
+        ->and(app(SubscriptionGateway::class)->callsTo('cancelSubscription'))->toBe([]);
+});
+
+it('syncs an active subscription whose period ended without a webhook', function () {
+    $pair = activeSubscription();
+    app(SubscriptionGateway::class)->settleSubscription('1', 'ACTIVE');
+    Carbon::setTestNow('2027-02-05 07:00:00');
+    app(EnforceSubscriptions::class)->handle();
+    expect(freshSub($pair)->current_period_end->toDateString())->toBe('2027-03-04');
+
+    app(SubscriptionGateway::class)->settleSubscription('1', 'UNPAID');
+    Carbon::setTestNow('2027-03-05 07:00:00');
+    app(EnforceSubscriptions::class)->handle();
+    expect(freshSub($pair)->status)->toBe(SubscriptionStatus::PastDue);
+});
+
+// Review I9
+it('retries a provider cancel that failed at downgrade time', function () {
+    $pair = activeSubscription(['status' => 'past_due', 'past_due_since' => '2027-02-04 06:00:00', 'last_failed_order_ref' => 'ord-2']);
+    app(SubscriptionGateway::class)->settleSubscription('1', 'UNPAID');
+    app(SubscriptionGateway::class)->failNext('cancelSubscription');
+
+    Carbon::setTestNow('2027-02-11 07:00:00');
+    app(EnforceSubscriptions::class)->handle();
+    expect(freshSub($pair)->provider_cancel_pending)->toBeTrue()->and($pair[0]->fresh()->plan_code)->toBe('baslangic');
+
+    Carbon::setTestNow('2027-02-12 07:00:00');
+    app(EnforceSubscriptions::class)->handle();
+    expect(freshSub($pair)->provider_cancel_pending)->toBeFalse()
+        ->and(app(SubscriptionGateway::class)->callsTo('cancelSubscription'))->toBe([['sub-1']]);
 });

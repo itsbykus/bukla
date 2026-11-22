@@ -17,7 +17,8 @@ it('creates plans for paid packages only', function () {
     expect(app(SyncPlanPrices::class)->handle())->toBe(4);
 
     $gateway = app(SubscriptionGateway::class);
-    expect($gateway->callsTo('createProduct'))->toHaveCount(2)
+    // One product for all packages: iyzico upgrades only between plans of the same product (review I11).
+    expect($gateway->callsTo('createProduct'))->toHaveCount(1)
         ->and($gateway->callsTo('createPricingPlan'))->toHaveCount(4)
         ->and(PlanPrice::where('plan_code', 'baslangic')->exists())->toBeFalse();
 
@@ -37,7 +38,7 @@ it('creates a new pricing plan when a price changes and keeps the old one for ex
     expect($new->price_minor)->toBe(34900)
         ->and($new->provider_product_ref)->toBe($old->provider_product_ref)
         ->and($old->fresh()->is_current)->toBeFalse()
-        ->and(app(SubscriptionGateway::class)->callsTo('createProduct'))->toHaveCount(2);
+        ->and(app(SubscriptionGateway::class)->callsTo('createProduct'))->toHaveCount(1);
 });
 
 it('is a no-op when prices did not change', function () {

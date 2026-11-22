@@ -86,6 +86,7 @@ final class IyzicoClient
                 (string) ($data['errorMessage'] ?? "iyzico answered HTTP {$response->status()}."),
                 (string) ($data['errorCode'] ?? 'http_'.$response->status()),
                 $response->serverError() || (bool) ($data['retryable'] ?? false),
+                payload: $data,
             );
         }
 

@@ -11,11 +11,15 @@ use App\Models\Tenant;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Frees paid slots whose payment did not arrive in time (spec §8, ~10 minutes): the
  * appointment is cancelled as hold_expired and its pending order expires. Without a tenant
  * context (scheduler) it walks every tenant, each inside its own context.
+ *
+ * Locks are taken orders first, like CompleteCheckout, and an order being completed right now
+ * is skipped (SKIP LOCKED), so the two never deadlock and a booking never waits on a payment.
  */
 final class ReleaseExpiredHolds
 {
@@ -31,7 +35,11 @@ final class ReleaseExpiredHolds
 
         $released = 0;
         Tenant::query()->where('status', TenantStatus::Active)->select('id')->each(function (Tenant $tenant) use ($now, &$released) {
-            $released += $this->current->run($tenant, fn () => $this->releaseInCurrentTenant($now));
+            try {
+                $released += $this->current->run($tenant, fn () => $this->releaseInCurrentTenant($now));
+            } catch (Throwable $e) {
+                report($e); // one tenant must not stop the others
+            }
         });
 
         return $released;
@@ -51,20 +59,23 @@ final class ReleaseExpiredHolds
     private function releaseInCurrentTenant(CarbonImmutable $now): int
     {
         return DB::transaction(function () use ($now) {
-            $ids = Appointment::query()
+            $expired = Appointment::query()
                 ->where('status', AppointmentStatus::PendingPayment)
                 ->where('hold_expires_at', '<=', $now)
-                ->lockForUpdate()
                 ->pluck('id');
-
-            if ($ids->isEmpty()) {
+            if ($expired->isEmpty()) {
                 return 0;
             }
 
-            Order::query()->whereIn('appointment_id', $ids)->where('status', OrderStatus::Pending)
-                ->update(['status' => OrderStatus::Expired, 'updated_at' => $now]);
+            $withOrder = Order::query()->whereIn('appointment_id', $expired)->where('status', OrderStatus::Pending)->pluck('appointment_id');
+            $locked = Order::query()->whereIn('appointment_id', $expired)->where('status', OrderStatus::Pending)
+                ->lock('for update skip locked')->get(['id', 'appointment_id']);
+            $busy = $withOrder->diff($locked->pluck('appointment_id'));
+            $release = $expired->diff($busy)->values();
 
-            return Appointment::query()->whereKey($ids)->update([
+            Order::query()->whereKey($locked->pluck('id'))->update(['status' => OrderStatus::Expired, 'updated_at' => $now]);
+
+            return Appointment::query()->whereKey($release)->where('status', AppointmentStatus::PendingPayment)->update([
                 'status' => AppointmentStatus::Cancelled,
                 'cancellation_reason' => 'hold_expired',
                 'hold_expires_at' => null,

@@ -8,6 +8,7 @@ use App\Payments\Data\CheckoutResult;
 use App\Payments\Data\CheckoutSession;
 use App\Payments\Data\SubMerchant;
 use App\Payments\PaymentGateway;
+use App\Payments\PaymentProviderError;
 use App\Support\Money;
 use Illuminate\Support\Str;
 
@@ -103,11 +104,20 @@ final class IyzicoGateway implements PaymentGateway
 
     public function fetchCheckout(string $token): CheckoutResult
     {
-        $r = $this->client->post('/payment/iyzipos/checkoutform/auth/ecom/detail', [
-            'locale' => 'tr',
-            'conversationId' => $token,
-            'token' => $token,
-        ]);
+        try {
+            $r = $this->client->post('/payment/iyzipos/checkoutform/auth/ecom/detail', [
+                'locale' => 'tr',
+                'conversationId' => $token,
+                'token' => $token,
+            ]);
+        } catch (PaymentProviderError $e) {
+            // A declined card can come back as status=failure with the payment fields: that is
+            // a result (not paid), not an outage. Anything else is a real error.
+            if (! isset($e->payload['paymentStatus']) && ! isset($e->payload['basketId'])) {
+                throw $e;
+            }
+            $r = ['paymentStatus' => 'FAILURE'] + $e->payload;
+        }
 
         $fraud = (int) ($r['fraudStatus'] ?? 0);
         $succeeded = ($r['paymentStatus'] ?? null) === 'SUCCESS';

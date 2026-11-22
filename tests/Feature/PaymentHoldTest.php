@@ -15,6 +15,7 @@ use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 use function Pest\Livewire\livewire;
 
@@ -111,4 +112,21 @@ it('books a paid service as confirmed when the esnaf enters it by hand', functio
 
     $appointment = Appointment::where('booked_name', 'Telefonla Gelen')->sole();
     expect($appointment->status)->toBe(AppointmentStatus::Confirmed)->and($appointment->hold_expires_at)->toBeNull();
+});
+
+// Review I4: release must lock orders before appointments (the order CompleteCheckout uses) and skip busy ones.
+it('locks orders before appointments when releasing holds', function () {
+    $fx = paidFixture();
+    $order = pendingOrder($fx);
+    Carbon::setTestNow('2027-01-04 06:11:00');
+
+    DB::enableQueryLog();
+    app(CurrentTenant::class)->run($fx[0], fn () => app(ReleaseExpiredHolds::class)->handle());
+    $sql = collect(DB::getQueryLog())->pluck('query')->map(fn ($q) => strtolower($q))->values();
+
+    $orderLock = $sql->search(fn ($q) => str_contains($q, 'from "orders"') && str_contains($q, 'for update skip locked'));
+    $appointmentWrite = $sql->search(fn ($q) => str_starts_with($q, 'update "appointments"'));
+    expect($orderLock)->not->toBeFalse()->and($appointmentWrite)->not->toBeFalse()->and($orderLock)->toBeLessThan($appointmentWrite)
+        ->and($sql->contains(fn ($q) => str_contains($q, 'from "appointments"') && str_contains($q, 'for update')))->toBeFalse();
+    app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Expired));
 });

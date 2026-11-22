@@ -80,3 +80,12 @@ it('refuses a full payment below ₺1', function () {
     livewire(CreateOffer::class)->fillForm(paidServiceForm(['payment_mode' => 'full', 'price_minor' => '0,50']))->call('create')
         ->assertHasFormErrors(['price_minor']);
 });
+
+// Review M3 (re-graded): a percentage deposit must still be at least ₺1.
+it('refuses a percentage deposit that comes out below ₺1', function () {
+    PayoutProfile::factory()->active()->create();
+
+    livewire(CreateOffer::class)
+        ->fillForm(paidServiceForm(['price_minor' => '50', 'payment_mode' => 'deposit', 'deposit_type' => 'percent', 'deposit_bps' => '1']))
+        ->call('create')->assertHasFormErrors(['deposit_bps']);
+});

@@ -17,6 +17,7 @@ class Subscription extends Model
     protected $fillable = [
         'plan_code', 'interval', 'plan_price_id', 'status', 'provider', 'provider_subscription_ref', 'provider_customer_ref',
         'provider_token', 'current_period_end', 'cancel_at_period_end', 'past_due_since', 'last_failed_order_ref', 'last_retry_at',
+        'provider_cancel_pending',
     ];
 
     protected function casts(): array
@@ -26,6 +27,7 @@ class Subscription extends Model
             'status' => SubscriptionStatus::class,
             'current_period_end' => 'immutable_datetime',
             'cancel_at_period_end' => 'boolean',
+            'provider_cancel_pending' => 'boolean',
             'past_due_since' => 'immutable_datetime',
             'last_retry_at' => 'immutable_datetime',
         ];

@@ -98,6 +98,7 @@ class AppointmentsTable
                 : __('appointments.payment.paid', ['amount' => $amount($order->amount_minor)]),
             OrderStatus::PartiallyRefunded, OrderStatus::Refunded => __('appointments.payment.refunded', ['amount' => $amount($order->refunded_minor)]),
             OrderStatus::Pending => __('appointments.payment.pending'),
+            OrderStatus::RefundPending => __('appointments.payment.refund_pending'),
             OrderStatus::Failed, OrderStatus::Expired => __('appointments.payment.not_paid'),
         };
     }
