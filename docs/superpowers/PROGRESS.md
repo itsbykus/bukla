@@ -35,5 +35,5 @@
 
 ## Notlar / yarım kalanlar
 
-- Kullanıcıya soruldu, yanıt bekliyor: esnafın seçebileceği tema renkleri listesi (marka kitabı 3:1 kontrast şartı; tokens.json'da yok). O zamana kadar sayfa --bukla rengini kullanır.
+- Faz 2 sonrası ekler (kullanıcı kararı 2026-11-22): randevu kötüye kullanım sınırları işletme ayarı oldu (59a6203); esnaf tema rengi listesi Claude tarafından belirlendi (tokens.json color.tenantThemes, 8 renk) ve Sayfam'a eklendi.
 - Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
