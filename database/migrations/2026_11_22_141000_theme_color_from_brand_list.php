@@ -11,9 +11,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // NOT NULL goes first: existing rows are set to NULL by the type change.
         DB::statement('ALTER TABLE tenant_profiles ALTER COLUMN theme_color DROP DEFAULT');
-        DB::statement('ALTER TABLE tenant_profiles ALTER COLUMN theme_color TYPE varchar(20) USING NULL');
         DB::statement('ALTER TABLE tenant_profiles ALTER COLUMN theme_color DROP NOT NULL');
+        DB::statement('ALTER TABLE tenant_profiles ALTER COLUMN theme_color TYPE varchar(20) USING NULL');
     }
 
     public function down(): void
