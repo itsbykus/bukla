@@ -6,6 +6,7 @@ use App\Enums\Limit;
 use App\Models\Plan;
 use App\Models\Tenant;
 use Database\Seeders\PlanSeeder;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 beforeEach(fn () => $this->seed(PlanSeeder::class));
 
@@ -59,4 +60,4 @@ it('reflects a price edited in the database without code changes', function () {
 
 it('fails loudly for an unknown plan code', function () {
     app(Entitlements::class)->can(Tenant::factory()->create(['plan_code' => 'yok']), Feature::Memberships);
-})->throws(Illuminate\Database\Eloquent\ModelNotFoundException::class);
+})->throws(ModelNotFoundException::class);

@@ -1,7 +1,11 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\EsnafPanelProvider;
+
 return [
-    App\Providers\AppServiceProvider::class,
-    App\Providers\Filament\AdminPanelProvider::class,
-    App\Providers\Filament\EsnafPanelProvider::class,
+    AppServiceProvider::class,
+    AdminPanelProvider::class,
+    EsnafPanelProvider::class,
 ];
