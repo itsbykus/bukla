@@ -5,10 +5,10 @@
 ## Şu an
 
 - **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
-- **Faz durumu:** DURAKLATILDI. Bukla marka paketi `marka/bukla` dalında tamamlandı (10 adım), kullanıcının birleştirme onayı bekleniyor. Onaydan sonra `main`'e birleştir, Faz 2 Task 7 ile devam et (ilk iş: personel limiti yarış durumu).
+- **Faz durumu:** uygulanıyor (Native). Marka dalı birleştirildi.
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
 - **Son tamamlanan görev:** Faz 2 Task 6 (personel + hizmet ekranları)
-- **Sıradaki adım:** Faz 2 Task 7 / Step 1 (randevu + müşteri ekranları) — araya kullanıcı isteği: marka paketi (bukla)
+- **Sıradaki adım:** Faz 2 Task 7 / Step 1 (randevu + müşteri panel testleri)
 - **Son commit:** a9ffa6b
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
@@ -37,4 +37,3 @@
 
 - (yok)
 - Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
-- Faz 2'ye dönünce ilk iş: personel limiti yarış durumu (TOCTOU). Kontrol ve yazma tek transaction'da, tenants satırı FOR UPDATE ile kilitlenecek; kontrol model kaydetme hook'una taşınacak (güvenlik taraması, orta).
