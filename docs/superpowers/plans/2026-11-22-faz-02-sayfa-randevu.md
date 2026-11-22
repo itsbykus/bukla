@@ -88,7 +88,7 @@ tests/Feature/{HardeningTest,RlsCoverageTest,BookingSchemaTest,AvailabilityTest,
 **Interfaces:**
 - Produces: `RlsCoverageTest`. Bu test, `tenant_id` sütunu olan **her** tablonun RLS ve FORCE RLS'inin açık olduğunu doğrular (izin listesi: `memberships`). Sonraki görevlerdeki her tablo buna tabidir.
 
-- [ ] **Step 1: Başarısız testleri yaz**
+- [x] **Step 1: Başarısız testleri yaz**
 
 ```php
 // tests/Feature/RlsCoverageTest.php
@@ -138,12 +138,12 @@ it('reports a slug taken between validation and insert as a form error', functio
 
 Tenant oluşturan testlerde artık FK geçerli olduğu için `PlanSeeder` gerekir. Bunu Pest.php'de global bir `beforeEach` ile `$this->seed(PlanSeeder::class)` çağırarak çöz. Feature testlerinde tekrarlanan seed çağrıları da bu sayede gereksiz hale gelir.
 
-- [ ] **Step 2: Testleri çalıştır.** `php artisan test --filter='HardeningTest|RlsCoverageTest'` → FAIL (RLS kapsam testi geçer, çünkü henüz kiracı tablosu yok. Bu beklenen durum. Diğer dört test FAIL olur).
-- [ ] **Step 3: Kodu yaz.**
+- [x] **Step 2: Testleri çalıştır.** `php artisan test --filter='HardeningTest|RlsCoverageTest'` → FAIL (RLS kapsam testi geçer, çünkü henüz kiracı tablosu yok. Bu beklenen durum. Diğer dört test FAIL olur).
+- [x] **Step 3: Kodu yaz.**
   - `Rls::enable` koşulu `tenant_id = nullif(current_setting('app.tenant_id', true), '')` olur. `char(26)` ile metin karşılaştırması indeks kullanır.
   - `RegisterTenant::handleRegistration` unique ihlali (`UniqueConstraintViolationException`) yakalar ve `ValidationException::withMessages(['data.slug' => ...])` fırlatır.
-- [ ] **Step 4: Testleri çalıştır.** `php artisan test` → tüm testler PASS.
-- [ ] **Step 5: Commit.** `fix: e-posta küçük harf, plan FK, RLS indeks dostu koşul, slug yarışı; RLS kapsam testi`
+- [x] **Step 4: Testleri çalıştır.** `php artisan test` → tüm testler PASS.
+- [x] **Step 5: Commit.** `fix: e-posta küçük harf, plan FK, RLS indeks dostu koşul, slug yarışı; RLS kapsam testi`
 
 ---
 
