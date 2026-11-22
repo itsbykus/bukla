@@ -8,7 +8,7 @@
 - **Faz durumu:** uygulanıyor (Native)
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-01-temel.md`
 - **Son tamamlanan görev:** Task 7 (superadmin esnaf yönetimi)
-- **Sıradaki adım:** Task 8 / Step 1 (faz kapısı)
+- **Sıradaki adım:** Task 8 / faz sonu incelemesi sürüyor (bağımsız inceleyici); bulgular gelince düzeltme turu, sonra Step 3–6 (etiket, PROGRESS, DUR)
 - **Son commit:** ab98e2d
 - **Uygulama yöntemi:** Native (executing-plans), ledger: .superpowers/sdd/2026-11-22-faz-01-temel/progress.md
 
