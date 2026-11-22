@@ -22,6 +22,26 @@ class RegisterTenant extends BaseRegisterTenant
         return __('tenants.register.title');
     }
 
+    public function mount(): void
+    {
+        $this->abortIfSuspended();
+
+        parent::mount();
+    }
+
+    public function register(): void
+    {
+        $this->abortIfSuspended();
+
+        parent::register();
+    }
+
+    /** A suspended owner may not sidestep the suspension by opening a new business. */
+    private function abortIfSuspended(): void
+    {
+        abort_if(auth()->user()?->hasSuspendedTenant(), 403, __('tenants.suspended_notice'));
+    }
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

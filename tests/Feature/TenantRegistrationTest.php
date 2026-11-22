@@ -30,6 +30,35 @@ it('registers a tenant with defaults and an owner membership', function () {
     expect($user->tenants()->first()->pivot->role)->toBe(MembershipRole::Owner);
 });
 
+// M6: suspension must not be sidestepped by opening a new business.
+it('shows a suspension notice instead of the registration form to suspended owners', function () {
+    $user = User::factory()->create();
+    $user->tenants()->attach(Tenant::factory()->create(['status' => 'suspended']), ['role' => 'owner']);
+
+    $this->actingAs($user)->get('/panel/new')
+        ->assertForbidden()
+        ->assertSee(__('tenants.suspended_notice'));
+});
+
+it('refuses registration if the user gets suspended while the form is open', function () {
+    $existing = Tenant::factory()->create();
+    $user = User::factory()->create();
+    $user->tenants()->attach($existing, ['role' => 'owner']);
+    $this->actingAs($user);
+
+    $form = livewire(RegisterTenant::class)
+        ->fillForm(['name' => 'Yeni', 'profession' => 'berber', 'slug' => 'yeni-isletme']);
+    $existing->update(['status' => 'suspended']);
+
+    $form->call('register')->assertForbidden();
+
+    expect(Tenant::where('slug', 'yeni-isletme')->exists())->toBeFalse();
+});
+
+it('still lets users without a suspended business register', function () {
+    $this->actingAs(User::factory()->create())->get('/panel/new')->assertOk();
+});
+
 it('rejects a reserved slug on registration', function () {
     $this->actingAs(User::factory()->create());
 

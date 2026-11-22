@@ -64,6 +64,11 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->tenants()->where('status', TenantStatus::Active)->get();
     }
 
+    public function hasSuspendedTenant(): bool
+    {
+        return $this->tenants()->where('status', TenantStatus::Suspended)->exists();
+    }
+
     public function canAccessTenant(Model $tenant): bool
     {
         return $this->tenants()
