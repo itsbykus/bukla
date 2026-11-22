@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\PublicPageController;
+use App\Http\Middleware\ResolvePublicTenant;
+use App\Tenancy\SlugGenerator;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,3 +18,26 @@ Route::get('/_bukla', function () {
 
     return view('bukla-preview');
 })->name('bukla.preview');
+
+/*
+ * Public tenant pages. The slug pattern itself excludes reserved words (admin, panel, livewire…),
+ * so these routes can never shadow our own, whatever the registration order. Uppercase is allowed
+ * here only so ResolvePublicTenant can 301 it to lowercase.
+ */
+$reserved = implode('|', array_map(fn ($w) => preg_quote($w, '/'), SlugGenerator::RESERVED));
+$slugPattern = "(?!(?i:{$reserved})(?:/|$))[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*";
+
+Route::domain('{slug}.'.config('bukla.app_domain'))
+    ->middleware(ResolvePublicTenant::class)
+    ->where(['slug' => $slugPattern])
+    ->group(function () {
+        Route::get('/', [PublicPageController::class, 'bio'])->name('public.sub.bio');
+        Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.sub.store');
+    });
+
+Route::middleware(ResolvePublicTenant::class)
+    ->where(['slug' => $slugPattern])
+    ->group(function () {
+        Route::get('/{slug}', [PublicPageController::class, 'bio'])->name('public.bio');
+        Route::get('/{slug}/magaza', [PublicPageController::class, 'store'])->name('public.store');
+    });
