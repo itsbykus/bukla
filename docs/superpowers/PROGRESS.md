@@ -4,20 +4,20 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 1 tamamlandı → Faz 2 onay bekliyor
-- **Faz durumu:** DUR, kullanıcıdan "devam" bekleniyor
-- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-01-temel.md`
-- **Son tamamlanan görev:** Faz 1 tamamlandı (Task 1–8 + inceleme düzeltmeleri)
-- **Sıradaki adım:** Kullanıcı onayı bekleniyor → "devam" gelince Faz 2 planı yazılacak (docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md)
+- **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
+- **Faz durumu:** uygulanıyor (Native; kullanıcı "devam" dedi 2026-11-22)
+- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
+- **Son tamamlanan görev:** Faz 2 planı yazıldı
+- **Sıradaki adım:** Task 1 / Step 1 (sağlamlaştırma testleri)
 - **Son commit:** 878c987
-- **Uygulama yöntemi:** Native (executing-plans). Faz 1 kayıt defteri kapatıldı; kararlar git geçmişinde ve yol haritasında.
+- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
 
 ## Fazlar
 
 | Faz | Durum | Etiket |
 |---|---|---|
 | 1 Temel | tamamlandı | faz-01-tamam |
-| 2 Esnaf sayfası + randevu motoru | onay bekliyor | — |
+| 2 Esnaf sayfası + randevu motoru | uygulanıyor | — |
 | 3 Ödeme | bekliyor | — |
 | 4 Müşteri akışı | bekliyor | — |
 | 5 WhatsApp | bekliyor | — |
@@ -36,5 +36,4 @@
 ## Notlar / yarım kalanlar
 
 - (yok)
-- Faz 1 inceleme kararı bekleyen: M6, askıya alınan esnafın yeni işletme açabilmesi (engellensin mi?)
-- Superadmin hesabı henüz oluşturulmadı: `php artisan platform:superadmin <e-posta>`
+- Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
