@@ -18,7 +18,7 @@ it('sends guests to login', function () {
 });
 
 it('forbids non-superadmins from /admin', function () {
-    $this->actingAs(User::factory()->create())->get('/admin')->assertForbidden();
+    $this->actingAs(User::factory()->create(), 'admin')->get('/admin')->assertForbidden();
 });
 
 it('hides another tenant panel', function () {
@@ -42,7 +42,14 @@ it('opens own panel and sets tenant context', function () {
 });
 
 it('requires MFA setup for superadmins', function () {
-    $this->actingAs(User::factory()->create(['is_superadmin' => true]))
+    $this->actingAs(User::factory()->create(['is_superadmin' => true]), 'admin')
         ->get('/admin')
         ->assertRedirectContains('multi-factor-authentication');
+});
+
+it('does not let an esnaf-panel session (no MFA) into /admin', function () {
+    // Logging in on /panel/login authenticates the web guard only.
+    $this->actingAs(User::factory()->create(['is_superadmin' => true]), 'web')
+        ->get('/admin')
+        ->assertRedirect('/admin/login');
 });

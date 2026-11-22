@@ -42,6 +42,13 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Superadmin panel only: a separate guard so an esnaf-panel login
+        // (no MFA challenge) never authenticates /admin.
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'users',
+        ],
     ],
 
     /*
