@@ -5,7 +5,7 @@
 ## Şu an
 
 - **Aktif faz:** Faz 2: Esnaf sayfası + randevu motoru
-- **Faz durumu:** DURAKLATILDI, araya kullanıcı isteği girdi: Bukla marka paketi `marka/bukla` dalında uygulanıyor. Kullanıcı birleştirmeyi onaylayınca Faz 2 Task 7 ile devam.
+- **Faz durumu:** DURAKLATILDI. Bukla marka paketi `marka/bukla` dalında tamamlandı (10 adım), kullanıcının birleştirme onayı bekleniyor. Onaydan sonra `main`'e birleştir, Faz 2 Task 7 ile devam et (ilk iş: personel limiti yarış durumu).
 - **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-22-faz-02-sayfa-randevu.md`
 - **Son tamamlanan görev:** Faz 2 Task 6 (personel + hizmet ekranları)
 - **Sıradaki adım:** Faz 2 Task 7 / Step 1 (randevu + müşteri ekranları) — araya kullanıcı isteği: marka paketi (bukla)
