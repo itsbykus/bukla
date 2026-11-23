@@ -280,7 +280,7 @@ lang/tr/whatsapp.php
   - `CustomerMessenger::dispatch(...)`: aynı imzalı yardımcıdır, işi `afterCommit` ile kuyruğa alır. Tetikleyiciler bunu kullanır.
   - `CustomerMessenger::platformCountThisMonth(Tenant $t): int`: panel sayfası da bunu kullanır.
 
-- [ ] **Step 1: Write the failing tests** (`FakeWhatsApp`, `Mail::fake`)
+- [x] **Step 1: Write the failing tests** (`FakeWhatsApp`, `Mail::fake`)
   - `it('sends from the tenant number when connected and the template is approved')`: `to` alanı `905321234567`
   - `it('falls back to the platform number on Standart and counts it')`
   - `it('emails on Başlangıç and records email')`
@@ -291,10 +291,10 @@ lang/tr/whatsapp.php
   - `it('keeps the connection on an ordinary failure')`: `131026` → satır `failed`, bağlantı `connected`
   - `it('sends a dedupe key only once')`
   - `it('runs the queued job inside the tenant')`: iş `serialize`/`unserialize` edilip kiracı bağlamı olmadan çalıştırılır ve mesaj gider (Faz 4 dersi)
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CustomerMessengerTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: müşteri mesajı kanal kuralı (esnaf numarası, platform numarası + aylık sınır, e-posta)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CustomerMessengerTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: müşteri mesajı kanal kuralı (esnaf numarası, platform numarası + aylık sınır, e-posta)"`
 
 ---
 
