@@ -96,7 +96,7 @@ it('refuses test drivers in production', function (string $driver) {
 })->with(['log', 'array', 'nope']);
 
 // Security review: a new code must not reset the guessing budget.
-it('stops guessing for a day after ten wrong codes, whatever new codes are sent', function () {
+it('stops guessing for an hour after ten wrong codes, whatever new codes are sent', function () {
     $wrongFor = fn () => sentCode() === '000000' ? '111111' : '000000';
 
     otp()->send(OTP_TEST_PHONE, '10.0.0.1');
@@ -111,7 +111,7 @@ it('stops guessing for a day after ten wrong codes, whatever new codes are sent'
     $this->travel(11)->minutes();
 
     expect(fn () => otp()->send(OTP_TEST_PHONE, '10.0.0.3'))->toThrow(OtpThrottled::class);
-    $this->travel(1)->days();
+    $this->travel(1)->hours();
     otp()->send(OTP_TEST_PHONE, '10.0.0.3');
     expect(otp()->verify(OTP_TEST_PHONE, sentCode()))->toBeTrue();
 });

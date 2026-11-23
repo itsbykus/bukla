@@ -33,7 +33,7 @@ it('opens on the first day with free times and lists them as 14.30-style times',
 
 it('books a free time and shows the summary', function () {
     sheet()->set('time', '10:00')->call('next')
-        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')
+        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
         ->assertHasNoErrors()->assertSet('step', 'done')->assertSee('10.00');
 
     app(CurrentTenant::class)->set($this->tenant);
@@ -44,7 +44,7 @@ it('books a free time and shows the summary', function () {
 });
 
 it('validates the name and phone', function () {
-    sheet()->set('time', '10:00')->call('next')->set('name', 'Z')->set('phone', '123')->call('book')
+    sheet()->set('time', '10:00')->call('next')->set('name', 'Z')->set('phone', '123')->call('book')->passOtp()
         ->assertHasErrors(['name', 'phone'])->assertSet('step', 'details');
 });
 
@@ -55,7 +55,7 @@ it('explains a time taken meanwhile and goes back to the times', function () {
         'starts_at' => '2027-01-04 07:00:00', 'ends_at' => '2027-01-04 07:30:00', 'blocked_until' => '2027-01-04 07:30:00',
     ]));
 
-    $component->call('book')->assertSet('step', 'pick')->assertSet('time', null)
+    $component->call('book')->passOtp()->assertSet('step', 'pick')->assertSet('time', null)
         ->assertSee(__('booking.errors.taken'));
 });
 
@@ -63,7 +63,7 @@ it('rejects booking an offer deactivated after the sheet opened', function () {
     $component = sheet()->set('time', '10:00')->call('next')->set('name', 'Zeynep')->set('phone', '05321234567');
     app(CurrentTenant::class)->run($this->tenant, fn () => $this->offer->update(['is_active' => false]));
 
-    $component->call('book')->assertSee(__('booking.errors.unavailable'));
+    $component->call('book')->passOtp()->assertSee(__('booking.errors.unavailable'));
     app(CurrentTenant::class)->set($this->tenant);
     expect(Appointment::count())->toBe(0);
 });

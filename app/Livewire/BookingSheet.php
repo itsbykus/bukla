@@ -7,10 +7,12 @@ use App\Booking\BookAppointment;
 use App\Booking\CustomerData;
 use App\Booking\SlotNotOffered;
 use App\Booking\SlotTaken;
+use App\Customers\PhoneVerification;
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMode;
+use App\Livewire\Concerns\VerifiesPhone;
 use App\Models\Appointment;
 use App\Models\Offer;
 use App\Models\Order;
@@ -37,6 +39,8 @@ use Livewire\Component;
  */
 class BookingSheet extends Component
 {
+    use VerifiesPhone;
+
     public const DAYS_SHOWN = 14;
 
     #[Locked]
@@ -58,7 +62,12 @@ class BookingSheet extends Component
 
     public string $phone = '';
 
-    /** Unpaid: pick → details → done. Paid (Faz 3): pick → details → consent → pay → (return) done. */
+    public string $email = '';
+
+    /**
+     * Unpaid: pick → details → verify → done. Paid: pick → details → verify → consent → pay → (return) done.
+     * verify is skipped when this device already proved the phone (Faz 4).
+     */
     public string $step = 'pick';
 
     public bool $consent = false;
@@ -131,7 +140,7 @@ class BookingSheet extends Component
     #[On('open-booking')]
     public function openFor(int $offerId): void
     {
-        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml', 'result']);
+        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'email', 'code', 'codeSentAt', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml', 'result']);
         $this->step = 'pick';
         $this->open = true;
 
@@ -173,10 +182,39 @@ class BookingSheet extends Component
         $this->step = 'pick';
     }
 
-    public function book(BookAppointment $booking): void
+    public function book(BookAppointment $booking, PhoneVerification $verification): void
     {
         $this->validateDetails();
 
+        if (! $this->phoneVerified()) {
+            if ($this->sendCode($verification)) {
+                $this->step = 'verify';
+            }
+
+            return;
+        }
+
+        $this->proceed($booking);
+    }
+
+    public function verify(BookAppointment $booking, PhoneVerification $verification): void
+    {
+        if ($this->step !== 'verify' || ! $this->confirmCode($verification)) {
+            return;
+        }
+
+        $this->proceed($booking);
+    }
+
+    public function changePhone(): void
+    {
+        $this->reset(['code', 'codeSentAt', 'error']);
+        $this->step = 'details';
+    }
+
+    /** After the phone is proven: unpaid books now, paid shows the texts first. */
+    private function proceed(BookAppointment $booking): void
+    {
         $offer = $this->offer();
         if ($offer !== null && $offer->payment_mode !== PaymentMode::Unpaid) {
             // Paid: show the texts first; the time is held only once the customer chooses to pay.
@@ -254,8 +292,9 @@ class BookingSheet extends Component
                         $fail(__('booking.errors.phone'));
                     }
                 }],
+                'email' => ['nullable', 'email:rfc', 'max:120'],
             ],
-            ['name.*' => __('booking.errors.name'), 'phone.*' => __('booking.errors.phone')],
+            ['name.*' => __('booking.errors.name'), 'phone.*' => __('booking.errors.phone'), 'email.*' => __('booking.errors.email')],
         );
     }
 
@@ -288,7 +327,15 @@ class BookingSheet extends Component
     /** Checks the limits, re-checks offer and staff, then books (paid offers are held as pending payment). */
     private function attemptBooking(BookAppointment $booking): ?Appointment
     {
+        // Every path to a booking passes here: no proven phone, no booking (Faz 4).
+        if (! $this->phoneVerified()) {
+            $this->step = 'details';
+
+            return null;
+        }
         if (! $this->withinLimits()) {
+            $this->step = 'details'; // never leave a verified customer on the code screen
+
             return null;
         }
 
@@ -307,7 +354,7 @@ class BookingSheet extends Component
                 $offer,
                 $staff,
                 CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(),
-                new CustomerData(trim($this->name), PhoneNumber::normalize($this->phone)),
+                new CustomerData(trim($this->name), PhoneNumber::normalize($this->phone), trim($this->email) ?: null, verified: true),
                 LocationMode::from($this->location),
             );
         } catch (SlotTaken) {

@@ -5,6 +5,7 @@ namespace App\Customers;
 use App\Customers\Otp\OtpSender;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
@@ -64,7 +65,9 @@ final class PhoneVerification
         // increment is atomic, so parallel guesses still count against the same limit.
         $tries = (int) Cache::increment($this->key($phone).':tries');
         if ($tries < 1 || $tries > (int) config('bukla.otp.max_attempts') || ! hash_equals($challenge['hash'], $this->hash($code))) {
-            RateLimiter::hit($this->failuresKey($phone), $failures['decay_seconds']);
+            if (RateLimiter::hit($this->failuresKey($phone), $failures['decay_seconds']) === $failures['max']) {
+                Log::warning('otp.failures_limit', ['phone' => substr($phone, 0, 5).'…'.substr($phone, -2)]);
+            }
             if ($tries >= (int) config('bukla.otp.max_attempts')) {
                 $this->forget($phone);
             }

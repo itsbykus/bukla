@@ -22,7 +22,7 @@ function paidSheet($tenant, $offer): Testable
 
     return Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
         ->call('openFor', $offer->id)->set('time', '10:00')->call('next')
-        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book');
+        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp();
 }
 
 function inTenant($tenant, Closure $callback): mixed

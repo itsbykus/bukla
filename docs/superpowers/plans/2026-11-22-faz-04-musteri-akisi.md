@@ -149,7 +149,7 @@ lang/tr/{otp,my_bookings}.php
   - `details` adımına isteğe bağlı e-posta alanı eklenir (`booking.fields.email`, `email:rfc`, en çok 120 karakter).
   - `verify` adımında şunlar görünür: "Kodu +90 5xx xxx xx 12 numarasına gönderdik" (son 2 hane açık), 6 haneli kod alanı (`inputmode="numeric"`, `autocomplete="one-time-code"`), "Kodu yeniden gönder" (60 sn bekleme) ve "Numarayı değiştir".
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/BookingSheetVerifyTest.php`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/BookingSheetVerifyTest.php`)
   - `it('asks for the code before booking an unpaid service')`: `book` → adım `verify`, randevu yok, `ArrayOtpSender`'da bir kod var. Doğru kod → `done`, randevu `confirmed`.
   - `it('does not book with a wrong code')`
   - `it('skips the code on a remembered device')`: `bukla_phones` çerezi verilerek `book` → doğrudan `done`
@@ -158,10 +158,10 @@ lang/tr/{otp,my_bookings}.php
   - `it('updates the email of a verified returning customer but keeps the name')`
   - `it('shows the throttle message instead of sending a fourth code')`
   - Mevcut `BookingSheetTest` ve `PaidBookingSheetTest`, doğrulama adımını yapacak biçimde güncellenir ve yeşil kalır
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/BookingSheetVerifyTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: randevu penceresinde telefon doğrulaması"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/BookingSheetVerifyTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: randevu penceresinde telefon doğrulaması"`
 
 ---
 

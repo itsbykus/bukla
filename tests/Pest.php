@@ -2,6 +2,7 @@
 
 use App\Booking\BookAppointment;
 use App\Booking\CustomerData;
+use App\Customers\Otp\OtpSender;
 use App\Enums\LocationMode;
 use App\Models\Customer;
 use App\Models\Offer;
@@ -17,11 +18,13 @@ use App\Payments\Data\Buyer;
 use App\Payments\Data\CheckoutRequest;
 use App\Payments\PaymentGateway;
 use App\Support\Money;
+use App\Support\PhoneNumber;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Livewire\Features\SupportTesting\Testable;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
@@ -32,6 +35,17 @@ pest()->extend(TestCase::class)
         }
     })
     ->in('Feature');
+
+/** Enters the code the sheet just sent, if the sheet is waiting for one (Faz 4 phone verification). */
+Testable::macro('passOtp', function () {
+    /** @var Testable $this */
+    if ($this->get('step') !== 'verify') {
+        return $this;
+    }
+    $code = app(OtpSender::class)->lastCodeFor((string) PhoneNumber::normalize((string) $this->get('phone')));
+
+    return $this->set('code', $code)->call('verify');
+});
 
 /**
  * A tenant with one staff member (Mon–Sat 09:00–18:00), one 30-minute unpaid in-person

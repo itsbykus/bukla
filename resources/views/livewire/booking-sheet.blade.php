@@ -75,8 +75,18 @@
                 <input type="tel" wire:model="phone" autocomplete="tel" inputmode="tel" placeholder="0532 123 45 67" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
                 @error('phone') <span class="small text-danger">{{ $message }}</span> @enderror
             </label>
+            <label class="flex flex-col gap-1">
+                <span class="label">{{ __('booking.email') }}</span>
+                <input type="email" wire:model="email" autocomplete="email" inputmode="email" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
+                <span class="small text-ink-muted">{{ __('booking.email_hint') }}</span>
+                @error('email') <span class="small text-danger">{{ $message }}</span> @enderror
+            </label>
             <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ $amountNow && ! $amountNow->isZero() ? __('booking.continue') : __('booking.confirm') }}</x-bukla.button>
             <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+        @endif
+
+        @if ($offer && $step === 'verify')
+            @include('livewire.partials.verify-phone', ['verifyAction' => 'verify'])
         @endif
 
         @if ($offer && $step === 'consent')

@@ -96,10 +96,10 @@ it('throttles bookings per visitor and tenant', function () {
     RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
 
     foreach (['10:00', '10:30', '11:00', '11:30', '12:00'] as $i => $time) {
-        sheetFor($tenant, $offer)->set('time', $time)->call('next')->set('name', 'Kişi '.$i)->set('phone', '0532 100 00 0'.$i)->call('book')->assertSet('step', 'done');
+        sheetFor($tenant, $offer)->set('time', $time)->call('next')->set('name', 'Kişi '.$i)->set('phone', '0532 100 00 0'.$i)->call('book')->passOtp()->assertSet('step', 'done');
     }
 
-    sheetFor($tenant, $offer)->set('time', '13:00')->call('next')->set('name', 'Altıncı')->set('phone', '0532 100 00 09')->call('book')
+    sheetFor($tenant, $offer)->set('time', '13:00')->call('next')->set('name', 'Altıncı')->set('phone', '0532 100 00 09')->call('book')->passOtp()
         ->assertSet('step', 'details')->assertSee(__('booking.errors.too_many'));
     Carbon::setTestNow();
 });
@@ -110,11 +110,11 @@ it('limits open future bookings per phone', function () {
 
     foreach (['10:00', '11:00', '12:00'] as $time) {
         RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
-        sheetFor($tenant, $offer)->set('time', $time)->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->assertSet('step', 'done');
+        sheetFor($tenant, $offer)->set('time', $time)->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->passOtp()->assertSet('step', 'done');
     }
 
     RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
-    sheetFor($tenant, $offer)->set('time', '13:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')
+    sheetFor($tenant, $offer)->set('time', '13:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->passOtp()
         ->assertSee(__('booking.errors.phone_limit', ['max' => 3]));
     Carbon::setTestNow();
 });
@@ -124,7 +124,7 @@ it('refuses a chosen staff member that no longer exists instead of booking someo
     [$tenant, , $offer] = bookingFixture();
 
     sheetFor($tenant, $offer)->set('staffId', 999999)->set('time', '10:00')->call('next')
-        ->set('name', 'Zeynep')->set('phone', '05321234567')->call('book')
+        ->set('name', 'Zeynep')->set('phone', '05321234567')->call('book')->passOtp()
         ->assertSee(__('booking.errors.unavailable'));
 
     app(CurrentTenant::class)->set($tenant);
@@ -146,7 +146,7 @@ it('handles two first bookings from the same new phone at once', function () {
         }
     });
 
-    sheetFor($tenant, $offer)->set('time', '10:00')->call('next')->set('name', 'Zeynep')->set('phone', '05321234567')->call('book')
+    sheetFor($tenant, $offer)->set('time', '10:00')->call('next')->set('name', 'Zeynep')->set('phone', '05321234567')->call('book')->passOtp()
         ->assertSet('step', 'done');
 
     app(CurrentTenant::class)->set($tenant);
@@ -161,10 +161,10 @@ it('uses the booking limits set by each tenant', function () {
     [$tenant, , $offer] = bookingFixture(['booking_attempts_per_hour' => 2, 'booking_max_open_per_phone' => 1]);
     RateLimiter::clear("booking:{$tenant->id}:127.0.0.1");
 
-    sheetFor($tenant, $offer)->set('time', '10:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->assertSet('step', 'done');
-    sheetFor($tenant, $offer)->set('time', '11:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')
+    sheetFor($tenant, $offer)->set('time', '10:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->passOtp()->assertSet('step', 'done');
+    sheetFor($tenant, $offer)->set('time', '11:00')->call('next')->set('name', 'Aynı')->set('phone', '0532 555 55 55')->call('book')->passOtp()
         ->assertSee(__('booking.errors.phone_limit', ['max' => 1]));
-    sheetFor($tenant, $offer)->set('time', '12:00')->call('next')->set('name', 'Başka')->set('phone', '0532 444 44 44')->call('book')
+    sheetFor($tenant, $offer)->set('time', '12:00')->call('next')->set('name', 'Başka')->set('phone', '0532 444 44 44')->call('book')->passOtp()
         ->assertSet('step', 'details')->assertSee(__('booking.errors.too_many'));
     Carbon::setTestNow();
 });
