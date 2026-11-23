@@ -4,11 +4,11 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 7: Standart/Pro özellikleri (onay bekliyor)
-- **Faz durumu:** Faz 6 tamamlandı (2026-11-23, etiket faz-06-tamam). Faz 7 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
-- **Aktif plan dosyası:** yok (Faz 7 planı yazılacak)
+- **Aktif faz:** Faz 7: Standart/Pro özellikleri
+- **Faz durumu:** Faz 7 planı yazıldı (kullanıcı onayı 2026-11-23: "devam"; üyelik kararı: aylık yenileme linki). Plan incelemesi ve uygulama yöntemi seçimi bekleniyor.
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-23-faz-07-standart-pro.md
 - **Son tamamlanan görev:** Faz 6 Task 9 (faz kapısı)
-- **Sıradaki adım:** Kullanıcı onayı → Faz 7 planı
+- **Sıradaki adım:** Faz 7 Task 1 (plan onayından sonra)
 - **Son commit:** `git log -1` (faz-06-tamam)
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
 
@@ -22,7 +22,7 @@
 | 4 Müşteri akışı | tamamlandı | faz-04-tamam |
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
 | 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
-| 7 Standart/Pro özellikleri | onay bekliyor | — |
+| 7 Standart/Pro özellikleri | plan yazıldı | — |
 | 8 KVKK, yasal, güvenlik | bekliyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
 
