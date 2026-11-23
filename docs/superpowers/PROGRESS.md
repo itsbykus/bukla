@@ -4,13 +4,13 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 5: WhatsApp (henüz başlamadı)
-- **Faz durumu:** Faz 4 tamamlandı (faz-04-tamam). Faz 5 kullanıcı onayı bekliyor.
-- **Aktif plan dosyası:** yok (Faz 5 planı onaydan sonra writing-plans ile yazılacak)
+- **Aktif faz:** Faz 5: WhatsApp
+- **Faz durumu:** Faz 5 uygulanıyor (kullanıcı onayı 2026-11-23: "devam").
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-05-whatsapp.md
 - **Son tamamlanan görev:** Faz 4 Task 8 (faz kapısı + son inceleme düzeltmesi)
-- **Sıradaki adım:** Kullanıcı "devam" derse Faz 5 (WhatsApp) ayrıntılı planını yaz. iyzico anahtarları gelince `php artisan bukla:iyzico-smoke` (Faz 3 açık iş).
+- **Sıradaki adım:** Faz 5 Task 1.
 - **Son commit:** faz-04-tamam etiketi
-- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-04-musteri-akisi/progress.md
+- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-05-whatsapp/progress.md
 
 ## Fazlar
 
@@ -20,7 +20,7 @@
 | 2 Esnaf sayfası + randevu motoru | tamamlandı | faz-02-tamam |
 | 3 Ödeme | tamamlandı (sandbox doğrulaması açık) | faz-03-tamam |
 | 4 Müşteri akışı | tamamlandı | faz-04-tamam |
-| 5 WhatsApp | bekliyor | — |
+| 5 WhatsApp | uygulanıyor | — |
 | 6 Esnaf paneli tamamı | bekliyor | — |
 | 7 Standart/Pro özellikleri | bekliyor | — |
 | 8 KVKK, yasal, güvenlik | bekliyor | — |
