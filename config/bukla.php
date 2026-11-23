@@ -27,6 +27,7 @@ return [
         // Wrong codes per phone, across all codes sent: blocks sending and verifying for an hour.
         // Short on purpose: someone who knows a customer's number can trip it (lockout vs guessing).
         'failures_per_phone' => ['max' => 10, 'decay_seconds' => 3600],
+        'failures_per_phone_daily' => ['max' => 30, 'decay_seconds' => 86400],
         // How long a verified phone is remembered on the same device (spec §18, Builder).
         'remember_days' => 30,
     ],

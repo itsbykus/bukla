@@ -122,3 +122,19 @@ it('fails closed when the attempt counter is gone', function () {
 
     expect(otp()->verify(OTP_TEST_PHONE, sentCode()))->toBeFalse();
 });
+
+it('caps wrong codes at thirty a day even across hourly windows', function () {
+    $wrongFor = fn () => sentCode() === '000000' ? '111111' : '000000';
+    foreach (range(1, 3) as $hour) {
+        foreach (range(1, 2) as $round) {
+            otp()->send(OTP_TEST_PHONE, "10.0.{$hour}.{$round}");
+            foreach (range(1, 5) as $i) {
+                otp()->verify(OTP_TEST_PHONE, $wrongFor());
+            }
+            $this->travel(11)->minutes();
+        }
+        $this->travel(1)->hours();
+    }
+
+    expect(fn () => otp()->send(OTP_TEST_PHONE, '10.0.9.9'))->toThrow(OtpThrottled::class);
+});

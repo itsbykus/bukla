@@ -27,16 +27,14 @@ final class PhoneVerification
     public function send(string $phone, string $ip): void
     {
         $limits = [
-            $this->failuresKey($phone) => config('bukla.otp.failures_per_phone'),
             "otp-send:phone:{$phone}" => config('bukla.otp.sends_per_phone'),
             "otp-send:ip:{$ip}" => config('bukla.otp.sends_per_ip'),
         ];
-        foreach ($limits as $key => $limit) {
+        foreach ($limits + $this->failureLimits($phone) as $key => $limit) {
             if (RateLimiter::tooManyAttempts($key, $limit['max'])) {
                 throw new OtpThrottled(RateLimiter::availableIn($key));
             }
         }
-        unset($limits[$this->failuresKey($phone)]); // only wrong codes count there
         foreach ($limits as $key => $limit) {
             RateLimiter::hit($key, $limit['decay_seconds']);
         }
@@ -55,18 +53,24 @@ final class PhoneVerification
     public function verify(string $phone, string $code): bool
     {
         $challenge = Cache::get($this->key($phone));
-        $failures = config('bukla.otp.failures_per_phone');
-        // Fail closed: no challenge, no counter, or too many wrong codes today (a new code does not reset this).
-        if (! is_array($challenge) || ! Cache::has($this->key($phone).':tries')
-            || RateLimiter::tooManyAttempts($this->failuresKey($phone), $failures['max'])) {
+        $failureLimits = $this->failureLimits($phone);
+        // Fail closed: no challenge, no counter, or too many wrong codes lately (a new code does not reset this).
+        if (! is_array($challenge) || ! Cache::has($this->key($phone).':tries')) {
             return false;
+        }
+        foreach ($failureLimits as $key => $limit) {
+            if (RateLimiter::tooManyAttempts($key, $limit['max'])) {
+                return false;
+            }
         }
 
         // increment is atomic, so parallel guesses still count against the same limit.
         $tries = (int) Cache::increment($this->key($phone).':tries');
         if ($tries < 1 || $tries > (int) config('bukla.otp.max_attempts') || ! hash_equals($challenge['hash'], $this->hash($code))) {
-            if (RateLimiter::hit($this->failuresKey($phone), $failures['decay_seconds']) === $failures['max']) {
-                Log::warning('otp.failures_limit', ['phone' => substr($phone, 0, 5).'…'.substr($phone, -2)]);
+            foreach ($failureLimits as $key => $limit) {
+                if (RateLimiter::hit($key, $limit['decay_seconds']) === $limit['max']) {
+                    Log::warning('otp.failures_limit', ['phone' => substr($phone, 0, 5).'…'.substr($phone, -2), 'window' => $limit['decay_seconds']]);
+                }
             }
             if ($tries >= (int) config('bukla.otp.max_attempts')) {
                 $this->forget($phone);
@@ -117,9 +121,18 @@ final class PhoneVerification
         Cache::forget($this->key($phone).':tries');
     }
 
-    private function failuresKey(string $phone): string
+    /**
+     * Wrong codes per phone across every code sent: a short block that a griefer can only
+     * trip for an hour, plus a daily cap that keeps guessing slow over the long run.
+     *
+     * @return array<string, array{max: int, decay_seconds: int}>
+     */
+    private function failureLimits(string $phone): array
     {
-        return "otp-verify-failures:{$phone}";
+        return [
+            "otp-verify-failures:{$phone}" => config('bukla.otp.failures_per_phone'),
+            "otp-verify-failures-daily:{$phone}" => config('bukla.otp.failures_per_phone_daily'),
+        ];
     }
 
     private function key(string $phone): string
