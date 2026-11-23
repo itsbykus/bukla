@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 /** One paid offer (no basket). Amounts in minor units; amount = commission + to_tenant. */
 class Order extends Model
@@ -90,5 +91,11 @@ class Order extends Model
     public function refunds(): HasMany
     {
         return $this->hasMany(Refund::class);
+    }
+
+    /** A fresh time-limited link to the bought file (Faz 4). The signature covers the order id. */
+    public function downloadUrl(): string
+    {
+        return URL::temporarySignedRoute('digital.download', now()->addHours((int) config('bukla.download_link_hours')), ['order' => $this->id]);
     }
 }

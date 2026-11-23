@@ -107,7 +107,7 @@
             <div class="small max-h-48 overflow-y-auto whitespace-pre-wrap rounded-sm border border-line bg-surface-sunken p-3" tabindex="0" aria-label="{{ __('booking.consent.title') }}">{{ $consentText }}</div>
             <label class="flex items-start gap-2">
                 <input type="checkbox" wire:model="consent" class="mt-1 size-5 accent-bukla">
-                <span class="body">{{ __('booking.consent.accept') }}</span>
+                <span class="body">{{ $offer->type === App\Enums\OfferType::Digital ? __('booking.consent.accept_digital') : __('booking.consent.accept') }}</span>
             </label>
             @error('consent') <p class="small m-0 text-danger">{{ $message }}</p> @enderror
             <x-bukla.button block wire:click="pay" wire:loading.attr="disabled">
@@ -136,6 +136,10 @@
                     <p class="body m-0">{{ $summary['offer'] }}</p>
                     @if ($summary['note'])
                         <p class="body m-0">{{ $summary['note'] }}</p>
+                    @endif
+                    @if ($summary['download'] ?? null)
+                        <a href="{{ $summary['download'] }}" class="bk-btn bk-btn-primary bk-btn-block">{{ __('booking.download') }}</a>
+                        <p class="small m-0 text-ink-muted">{{ __('booking.download_hint', ['hours' => config('bukla.download_link_hours')]) }}</p>
                     @endif
                 @else
                     <p class="heading m-0">{{ $result === 'paid' ? __('booking.result.paid') : __('booking.done') }}</p>

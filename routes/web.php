@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentReturnController;
@@ -19,6 +20,9 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 Route::post('/odeme/donus', PaymentReturnController::class)->middleware('throttle:60,1')->name('payment.return');
 Route::post('/abonelik/donus', SubscriptionReturnController::class)->middleware('throttle:60,1')->name('subscription.return');
 Route::post('/webhooks/iyzico', IyzicoWebhookController::class)->middleware('throttle:60,1')->name('webhooks.iyzico');
+
+// Bought digital files: signed, time-limited links (Faz 4).
+Route::get('/indir/{order}', DigitalDownloadController::class)->middleware(['signed', 'throttle:30,1'])->name('digital.download');
 
 // Brand component preview (docs/brand). Local development only.
 Route::get('/_bukla', function () {

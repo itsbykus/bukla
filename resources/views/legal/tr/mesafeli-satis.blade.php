@@ -29,7 +29,11 @@ Kalan {!! $remainder !!} hizmet sırasında hizmet verene ödenir.
 Ödeme, lisanslı ödeme kuruluşu iyzico üzerinden kartla alınır. Kart bilgileri {!! $platform !!} tarafından saklanmaz.
 
 4. Cayma hakkı
+@if ($kind === 'digital')
+Elektronik ortamda anında ifa edilen ve tüketiciye anında teslim edilen gayrimaddi mallarda, Mesafeli Sözleşmeler Yönetmeliği m.15/ğ uyarınca cayma hakkı yoktur. Alıcı, dosyanın ödeme onaylanınca hemen teslim edilmesini ve bu nedenle cayma hakkının kalkmasını onaylar.
+@else
 Belirli bir tarih ve saatte verilecek hizmetlerde, 6502 sayılı Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca cayma hakkı kullanılamayabilir. İptal ve iade, hizmet verenin iptal kurallarına göre yapılır.
+@endif
 
 5. Uyuşmazlık
 Uyuşmazlıklarda Tüketici Hakem Heyetleri ve Tüketici Mahkemeleri yetkilidir.

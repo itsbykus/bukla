@@ -8,6 +8,7 @@ return [
         'price_time' => 'Fiyat ve süre',
         'payment' => 'Ödeme',
         'package' => 'Paket',
+        'file' => 'Dosya',
     ],
     'types' => [
         'service' => 'Randevulu hizmet',
@@ -36,6 +37,7 @@ return [
         'session_count' => 'Seans sayısı',
         'validity_days' => 'Geçerlilik',
         'package_services' => 'Hangi hizmetlerde kullanılır?',
+        'file' => 'Satılacak dosya',
     ],
     'payment_modes' => [
         'unpaid' => 'Salonda ödesin',
@@ -48,6 +50,7 @@ return [
     ],
     'help' => [
         'enable_payments' => 'Kapora ya da tam ödeme almak için önce Ayarlar → Ödeme alma bilgilerini gir.',
+        'file' => 'PDF, e-kitap, ZIP, ses ya da görsel; en fazla 50 MB. Müşteri ödeme sonrası 72 saat geçerli bir linkle indirir.',
         'enable_sales' => 'Paket ve dijital dosya online ödemeyle satılır. Önce Ayarlar → Ödeme alma bilgilerini gir.',
     ],
     'locations' => [

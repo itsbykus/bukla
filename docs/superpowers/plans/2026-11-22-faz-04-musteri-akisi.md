@@ -278,17 +278,17 @@ lang/tr/{otp,my_bookings}.php
   - Pencerenin "tamam" ekranında "Dosyanı indir" düğmesi bulunur (`downloadUrl()`).
   - Onay metni: dijital içerikte cayma hakkının istisna olduğu belirtilir (Mesafeli Sözleşmeler Yönetmeliği m.15/ğ, TASLAK) ve onay kutusunun metni "Dosyanın hemen teslim edilmesini ve cayma hakkımın kalkmasını onaylıyorum" olur.
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/DigitalProductTest.php`, `Storage::fake`, `Mail::fake`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/DigitalProductTest.php`, `Storage::fake`, `Mail::fake`)
   - `it('stores the uploaded file on the private disk with its original name')`
   - `it('delivers a download link after payment')`: "tamam" ekranında link görünür. E-posta verildiyse `DigitalDelivery` kuyruğa girer, verilmediyse girmez.
   - `it('downloads the file through a signed link')`: 200 yanıtı ve `Content-Disposition` başlığında özgün ad
   - `it('refuses expired, tampered and refunded download links')`: 73 saat sonra 403; id'si değiştirilmiş link 403; `RefundOrder` sonrası 410
   - `it('never serves a file from another tenant')`: başka kiracının siparişiyle imzalanmış link yalnızca o siparişin dosyasını verir. İmza id'yi kapsar.
   - `it('states the waiver of withdrawal for digital content')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/DigitalProductTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: dijital dosya satışı ve süreli indirme linki"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/DigitalProductTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: dijital dosya satışı ve süreli indirme linki"`
 
 ---
 

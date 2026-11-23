@@ -31,4 +31,12 @@ return [
         // How long a verified phone is remembered on the same device (spec §18, Builder).
         'remember_days' => 30,
     ],
+
+    // Digital files sold by tenants (Faz 4). Never the public disk; S3 in Faz 9.
+    'digital_disk' => env('DIGITAL_DISK', 'local'),
+    'download_link_hours' => 72,
+    'digital_max_kb' => 51200,
+    'digital_mime_types' => [
+        'application/pdf', 'application/epub+zip', 'application/zip', 'audio/mpeg', 'audio/mp4', 'image/png', 'image/jpeg',
+    ],
 ];

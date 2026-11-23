@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Builder;
 class OfferForm
 {
     /** What the esnaf can create (memberships come in Faz 7). */
-    public const TYPES = [OfferType::Service, OfferType::Package];
+    public const TYPES = [OfferType::Service, OfferType::Package, OfferType::Digital];
 
     public static function configure(Schema $schema): Schema
     {
@@ -72,6 +72,15 @@ class OfferForm
                     ->required()->integer()->minValue(1)->maxValue(730)->default(90),
                 Select::make('packageServices')->label(__('offers.fields.package_services'))->multiple()->preload()->required()->columnSpanFull()
                     ->relationship('packageServices', 'name', fn (Builder $query) => $query->where('type', OfferType::Service->value)),
+            ]),
+            Section::make(__('offers.sections.file'))->visible(fn (Get $get) => $get('type') === OfferType::Digital->value)->schema([
+                FileUpload::make('file_path')->label(__('offers.fields.file'))->required()
+                    ->disk(fn () => config('bukla.digital_disk'))->visibility('private')
+                    ->directory(fn () => 'digital/'.Filament::getTenant()?->getKey())
+                    ->maxSize(fn () => config('bukla.digital_max_kb'))
+                    ->acceptedFileTypes(fn () => config('bukla.digital_mime_types'))
+                    ->storeFileNamesIn('file_name')
+                    ->helperText(__('offers.help.file')),
             ]),
             self::paymentSection()->visible($service),
             Section::make()->columns(2)->schema([

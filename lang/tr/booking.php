@@ -43,7 +43,10 @@ return [
         'title' => 'Mesafeli satış sözleşmesi ve ön bilgilendirme formu',
         'intro' => 'Ödemeden önce sözleşmeyi oku.',
         'accept' => 'Mesafeli satış sözleşmesini ve ön bilgilendirme formunu okudum, onaylıyorum.',
+        'accept_digital' => 'Sözleşmeyi okudum. Dosyanın hemen teslim edilmesini ve cayma hakkımın kalkmasını onaylıyorum.',
     ],
+    'download' => 'Dosyanı indir',
+    'download_hint' => 'Link :hours saat geçerli. Sonra Randevularım sayfasından yeni link alabilirsin.',
     'errors' => [
         'pick_time' => 'Bir saat seç.',
         'name' => 'Adını yaz.',

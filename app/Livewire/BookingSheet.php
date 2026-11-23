@@ -496,7 +496,11 @@ class BookingSheet extends Component
             ]) : null;
         }
 
-        $this->summary = ['offer' => $offer->name, 'note' => $note];
+        $this->summary = [
+            'offer' => $offer->name,
+            'note' => $note,
+            'download' => $offer->type === OfferType::Digital ? $order->downloadUrl() : null,
+        ];
         $this->step = 'done';
         $this->error = null;
     }

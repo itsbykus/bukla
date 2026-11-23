@@ -6,6 +6,11 @@ Hizmet: {!! $service !!}@if ($when), {!! $when !!}@endif @if ($kind === 'package
 
 Toplam bedel (KDV dahil): {!! $total !!}. Şimdi ödenen: {!! $amountNow !!}.@if ($remainder) Kalan {!! $remainder !!} hizmet sırasında ödenir.@endif
 
-Ödeme iyzico güvenli ödeme sayfasında kartla yapılır. @if ($kind === 'package')Paket, ödeme onaylanınca telefon numarana tanımlanır.@else Randevu, ödeme onaylanınca kesinleşir.@endif
+Ödeme iyzico güvenli ödeme sayfasında kartla yapılır. @if ($kind === 'package')Paket, ödeme onaylanınca telefon numarana tanımlanır.@elseif ($kind === 'digital')Dosya, ödeme onaylanınca süreli bir indirme linkiyle hemen teslim edilir.@else Randevu, ödeme onaylanınca kesinleşir.@endif
+
+@if ($kind === 'digital')
+Anında teslim edilen dijital içerikte cayma hakkı yoktur (Mesafeli Sözleşmeler Yönetmeliği m.15/ğ).
+@else
 Belirli bir tarih ve saatte verilen hizmetlerde cayma hakkı kullanılamayabilir; iptal ve iade hizmet verenin kurallarına göre yapılır.
+@endif
 Şikâyet ve başvurular için hizmet verenle ya da {!! $platform !!} ile iletişime geçebilirsin.
