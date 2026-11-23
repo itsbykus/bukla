@@ -17,4 +17,53 @@ return [
         'cancelled' => 'Randevun iptal edildi',
         'digital' => 'Dosyan hazır',
     ],
+    // Example values for the panel preview, in template parameter order.
+    'samples' => [
+        'confirmation' => ['Zeynep', 'Kadir Berber', 'Saç kesimi', '25 Kasım Çarşamba 14.00', 'bukla.app/…'],
+        'reminder' => ['Zeynep', 'Kadir Berber', 'Saç kesimi', '25 Kasım Çarşamba 14.00', 'bukla.app/…'],
+        'rescheduled' => ['Zeynep', 'Kadir Berber', 'Saç kesimi', '26 Kasım Perşembe 15.00', 'bukla.app/…'],
+        'cancelled' => ['Zeynep', 'Kadir Berber', 'Saç kesimi', '25 Kasım Çarşamba 14.00'],
+        'digital' => ['Zeynep', 'Kadir Berber', 'Beslenme Rehberi', 'bukla.app/indir/…'],
+    ],
+    'title' => 'WhatsApp',
+    'connected' => 'WhatsApp numaran bağlandı. Mesaj şablonların Meta onayına gönderildi.',
+    'saved' => 'Hatırlatma saatlerin kaydedildi.',
+    'disconnect_confirm' => 'Bildirimler numarandan gitmeyi bırakır. Numaranı istediğin zaman yeniden bağlayabilirsin.',
+    'status' => [
+        'connected' => 'Bağlı: :phone. Bildirimler senin numarandan gidiyor.',
+        'not_connected' => 'WhatsApp numaran bağlı değil.',
+        'broken' => 'WhatsApp bağlantın koptu (:reason).',
+    ],
+    'rule' => [
+        'platform' => "Bağlayana kadar bildirimler Bukla'nın numarasından gider (bu ay :count/:limit).",
+        'email' => 'Bağlayana kadar bildirimler müşteriye e-postayla gider.',
+    ],
+    'sections' => [
+        'templates' => 'Mesajlar',
+        'reminders' => 'Hatırlatmalar',
+    ],
+    'fields' => [
+        'reminder_first' => 'İlk hatırlatma',
+        'reminder_second' => 'İkinci hatırlatma',
+    ],
+    'help' => [
+        'reminders' => 'Randevudan kaç saat önce hatırlatılsın? Boş bırakırsan o hatırlatma gitmez.',
+        'connect' => 'Facebook penceresinde işletme numaranı seç. WhatsApp Business uygulamasını kullanıyorsan uygulaman çalışmaya devam eder.',
+    ],
+    'actions' => [
+        'connect' => "WhatsApp'ı bağla",
+        'connect_fake' => 'Deneme bağlantısı kur',
+        'disconnect' => 'Bağlantıyı kaldır',
+    ],
+    'template_status' => [
+        'APPROVED' => 'Onaylandı',
+        'PENDING' => 'Meta inceliyor',
+        'REJECTED' => 'Reddedildi',
+        'PAUSED' => 'Durduruldu',
+        'DISABLED' => 'Kapatıldı',
+        'none' => 'Bağlanınca oluşturulur',
+    ],
+    'errors' => [
+        'connect' => 'WhatsApp bağlanamadı. Facebook penceresinde doğru işletme hesabını ve numarayı seçtiğinden emin ol, sonra tekrar dene.',
+    ],
 ];

@@ -3,6 +3,7 @@
 use App\WhatsApp\CloudApiGateway;
 use App\WhatsApp\WebhookSignature;
 use App\WhatsApp\WhatsAppError;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -107,7 +108,7 @@ it('checks the webhook signature over the raw body', function () {
 
 // Security review: a transport error must not carry the app secret from the query string.
 it('never puts the transport error text, with the app secret, into the error', function () {
-    Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException(
+    Http::fake(fn () => throw new ConnectionException(
         'cURL error 28: timeout for https://graph.facebook.com/v23.0/oauth/access_token?client_secret=secret-1&code=c'));
 
     try {

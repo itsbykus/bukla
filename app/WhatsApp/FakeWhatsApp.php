@@ -51,7 +51,8 @@ final class FakeWhatsApp implements WhatsAppGateway
     {
         $this->record(__FUNCTION__, compact('wabaId', 'token'));
 
-        return array_map(fn ($id) => ['id' => $id, 'display_phone_number' => '+90 532 000 00 00'], $this->owned[$wabaId] ?? []);
+        // A WABA nobody configured has one number, so the panel's local "test connection" works.
+        return array_map(fn ($id) => ['id' => $id, 'display_phone_number' => '+90 532 000 00 00'], $this->owned[$wabaId] ?? ["1{$wabaId}"]);
     }
 
     public function subscribeApp(string $wabaId, string $token): void

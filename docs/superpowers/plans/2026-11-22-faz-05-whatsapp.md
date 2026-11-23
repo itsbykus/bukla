@@ -239,7 +239,7 @@ lang/tr/whatsapp.php
     - Şablon önizlemesi: `lang('whatsapp.templates.*')` metinleri örnek değerlerle gösterilir.
   - `WHATSAPP_DRIVER=fake` iken düğme SDK yerine "Deneme bağlantısı kur" der ve sahte değerlerle `complete` çağırır (yerel deneme için).
 
-- [ ] **Step 1: Write the failing tests** (`FakeWhatsApp`, `Queue::fake`)
+- [x] **Step 1: Write the failing tests** (`FakeWhatsApp`, `Queue::fake`)
   - `it('connects a number and queues the templates')`: `complete('code', '111', '222', false)` → bağlantı `connected`, `phone_number_id=222`, `registerPhone` çağrıldı, `SyncTemplatesJob` kuyrukta
   - `it('connects a coexistence number without registering it')`: `phoneNumberId` boş, liste tek numara → o numara kullanılır, `registerPhone` çağrılmaz
   - `it('refuses ids that the exchanged token does not own')`: `owns('111', ['333'])` iken `complete(…,'111','222')` → bağlantı yok, sayfada hata
@@ -248,10 +248,10 @@ lang/tr/whatsapp.php
   - `it('shows the plan rule and this month\'s count when not connected')`
   - `it('disconnects and forgets the token')`
   - `it('hides the page from staff')`: 403
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppConnectTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: esnaf WhatsApp bağlantısı (Embedded Signup v4, coexistence) ve şablonlar"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppConnectTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: esnaf WhatsApp bağlantısı (Embedded Signup v4, coexistence) ve şablonlar"`
 
 ---
 
