@@ -193,7 +193,7 @@ lang/tr/whatsapp.php
 
   - Hata yanıtı `{error:{code, message}}` → `WhatsAppError(message, metaCode: code)`. HTTP 5xx ve bağlantı hatası `metaCode: 0` olur ve bağlantıyı koparmaz.
 
-- [ ] **Step 1: Write the failing tests** (`Http::fake`)
+- [x] **Step 1: Write the failing tests** (`Http::fake`)
   - `it('sends a template with body parameters to a number without the plus')`
   - `it('adds the copy code button for an authentication template')`
   - `it('exchanges the signup code for a token')`
@@ -201,10 +201,10 @@ lang/tr/whatsapp.php
   - `it('creates a utility template with example values and an authentication template with an OTP button')`
   - `it('turns a Meta error into WhatsAppError and knows which codes disconnect')`: `190` → `disconnects()` `true`, `131026` (alıcı WhatsApp kullanmıyor) → `false`
   - `it('checks the webhook signature over the raw body')`: testte `hash_hmac` ile hesaplanan imza kabul, bir karakteri değişmiş imza ve eksik başlık red
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CloudApiGatewayTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Meta Cloud API sürücüsü ve webhook imza doğrulaması"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CloudApiGatewayTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Meta Cloud API sürücüsü ve webhook imza doğrulaması"`
 
 ---
 
