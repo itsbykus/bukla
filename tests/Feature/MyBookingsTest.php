@@ -137,7 +137,7 @@ it('cancels in time with a refund and late without one', function () {
     [$fx, $order] = myRecords();
     $late = paidOrder($fx, utc: '2027-01-04 09:00:00'); // 3 hours ahead
 
-    $page = signIn(myPage($fx[0]))
+    $page = signIn(myPage($fx[0]))->assertSee(__('my_bookings.preview.late_paid'))
         ->call('cancel', $order->appointment_id)->assertSee(__('my_bookings.cancelled_refunded', ['amount' => '₺450']))
         ->call('cancel', $late->appointment_id)->assertSee(__('my_bookings.cancelled_late'));
 

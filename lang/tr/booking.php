@@ -21,6 +21,7 @@ return [
     'pay' => ':amount öde',
     'pay_deposit' => ':amount kapora öde',
     'paying' => 'Saatin :minutes dakika senin için tutuluyor. Ödemeyi bu sürede tamamla.',
+    'paying_purchase' => 'Kart bilgilerini güvenli ödeme ekranına gir.',
     'cancel_payment' => 'Vazgeç',
     'result' => [
         'paid' => 'Ödemen alındı, randevun kesinleşti.',
@@ -34,7 +35,7 @@ return [
         'package_ready' => 'Paketin hazır: :sessions seans, :date tarihine kadar kullanabilirsin.',
     ],
     'package' => [
-        'intro' => ':package paketinde bu hizmet için seansın var.',
+        'intro' => 'Bu hizmet için paketinde seansın var: :package.',
         'use' => 'Paketinden kullan (:left seans kaldı)',
         'pay_instead' => 'Paketi kullanmadan öde',
         'skip' => 'Paketi kullanmadan randevu al',

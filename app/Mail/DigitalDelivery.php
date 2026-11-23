@@ -10,40 +10,58 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Queue\SerializesModels;
 
-/** The bought file's download link by e-mail (spec §7 step 6). WhatsApp delivery comes in Faz 5. */
+/**
+ * The bought file's download link by e-mail (spec §7 step 6). WhatsApp delivery comes in Faz 5.
+ * Keeps ids, not models: a queued job starts without a tenant, so tenant rows can only be read
+ * inside CurrentTenant::run() (SerializesModels would look them up outside it and find nothing).
+ */
 final class DigitalDelivery extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
 
-    public function __construct(public Order $order, public Tenant $tenant)
+    public string $orderId;
+
+    public string $tenantId;
+
+    public function __construct(Order $order, Tenant $tenant)
     {
+        $this->orderId = $order->id;
+        $this->tenantId = $tenant->id;
         $this->afterCommit();
     }
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: __('mail.digital.subject', ['product' => $this->productName()]));
+        return $this->inTenant(fn (Tenant $tenant, Order $order) => new Envelope(
+            subject: __('mail.digital.subject', ['product' => $order->offer->name]),
+        ));
     }
 
     public function content(): Content
     {
-        // Built when sent, inside the tenant (a queued job starts without one).
-        return app(CurrentTenant::class)->run($this->tenant, fn () => new Content(
+        return $this->inTenant(fn (Tenant $tenant, Order $order) => new Content(
             markdown: 'mail.digital-delivery',
             with: [
-                'product' => $this->productName(),
-                'seller' => $this->tenant->name,
-                'url' => $this->order->downloadUrl(),
+                'product' => $order->offer->name,
+                'seller' => $tenant->name,
+                'url' => $order->downloadUrl(),
                 'hours' => config('bukla.download_link_hours'),
-                'myBookingsUrl' => $this->order->customer->myBookingsUrl($this->tenant),
+                'myBookingsUrl' => $order->customer->myBookingsUrl($tenant),
             ],
         ));
     }
 
-    private function productName(): string
+    /**
+     * @template T
+     *
+     * @param  callable(Tenant, Order): T  $callback
+     * @return T
+     */
+    private function inTenant(callable $callback): mixed
     {
-        return (string) app(CurrentTenant::class)->run($this->tenant, fn () => $this->order->offer->name);
+        $tenant = Tenant::query()->findOrFail($this->tenantId);
+
+        return app(CurrentTenant::class)->run($tenant, fn () => $callback($tenant, Order::query()->with('offer', 'customer')->findOrFail($this->orderId)));
     }
 }

@@ -113,11 +113,13 @@
             <x-bukla.button block wire:click="pay" wire:loading.attr="disabled">
                 {{ $isDeposit ? __('booking.pay_deposit', ['amount' => $amountNow->format(app()->getLocale())]) : __('booking.pay', ['amount' => $amountNow->format(app()->getLocale())]) }}
             </x-bukla.button>
-            <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+            @if ($isService)
+                <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+            @endif
         @endif
 
         @if ($step === 'pay' && $checkoutHtml)
-            <p class="small m-0 text-ink-muted">{{ __('booking.paying', ['minutes' => config('payments.hold_minutes')]) }}</p>
+            <p class="small m-0 text-ink-muted">{{ $isService ? __('booking.paying', ['minutes' => config('payments.hold_minutes')]) : __('booking.paying_purchase') }}</p>
             @include('payments.embedded-form', ['html' => $checkoutHtml])
             <x-bukla.button variant="ghost" block wire:click="cancelPayment">{{ __('booking.cancel_payment') }}</x-bukla.button>
         @endif
@@ -138,7 +140,7 @@
                         <p class="body m-0">{{ $summary['note'] }}</p>
                     @endif
                     @if ($summary['download'] ?? null)
-                        <a href="{{ $summary['download'] }}" class="bk-btn bk-btn-primary bk-btn-block">{{ __('booking.download') }}</a>
+                        <x-bukla.button block :href="$summary['download']">{{ __('booking.download') }}</x-bukla.button>
                         <p class="small m-0 text-ink-muted">{{ __('booking.download_hint', ['hours' => config('bukla.download_link_hours')]) }}</p>
                     @endif
                 @else
@@ -147,7 +149,7 @@
                     <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
                 @endif
                 @if ($summary['my'] ?? null)
-                    <a href="{{ $summary['my'] }}" class="bk-btn bk-btn-ghost bk-btn-block">{{ __('booking.my_bookings') }}</a>
+                    <x-bukla.button variant="ghost" block :href="$summary['my']">{{ __('booking.my_bookings') }}</x-bukla.button>
                 @endif
                 <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>
             </div>

@@ -150,3 +150,18 @@ it('shows packages on the store with the buy button', function () {
     $this->get("/{$tenant->slug}/magaza")->assertDontSee('5 Seans Paketi');
     expect($package->type)->toBe(OfferType::Package);
 });
+
+// Found in the browser run: a purchase has no time, so no "change time" and no "time held" text.
+it('talks about no time when buying a package', function () {
+    [$tenant, , , , $package] = packageFixture();
+    app(CurrentTenant::class)->clear();
+
+    $sheet = Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
+        ->call('openFor', $package->id)
+        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
+        ->assertSet('step', 'consent')->assertDontSee(__('booking.back'));
+
+    $sheet->set('consent', true)->call('pay')->assertSet('step', 'pay')
+        ->assertDontSee(__('booking.paying', ['minutes' => 10]))->assertSee(__('booking.paying_purchase'))
+        ->call('cancelPayment')->assertSet('step', 'details');
+});

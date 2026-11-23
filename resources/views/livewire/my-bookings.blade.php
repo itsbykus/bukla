@@ -105,7 +105,7 @@
             <section class="flex flex-col gap-2">
                 <h2 class="heading m-0">{{ __('my_bookings.files') }}</h2>
                 @foreach ($files as $order)
-                    <a href="{{ $order->downloadUrl() }}" class="bk-btn bk-btn-secondary bk-btn-block" wire:key="f-{{ $order->id }}">{{ __('my_bookings.download', ['name' => $order->offer->name]) }}</a>
+                    <x-bukla.button variant="secondary" block :href="$order->downloadUrl()" wire:key="f-{{ $order->id }}">{{ __('my_bookings.download', ['name' => $order->offer->name]) }}</x-bukla.button>
                 @endforeach
             </section>
         @endif

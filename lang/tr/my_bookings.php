@@ -25,7 +25,8 @@ return [
     'preview' => [
         'refund' => 'Randevu iptal edilsin mi? :amount kartına iade edilir.',
         'session' => 'Randevu iptal edilsin mi? Seansın paketine geri yüklenir.',
-        'late' => 'İptal süresi geçti. Ödemen iade edilmez, paket seansın geri gelmez. Yine de iptal edilsin mi?',
+        'late_paid' => 'İptal süresi geçti. Ödemen iade edilmez. Yine de iptal edilsin mi?',
+        'late_session' => 'İptal süresi geçti. Seansın paketine geri yüklenmez. Yine de iptal edilsin mi?',
         'free' => 'Randevu iptal edilsin mi?',
     ],
     'errors' => [

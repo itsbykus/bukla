@@ -239,11 +239,16 @@ class MyBookings extends Component
     /** What cancelling would do, said before the customer confirms. */
     public function cancelPreview(Appointment $appointment): string
     {
-        if (now()->gt($appointment->cancellationDeadline())) {
-            return __('my_bookings.preview.late');
-        }
         $order = $appointment->order;
-        if ($order && in_array($order->status, [OrderStatus::Paid, OrderStatus::PartiallyRefunded], true)) {
+        $paid = $order && in_array($order->status, [OrderStatus::Paid, OrderStatus::PartiallyRefunded], true);
+        if (now()->gt($appointment->cancellationDeadline())) {
+            return match (true) {
+                $paid => __('my_bookings.preview.late_paid'),
+                $appointment->customer_package_id !== null => __('my_bookings.preview.late_session'),
+                default => __('my_bookings.preview.free'),
+            };
+        }
+        if ($paid) {
             return __('my_bookings.preview.refund', ['amount' => Money::of($order->amount_minor - $order->refunded_minor, $order->currency)->format(app()->getLocale())]);
         }
 
