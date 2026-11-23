@@ -1,0 +1,96 @@
+<?php
+
+use App\Customers\Otp\ArrayOtpSender;
+use App\Customers\Otp\OtpSender;
+use App\Customers\OtpThrottled;
+use App\Customers\PhoneVerification;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Cookie;
+
+const OTP_TEST_PHONE = '+905321234567';
+
+function otp(): PhoneVerification
+{
+    return app(PhoneVerification::class);
+}
+
+function sentCode(string $phone = OTP_TEST_PHONE): ?string
+{
+    return app(OtpSender::class)->lastCodeFor($phone);
+}
+
+it('sends a six digit code through the bound sender', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+
+    $sender = app(OtpSender::class);
+    expect($sender)->toBeInstanceOf(ArrayOtpSender::class)
+        ->and($sender->sent)->toHaveCount(1)
+        ->and(sentCode())->toMatch('/^\d{6}$/')
+        ->and(json_encode(Cache::get('otp:'.OTP_TEST_PHONE)))->not->toContain(sentCode());
+});
+
+it('verifies the right code once', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    $code = sentCode();
+
+    expect(otp()->verify(OTP_TEST_PHONE, $code))->toBeTrue()
+        ->and(otp()->verify(OTP_TEST_PHONE, $code))->toBeFalse();
+});
+
+it('expires the code after five minutes', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    $code = sentCode();
+    $this->travel(6)->minutes();
+
+    expect(otp()->verify(OTP_TEST_PHONE, $code))->toBeFalse();
+});
+
+it('burns the code after five wrong attempts', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    $code = sentCode();
+    $wrong = $code === '000000' ? '111111' : '000000';
+
+    foreach (range(1, 5) as $i) {
+        expect(otp()->verify(OTP_TEST_PHONE, $wrong))->toBeFalse();
+    }
+
+    expect(otp()->verify(OTP_TEST_PHONE, $code))->toBeFalse();
+});
+
+it('throttles sending per phone and per ip', function () {
+    foreach (range(1, 3) as $i) {
+        otp()->send(OTP_TEST_PHONE, "10.0.0.{$i}");
+    }
+    expect(fn () => otp()->send(OTP_TEST_PHONE, '10.0.0.9'))->toThrow(OtpThrottled::class);
+
+    foreach (range(10, 19) as $i) {
+        otp()->send("+9053212345{$i}", '10.0.1.1');
+    }
+    expect(fn () => otp()->send('+905321234599', '10.0.1.1'))->toThrow(OtpThrottled::class);
+});
+
+it('remembers a verified phone on this device for 30 days', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    otp()->verify(OTP_TEST_PHONE, sentCode());
+
+    $cookie = Cookie::queued(PhoneVerification::COOKIE);
+    expect($cookie)->not->toBeNull()
+        ->and($cookie->getExpiresTime())->toBeGreaterThan(now()->addDays(29)->getTimestamp());
+
+    // The next request from the same device carries the cookie.
+    app()->forgetInstance(PhoneVerification::class);
+    request()->cookies->set(PhoneVerification::COOKIE, $cookie->getValue());
+    expect(otp()->isVerified(OTP_TEST_PHONE))->toBeTrue()
+        ->and(otp()->isVerified('+905329999999'))->toBeFalse();
+
+    $this->travel(31)->days();
+    expect(otp()->isVerified(OTP_TEST_PHONE))->toBeFalse();
+});
+
+it('refuses test drivers in production', function (string $driver) {
+    app()->detectEnvironment(fn () => 'production');
+    config(['bukla.otp.driver' => $driver]);
+    app()->forgetInstance(OtpSender::class);
+
+    expect(fn () => app(OtpSender::class))->toThrow(InvalidArgumentException::class);
+})->with(['log', 'array', 'nope']);

@@ -15,4 +15,16 @@ return [
 
     // UI languages users and tenants may choose. First one is the default.
     'locales' => ['tr', 'en'],
+
+    // Customer phone verification (Faz 4). Drivers: log (local), array (tests); whatsapp in Faz 5.
+    'otp' => [
+        'driver' => env('OTP_DRIVER', 'log'),
+        'length' => 6,
+        'ttl_minutes' => 5,
+        'max_attempts' => 5,
+        'sends_per_phone' => ['max' => 3, 'decay_seconds' => 600],
+        'sends_per_ip' => ['max' => 10, 'decay_seconds' => 3600],
+        // How long a verified phone is remembered on the same device (spec §18, Builder).
+        'remember_days' => 30,
+    ],
 ];

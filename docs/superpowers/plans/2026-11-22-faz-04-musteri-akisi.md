@@ -110,7 +110,7 @@ lang/tr/{otp,my_bookings}.php
     - `isVerified(string $phone): bool`. Bu istekte doğrulandıysa ya da çerezde süresi dolmamış kayıt varsa `true` döner.
     - Çerez `bukla_phones`: `{phone: expiresAtUnix}` JSON'u. En çok 5 numara tutar, en eski düşer. `Cookie::queue` ile süresi `remember_days` olarak yazılır. Laravel çerez şifrelemesi bu çerezi kapsar (`EncryptCookies` istisnası yok).
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/PhoneVerificationTest.php`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/PhoneVerificationTest.php`)
   - `it('sends a six digit code through the bound sender')`: `ArrayOtpSender` bir kayıt tutar, kod `/^\d{6}$/` biçimindedir. Önbellekteki değer kodun kendisini içermez.
   - `it('verifies the right code once')`: doğru kod `true` döner, aynı kod ikinci kez `false` döner
   - `it('expires the code after five minutes')`: `travel(6)->minutes()` → `false`
@@ -118,10 +118,10 @@ lang/tr/{otp,my_bookings}.php
   - `it('throttles sending per phone and per ip')`: aynı numaraya 4. gönderim `OtpThrottled` atar. Aynı IP'den 10 farklı numaradan sonraki gönderim de atar.
   - `it('remembers a verified phone on this device for 30 days')`: doğrulama sonrası yanıtta `bukla_phones` çerezi var. Çerezle gelen sonraki istekte `isVerified` `true` döner. 31 gün sonra `false` döner.
   - `it('refuses test drivers in production')`: `app()->detectEnvironment(fn () => 'production')` ve `log` sürücüsüyle çözümleme atar
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PhoneVerificationTest.php` → Expected: FAIL (sınıflar yok)
-- [ ] **Step 3: Implement** — Yukarıdaki arayüzler, `config/bukla.php` içindeki `otp` bloğu ve `lang/tr/otp.php` (`sent`, `wrong`, `expired`, `throttled` (`:seconds`), `resend`, `code_label`)
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: müşteri telefon doğrulaması (OTP arayüzü, log/array sürücüleri, cihazda hatırlama)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PhoneVerificationTest.php` → Expected: FAIL (sınıflar yok)
+- [x] **Step 3: Implement** — Yukarıdaki arayüzler, `config/bukla.php` içindeki `otp` bloğu ve `lang/tr/otp.php` (`sent`, `wrong`, `expired`, `throttled` (`:seconds`), `resend`, `code_label`)
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: müşteri telefon doğrulaması (OTP arayüzü, log/array sürücüleri, cihazda hatırlama)"`
 
 ---
 

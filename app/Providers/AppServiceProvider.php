@@ -3,6 +3,10 @@
 namespace App\Providers;
 
 use App\Auth\CaseInsensitiveUserProvider;
+use App\Customers\Otp\ArrayOtpSender;
+use App\Customers\Otp\LogOtpSender;
+use App\Customers\Otp\OtpSender;
+use App\Customers\PhoneVerification;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\Iyzico\IyzicoSubscriptions;
@@ -37,6 +41,12 @@ class AppServiceProvider extends ServiceProvider
             'iyzico' => IyzicoSubscriptions::fromConfig(),
             'fake' => $app->make(PaymentGateway::class),
         });
+
+        $this->app->singleton(OtpSender::class, fn () => match (self::otpDriver()) {
+            'log' => new LogOtpSender,
+            'array' => new ArrayOtpSender,
+        });
+        $this->app->singleton(PhoneVerification::class);
     }
 
     /**
@@ -58,6 +68,18 @@ class AppServiceProvider extends ServiceProvider
             $driver === 'fake' && ! app()->isProduction() => 'fake',
             $driver === 'fake' => throw new InvalidArgumentException('PAYMENT_DRIVER=fake is not allowed in production.'),
             default => throw new InvalidArgumentException("Unknown PAYMENT_DRIVER: {$driver}"),
+        };
+    }
+
+    /** Same rule as payments: the log and array drivers never run in production. */
+    private static function otpDriver(): string
+    {
+        $driver = config('bukla.otp.driver');
+
+        return match (true) {
+            ! in_array($driver, ['log', 'array'], true) => throw new InvalidArgumentException("Unknown OTP_DRIVER: {$driver}"),
+            app()->isProduction() => throw new InvalidArgumentException("OTP_DRIVER={$driver} is not allowed in production."),
+            default => $driver,
         };
     }
 

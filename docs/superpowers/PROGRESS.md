@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 4: Müşteri akışı
 - **Faz durumu:** Faz 4 uygulanıyor (kullanıcı onayı 2026-11-23: "Faz 4'ü tamamlayana kadar durma").
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-04-musteri-akisi.md
-- **Son tamamlanan görev:** Faz 3 Task 11 (faz kapısı + inceleme düzeltmeleri)
-- **Sıradaki adım:** Faz 4 Task 1. iyzico anahtarları gelince `php artisan bukla:iyzico-smoke` ile sandbox doğrulaması (Faz 3 açık iş).
-- **Son commit:** 5a79c00
+- **Son tamamlanan görev:** Faz 4 Task 1 (OTP altyapısı)
+- **Sıradaki adım:** Faz 4 Task 2
+- **Son commit:** adc0291
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-04-musteri-akisi/progress.md
 
 ## Fazlar
