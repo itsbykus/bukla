@@ -94,3 +94,31 @@ it('refuses test drivers in production', function (string $driver) {
 
     expect(fn () => app(OtpSender::class))->toThrow(InvalidArgumentException::class);
 })->with(['log', 'array', 'nope']);
+
+// Security review: a new code must not reset the guessing budget.
+it('stops guessing for a day after ten wrong codes, whatever new codes are sent', function () {
+    $wrongFor = fn () => sentCode() === '000000' ? '111111' : '000000';
+
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    foreach (range(1, 5) as $i) {
+        otp()->verify(OTP_TEST_PHONE, $wrongFor());
+    }
+    $this->travel(11)->minutes(); // past the per-phone send window
+    otp()->send(OTP_TEST_PHONE, '10.0.0.2');
+    foreach (range(1, 5) as $i) {
+        otp()->verify(OTP_TEST_PHONE, $wrongFor());
+    }
+    $this->travel(11)->minutes();
+
+    expect(fn () => otp()->send(OTP_TEST_PHONE, '10.0.0.3'))->toThrow(OtpThrottled::class);
+    $this->travel(1)->days();
+    otp()->send(OTP_TEST_PHONE, '10.0.0.3');
+    expect(otp()->verify(OTP_TEST_PHONE, sentCode()))->toBeTrue();
+});
+
+it('fails closed when the attempt counter is gone', function () {
+    otp()->send(OTP_TEST_PHONE, '10.0.0.1');
+    Cache::forget('otp:'.OTP_TEST_PHONE.':tries');
+
+    expect(otp()->verify(OTP_TEST_PHONE, sentCode()))->toBeFalse();
+});

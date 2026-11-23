@@ -26,6 +26,7 @@ final class PhoneVerification
     public function send(string $phone, string $ip): void
     {
         $limits = [
+            $this->failuresKey($phone) => config('bukla.otp.failures_per_phone'),
             "otp-send:phone:{$phone}" => config('bukla.otp.sends_per_phone'),
             "otp-send:ip:{$ip}" => config('bukla.otp.sends_per_ip'),
         ];
@@ -34,6 +35,7 @@ final class PhoneVerification
                 throw new OtpThrottled(RateLimiter::availableIn($key));
             }
         }
+        unset($limits[$this->failuresKey($phone)]); // only wrong codes count there
         foreach ($limits as $key => $limit) {
             RateLimiter::hit($key, $limit['decay_seconds']);
         }
@@ -52,13 +54,17 @@ final class PhoneVerification
     public function verify(string $phone, string $code): bool
     {
         $challenge = Cache::get($this->key($phone));
-        if (! is_array($challenge)) {
+        $failures = config('bukla.otp.failures_per_phone');
+        // Fail closed: no challenge, no counter, or too many wrong codes today (a new code does not reset this).
+        if (! is_array($challenge) || ! Cache::has($this->key($phone).':tries')
+            || RateLimiter::tooManyAttempts($this->failuresKey($phone), $failures['max'])) {
             return false;
         }
 
         // increment is atomic, so parallel guesses still count against the same limit.
         $tries = (int) Cache::increment($this->key($phone).':tries');
-        if ($tries > (int) config('bukla.otp.max_attempts') || ! hash_equals($challenge['hash'], $this->hash($code))) {
+        if ($tries < 1 || $tries > (int) config('bukla.otp.max_attempts') || ! hash_equals($challenge['hash'], $this->hash($code))) {
+            RateLimiter::hit($this->failuresKey($phone), $failures['decay_seconds']);
             if ($tries >= (int) config('bukla.otp.max_attempts')) {
                 $this->forget($phone);
             }
@@ -106,6 +112,11 @@ final class PhoneVerification
     {
         Cache::forget($this->key($phone));
         Cache::forget($this->key($phone).':tries');
+    }
+
+    private function failuresKey(string $phone): string
+    {
+        return "otp-verify-failures:{$phone}";
     }
 
     private function key(string $phone): string
