@@ -25,6 +25,9 @@ return [
     // Pending orders are re-checked with the provider within this window, then expire.
     'reconcile_window_minutes' => 60,
 
+    // A payment link the esnaf sends (or a membership renewal link) stays valid this long.
+    'link_ttl_days' => 7,
+
     // Smallest amount we charge (₺1).
     'min_charge_minor' => 100,
 

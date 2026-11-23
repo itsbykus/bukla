@@ -25,6 +25,7 @@ return [
         'rescheduled' => ['name' => 'bukla_randevu_erteleme', 'category' => 'UTILITY', 'params' => 5],
         'cancelled' => ['name' => 'bukla_randevu_iptal', 'category' => 'UTILITY', 'params' => 4],
         'digital' => ['name' => 'bukla_dosya_teslim', 'category' => 'UTILITY', 'params' => 4],
+        'payment_link' => ['name' => 'bukla_odeme_linki', 'category' => 'UTILITY', 'params' => 4],
         'otp' => ['name' => 'bukla_dogrulama_kodu', 'category' => 'AUTHENTICATION', 'params' => 1],
     ],
 ];

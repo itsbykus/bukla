@@ -45,6 +45,13 @@ class Customer extends Model
         return URL::signedRoute('public.my', ['slug' => $tenant->slug, 'c' => $this->id]);
     }
 
+    /** Pay for a package, membership or file as this customer (Faz 7): signed, no OTP, limited time. */
+    public function paymentLinkUrl(Tenant $tenant, Offer $offer): string
+    {
+        return URL::temporarySignedRoute('public.pay', now()->addDays((int) config('payments.link_ttl_days')),
+            ['slug' => $tenant->slug, 'offer' => $offer->id, 'c' => $this->id]);
+    }
+
     /**
      * Finds or creates the customer for a phone. Never rewrites an existing name (the esnaf's
      * record wins); fills what is missing, and a verified phone may update the e-mail.

@@ -10,6 +10,7 @@ enum MessageKind: string
     case Rescheduled = 'rescheduled';
     case Cancelled = 'cancelled';
     case Digital = 'digital';
+    case PaymentLink = 'payment_link';
 
     public function template(): string
     {

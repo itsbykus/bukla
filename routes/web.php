@@ -3,6 +3,7 @@
 use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\PaymentLinkController;
 use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PushSubscriptionController;
@@ -69,4 +70,5 @@ Route::middleware(ResolvePublicTenant::class)
         Route::get('/{slug}', [PublicPageController::class, 'bio'])->name('public.bio');
         Route::get('/{slug}/magaza', [PublicPageController::class, 'store'])->name('public.store');
         Route::get('/{slug}/randevularim', [PublicPageController::class, 'myBookings'])->name('public.my');
+        Route::get('/{slug}/ode/{offer}', PaymentLinkController::class)->whereNumber('offer')->middleware(['signed', 'throttle:30,1'])->name('public.pay');
     });
