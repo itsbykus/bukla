@@ -185,7 +185,7 @@ class MyPlan extends Page
                     }
 
                     $subscription->update(['plan_code' => $data['plan_code'], 'plan_price_id' => $price->id]);
-                    Filament::getTenant()->update(['plan_code' => $data['plan_code']]);
+                    Filament::getTenant()->changePlan($data['plan_code']);
                     Notification::make()->success()->title(__('billing.changed'))->send();
                 }),
             Action::make('updateCard')->label(__('billing.actions.update_card'))->color('danger')

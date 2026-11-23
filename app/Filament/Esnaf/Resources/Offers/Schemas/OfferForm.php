@@ -45,7 +45,12 @@ class OfferForm
         return $schema->components([
             Section::make()->columns(2)->schema([
                 self::typeField(),
-                TextInput::make('name')->label(__('offers.fields.name'))->required()->maxLength(120),
+                TextInput::make('name')->required()->maxLength(120)
+                    ->label(fn (Get $get) => match ($get('type')) {
+                        OfferType::Package->value => __('offers.fields.name_package'),
+                        OfferType::Digital->value => __('offers.fields.name_digital'),
+                        default => __('offers.fields.name'),
+                    }),
                 TextInput::make('category')->label(__('offers.fields.category'))->maxLength(60),
                 Textarea::make('description')->label(__('offers.fields.description'))->rows(3)->maxLength(2000)->columnSpanFull(),
                 FileUpload::make('image_path')->label(__('offers.fields.image'))->image()->disk('public')

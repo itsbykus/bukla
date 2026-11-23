@@ -35,7 +35,7 @@ final class CompleteSubscription
                 'provider_customer_ref' => $info->customerRef,
                 'current_period_end' => $info->endsAt ?? self::nextPeriodEnd($info->startedAt ?? CarbonImmutable::now(), $subscription->interval),
             ]);
-            $subscription->tenant->update(['plan_code' => $subscription->plan_code]);
+            $subscription->tenant->changePlan($subscription->plan_code);
 
             return $subscription;
         });

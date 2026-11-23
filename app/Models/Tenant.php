@@ -21,7 +21,8 @@ class Tenant extends Model
     use HasFactory, HasUlids;
 
     protected $fillable = [
-        'name', 'slug', 'profession', 'locale', 'currency', 'timezone', 'country', 'plan_code', 'status',
+        // plan_code and status change only through changePlan()/changeStatus() (review M3).
+        'name', 'slug', 'profession', 'locale', 'currency', 'timezone', 'country',
         'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
         'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max', 'reminder_hours',
     ];
@@ -105,6 +106,17 @@ class Tenant extends Model
     public function payoutProfile(): HasOne
     {
         return $this->hasOne(PayoutProfile::class);
+    }
+
+    /** The plan changes only here: subscriptions, the superadmin and downgrades call it. */
+    public function changePlan(string $code): void
+    {
+        $this->forceFill(['plan_code' => $code])->save();
+    }
+
+    public function changeStatus(TenantStatus $status): void
+    {
+        $this->forceFill(['status' => $status])->save();
     }
 
     public function whatsapp(): HasOne

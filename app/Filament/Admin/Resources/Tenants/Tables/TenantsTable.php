@@ -77,7 +77,7 @@ class TenantsTable
             ->requiresConfirmation()
             ->visible(fn (Tenant $record) => $record->status !== $target)
             ->action(function (Tenant $record) use ($target, $auditAction) {
-                $record->update(['status' => $target]);
+                $record->changeStatus($target);
                 app(AuditLogger::class)->log($auditAction, $record);
             });
     }

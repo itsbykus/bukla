@@ -3,6 +3,12 @@
  * public pages. The light primary palette is generated from the bukla token in BrandsPanel.
  */
 @import '../../docs/brand/tokens.css';
+/*
+ * Tailwind utilities for our own panel views (Faz 6). Only the utilities layer: Filament
+ * brings its own base and components. Scans only our views, so it stays small.
+ */
+@import 'tailwindcss/theme.css' layer(theme) theme(reference);
+@import 'tailwindcss/utilities.css' layer(utilities) source('../views/filament');
 @import './fonts.css';
 @import './bukla-components.css';
 

@@ -18,6 +18,8 @@ return [
     ],
     'fields' => [
         'name' => 'Hizmet adı',
+        'name_package' => 'Paket adı',
+        'name_digital' => 'Dosya adı',
         'category' => 'Kategori',
         'description' => 'Açıklama',
         'image' => 'Görsel',

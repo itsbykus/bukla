@@ -48,7 +48,7 @@ it('refuses registration if the user gets suspended while the form is open', fun
 
     $form = livewire(RegisterTenant::class)
         ->fillForm(['name' => 'Yeni', 'profession' => 'berber', 'slug' => 'yeni-isletme']);
-    $existing->update(['status' => 'suspended']);
+    $existing->changeStatus(TenantStatus::Suspended);
 
     $form->call('register')->assertForbidden();
 

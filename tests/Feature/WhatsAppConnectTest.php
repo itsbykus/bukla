@@ -86,7 +86,7 @@ it('shows the plan rule and this month\'s count when not connected', function ()
 
     livewire(WhatsAppSettings::class)->assertSee(__('whatsapp.rule.platform', ['count' => 1, 'limit' => 300]));
 
-    $this->tenant->update(['plan_code' => 'baslangic']);
+    $this->tenant->changePlan('baslangic');
     livewire(WhatsAppSettings::class)->assertSee(__('whatsapp.rule.email'));
 });
 

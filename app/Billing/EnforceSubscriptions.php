@@ -155,7 +155,7 @@ final class EnforceSubscriptions
     private function expire(Subscription $subscription): void
     {
         $subscription->update(['status' => SubscriptionStatus::Expired]);
-        $subscription->tenant->update(['plan_code' => self::FREE_PLAN]);
+        $subscription->tenant->changePlan(self::FREE_PLAN);
     }
 
     private function info(Subscription $s): ?SubscriptionInfo

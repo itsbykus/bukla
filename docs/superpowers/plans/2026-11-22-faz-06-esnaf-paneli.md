@@ -106,15 +106,15 @@ config/accounting.php
   - Teklif formunda ad alanının etiketi türe göre değişir: "Hizmet adı" / "Paket adı" / "Dosya adı" (Faz 4 ertelenen).
   - `composer.json` `require` bölümüne `chillerlan/php-qrcode` eklenir (kurulu sürüm).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('does not let mass assignment change the plan or the status')`: `Tenant::find(...)->update(['plan_code' => 'profesyonel', 'status' => 'suspended'])` hiçbir şeyi değiştirmez; `changePlan`/`changeStatus` değiştirir
   - `it('builds panel utilities from the panel views')`: `public/build/manifest.json`'daki `bukla-panel` CSS dosyası `.flex{` ve `.gap-4{` içerir
   - `it('names the name field by offer type')`
   - Mevcut abonelik ve superadmin testleri yeşil kalır.
-- [ ] **Step 2:** Run: `npm run build && php artisan test tests/Feature/PanelBasicsTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `npm run build && php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: panel temelleri (panel Tailwind sınıfları, plan/durum yalnızca metotla, tür bazlı ad etiketi)"`
+- [x] **Step 2:** Run: `npm run build && php artisan test tests/Feature/PanelBasicsTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `npm run build && php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: panel temelleri (panel Tailwind sınıfları, plan/durum yalnızca metotla, tür bazlı ad etiketi)"`
 
 ---
 
