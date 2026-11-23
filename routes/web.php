@@ -6,6 +6,7 @@ use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\SubscriptionReturnController;
+use App\Http\Controllers\WhatsAppWebhookController;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Tenancy\SlugGenerator;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,10 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 Route::post('/odeme/donus', PaymentReturnController::class)->middleware('throttle:60,1')->name('payment.return');
 Route::post('/abonelik/donus', SubscriptionReturnController::class)->middleware('throttle:60,1')->name('subscription.return');
 Route::post('/webhooks/iyzico', IyzicoWebhookController::class)->middleware('throttle:60,1')->name('webhooks.iyzico');
+
+// Meta's WhatsApp webhook (Faz 5): GET checks the subscription, POST carries signed events.
+Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:60,1');
+Route::post('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'receive'])->middleware('throttle:120,1')->name('webhooks.whatsapp');
 
 // Bought digital files: signed, time-limited links (Faz 4).
 Route::get('/indir/{order}', DigitalDownloadController::class)->middleware(['signed', 'throttle:30,1'])->name('digital.download');

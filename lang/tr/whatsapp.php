@@ -63,6 +63,15 @@ return [
         'DISABLED' => 'Kapatıldı',
         'none' => 'Bağlanınca oluşturulur',
     ],
+    'banner' => 'WhatsApp bağlantın koptu.',
+    'banner_link' => 'Yeniden bağla →',
+    'admin' => [
+        'column' => 'WhatsApp',
+        'connected' => 'Bağlı',
+        'disconnected' => 'Koptu',
+        'none' => 'Yok',
+        'broken_filter' => 'Bağlantısı kopanlar',
+    ],
     'errors' => [
         'connect' => 'WhatsApp bağlanamadı. Facebook penceresinde doğru işletme hesabını ve numarayı seçtiğinden emin ol, sonra tekrar dene.',
     ],

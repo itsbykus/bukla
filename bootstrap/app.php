@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         // The payment provider posts here from its own pages and servers (Faz 3).
-        $middleware->validateCsrfTokens(except: ['odeme/donus', 'abonelik/donus', 'webhooks/iyzico']);
+        $middleware->validateCsrfTokens(except: ['odeme/donus', 'abonelik/donus', 'webhooks/iyzico', 'webhooks/whatsapp']);
         // Coolify's proxy reaches the app from the Docker network: trust forwarded IP/https only from private addresses,
         // so a public client cannot fake its IP to dodge the per-IP limits.
         $middleware->trustProxies(at: ['127.0.0.1', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16']);

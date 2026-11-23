@@ -7,10 +7,14 @@ use App\Enums\Profession;
 use App\Enums\TenantStatus;
 use App\Models\Plan;
 use App\Models\Tenant;
+use App\Models\WhatsAppConnection;
+use App\Tenancy\TenantScope;
 use Filament\Actions\Action;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TenantsTable
 {
@@ -27,6 +31,14 @@ class TenantsTable
                 TextColumn::make('status')->label(__('admin.tenants.status'))->badge()
                     ->formatStateUsing(fn (TenantStatus $state) => __("admin.tenants.statuses.{$state->value}"))
                     ->color(fn (TenantStatus $state) => $state === TenantStatus::Active ? 'success' : 'danger'),
+                TextColumn::make('whatsapp_status')->label(__('whatsapp.admin.column'))->badge()->default('none')
+                    ->state(fn (Tenant $record) => self::whatsappStatus($record))
+                    ->formatStateUsing(fn (string $state) => __("whatsapp.admin.{$state}"))
+                    ->color(fn (string $state) => match ($state) {
+                        'connected' => 'success',
+                        'disconnected' => 'danger',
+                        default => 'gray',
+                    }),
                 TextColumn::make('created_at')->label(__('admin.tenants.registered_at'))->dateTime('d.m.Y H:i')->sortable(),
             ])
             ->filters([
@@ -35,11 +47,26 @@ class TenantsTable
                 ),
                 SelectFilter::make('plan_code')->label(__('admin.tenants.plan'))
                     ->options(fn () => Plan::orderBy('sort')->get()->mapWithKeys(fn (Plan $p) => [$p->code => $p->localizedName()])),
+                // A broken number (not one the owner removed): spec §12 "kopan bağlantılar".
+                Filter::make('whatsapp_broken')->label(__('whatsapp.admin.broken_filter'))
+                    ->query(fn (Builder $query) => $query->whereIn('id', self::connections()
+                        ->where('status', 'disconnected')->where('last_error', '!=', 'tenant')->select('tenant_id'))),
             ])
             ->recordActions([
                 self::statusAction('suspend', TenantStatus::Suspended, 'danger', 'tenant.suspended'),
                 self::statusAction('activate', TenantStatus::Active, 'success', 'tenant.activated'),
             ]);
+    }
+
+    /** The admin panel runs with RLS bypassed; the tenant scope is lifted explicitly here. */
+    private static function connections(): Builder
+    {
+        return WhatsAppConnection::query()->withoutGlobalScope(TenantScope::class);
+    }
+
+    private static function whatsappStatus(Tenant $tenant): string
+    {
+        return self::connections()->where('tenant_id', $tenant->id)->value('status') ?? 'none';
     }
 
     private static function statusAction(string $name, TenantStatus $target, string $color, string $auditAction): Action

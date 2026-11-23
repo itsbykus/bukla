@@ -358,7 +358,7 @@ lang/tr/whatsapp.php
   - Esnaf paneli: bağlantı `disconnected` iken her sayfanın üstünde bir şerit görünür: "WhatsApp bağlantın koptu. Bildirimler şu an {kurala göre kanal} gidiyor. Yeniden bağla →".
   - Superadmin Esnaflar tablosu: "WhatsApp" sütunu (Bağlı / Koptu / Yok) ve "Bağlantısı kopanlar" filtresi.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('answers the verification challenge only with the right token')`
   - `it('rejects a bad signature')`
   - `it('updates message status and never goes backwards')`
@@ -367,10 +367,10 @@ lang/tr/whatsapp.php
   - `it('stores template approvals')`
   - `it('shows the broken connection banner in the esnaf panel')`
   - `it('lists broken connections for the superadmin')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppWebhookTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: WhatsApp webhook (durum, kopan bağlantı, şablon onayı), panel uyarısı ve superadmin görünümü"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppWebhookTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: WhatsApp webhook (durum, kopan bağlantı, şablon onayı), panel uyarısı ve superadmin görünümü"`
 
 ---
 

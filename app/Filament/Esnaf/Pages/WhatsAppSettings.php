@@ -153,18 +153,24 @@ class WhatsAppSettings extends Page
             return __('whatsapp.status.connected', ['phone' => $connection->display_phone]);
         }
 
-        $tenant = $this->tenant();
+        $rule = self::ruleText($this->tenant());
+
+        return ($connection?->status === 'disconnected' && $connection->last_error !== 'tenant'
+            ? __('whatsapp.status.broken', ['reason' => $connection->last_error])
+            : __('whatsapp.status.not_connected')).' '.$rule;
+    }
+
+    /** Where notifications go while the tenant's own number is not connected (also the panel banner). */
+    public static function ruleText(Tenant $tenant): string
+    {
         $entitlements = app(Entitlements::class);
-        $rule = $entitlements->can($tenant, Feature::PlatformWhatsappFallback)
+
+        return $entitlements->can($tenant, Feature::PlatformWhatsappFallback)
             ? __('whatsapp.rule.platform', [
                 'count' => CustomerMessage::platformCountThisMonth($tenant),
                 'limit' => (int) $entitlements->limit($tenant, Limit::PlatformWhatsappMessages),
             ])
             : __('whatsapp.rule.email');
-
-        return ($connection?->status === 'disconnected' && $connection->last_error !== 'tenant'
-            ? __('whatsapp.status.broken', ['reason' => $connection->last_error])
-            : __('whatsapp.status.not_connected')).' '.$rule;
     }
 
     /** @return list<array{name: string, text: string, status: string}> */

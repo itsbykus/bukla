@@ -4,10 +4,13 @@ namespace App\Providers\Filament;
 
 use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
+use App\Filament\Esnaf\Pages\WhatsAppSettings;
 use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
+use App\Models\WhatsAppConnection;
 use App\Tenancy\Middleware\ApplyTenantContext;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
+use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -15,7 +18,9 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
+use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -32,6 +37,7 @@ class EsnafPanelProvider extends PanelProvider
             ->path('panel')
             ->login()
             ->registration(Register::class)
+            ->renderHook(PanelsRenderHook::PAGE_START, fn () => self::whatsappBanner())
             ->passwordReset()
             ->emailVerification()
             ->profile()
@@ -65,5 +71,20 @@ class EsnafPanelProvider extends PanelProvider
                 Authenticate::class,
                 SetLocale::class,
             ], isPersistent: true);
+    }
+
+    /** The broken-number warning (spec §9). Not shown when the owner removed the number on purpose. */
+    private static function whatsappBanner(): ?View
+    {
+        $tenant = Filament::getTenant();
+        $connection = $tenant instanceof Tenant ? WhatsAppConnection::query()->first() : null;
+        if ($connection?->status !== 'disconnected' || $connection->last_error === 'tenant') {
+            return null;
+        }
+
+        return view('filament.esnaf.whatsapp-banner', [
+            'rule' => WhatsAppSettings::ruleText($tenant),
+            'url' => WhatsAppSettings::getUrl(tenant: $tenant),
+        ]);
     }
 }
