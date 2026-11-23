@@ -8,6 +8,7 @@ use App\Messaging\CustomerMessenger;
 use App\Messaging\MessageKind;
 use App\Models\CustomerPackage;
 use App\Models\Order;
+use App\Panel\PanelNotifier;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Mail;
 
@@ -40,5 +41,7 @@ final class FulfilPurchase
                 Mail::to($order->customer->email)->queue(new DigitalDelivery($order, $offer->tenant));
             }
         }
+
+        PanelNotifier::sale($order); // queued after commit, like the messages above
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
 use App\Tenancy\Middleware\ApplyTenantContext;
 use App\Tenancy\Middleware\RedirectToSetup;
+use Filament\Actions\Action;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -18,6 +19,7 @@ use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -37,6 +39,16 @@ class EsnafPanelProvider extends PanelProvider
             ->login()
             ->registration(Register::class)
             ->renderHook(PanelsRenderHook::PAGE_START, fn () => self::whatsappBanner())
+            // The bell (new bookings and sales) and, once VAPID keys are set, push to the phone.
+            ->databaseNotifications()
+            ->databaseNotificationsPollingInterval('30s')
+            ->renderHook(PanelsRenderHook::BODY_END, fn () => self::pushEnabled() ? view('filament.esnaf.push-toggle') : null)
+            ->userMenuItems([
+                Action::make('push-on')->label(fn () => __('panel.notifications.enable'))->icon(Heroicon::OutlinedBellAlert)
+                    ->alpineClickHandler('buklaPush.enable()')->visible(fn () => self::pushEnabled()),
+                Action::make('push-off')->label(fn () => __('panel.notifications.disable'))->icon(Heroicon::OutlinedBellSlash)
+                    ->alpineClickHandler('buklaPush.disable()')->visible(fn () => self::pushEnabled()),
+            ])
             ->passwordReset()
             ->emailVerification()
             ->profile()
@@ -65,6 +77,11 @@ class EsnafPanelProvider extends PanelProvider
                 Authenticate::class,
                 SetLocale::class,
             ], isPersistent: true);
+    }
+
+    private static function pushEnabled(): bool
+    {
+        return filled(config('services.webpush.public_key'));
     }
 
     /** The broken-number warning (spec §9). Not shown when the owner removed the number on purpose. */

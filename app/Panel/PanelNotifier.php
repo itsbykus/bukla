@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Panel;
+
+use App\Enums\MembershipRole;
+use App\Models\Appointment;
+use App\Models\Order;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Notifications\NewAppointment;
+use App\Notifications\NewSale;
+use App\Notifications\PanelNotification;
+use Closure;
+use Illuminate\Support\Facades\Notification;
+
+/**
+ * Who hears about what in the panel (spec §12): a new booking goes to the owners and the
+ * booked staff member's user, a sale to the owners. The signed-in user who did it hears nothing.
+ */
+final class PanelNotifier
+{
+    public static function appointmentConfirmed(Appointment $appointment): void
+    {
+        $staffUserId = $appointment->staffMember?->user_id;
+
+        self::send($appointment->tenant_id, fn (User $user) => self::isOwner($user) || $user->id === $staffUserId,
+            new NewAppointment($appointment->id, $appointment->tenant_id));
+    }
+
+    public static function sale(Order $order): void
+    {
+        self::send($order->tenant_id, self::isOwner(...), new NewSale($order->id, $order->tenant_id));
+    }
+
+    private static function isOwner(User $user): bool
+    {
+        return $user->pivot->role === MembershipRole::Owner;
+    }
+
+    /** @param  Closure(User): bool  $recipient */
+    private static function send(string $tenantId, Closure $recipient, PanelNotification $notification): void
+    {
+        $users = Tenant::query()->findOrFail($tenantId)->users()->get()
+            ->filter($recipient)->reject(fn (User $user) => $user->id === auth()->id());
+
+        Notification::send($users, $notification);
+    }
+}

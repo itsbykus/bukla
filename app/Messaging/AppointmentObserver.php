@@ -5,6 +5,7 @@ namespace App\Messaging;
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Models\Tenant;
+use App\Panel\PanelNotifier;
 
 /**
  * The one place appointment messages come from (spec §9): the booking sheet, the payment
@@ -19,6 +20,7 @@ final class AppointmentObserver
     {
         if ($appointment->status === AppointmentStatus::Confirmed) {
             $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
+            PanelNotifier::appointmentConfirmed($appointment);
         }
     }
 
@@ -26,6 +28,7 @@ final class AppointmentObserver
     {
         if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Confirmed) {
             $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
+            PanelNotifier::appointmentConfirmed($appointment);
         } elseif ($appointment->status === AppointmentStatus::Confirmed && $appointment->wasChanged('starts_at')) {
             $this->send(MessageKind::Rescheduled, $appointment, "rescheduled:{$appointment->id}:{$appointment->starts_at->getTimestamp()}");
         }

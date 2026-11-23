@@ -42,4 +42,19 @@ return [
         'back' => 'Geri',
         'finish' => 'Panele git',
     ],
+    'notifications' => [
+        'new_appointment' => 'Yeni randevu',
+        'new_sale' => 'Yeni satış',
+        'view' => 'Görüntüle',
+        'enable' => 'Bildirimleri aç',
+        'disable' => 'Bildirimleri kapat',
+        'push' => [
+            'enabled' => 'Bildirimler açık. Yeni randevu ve satışlar bu cihaza gelecek.',
+            'disabled' => 'Bu cihazda bildirimler kapatıldı.',
+            'denied' => 'Bildirim izni verilmedi. Tarayıcı ayarlarından izin verebilirsin.',
+            'unsupported' => 'Bu tarayıcı bildirimleri desteklemiyor. iPhone kullanıyorsan önce paneli "Ana Ekrana Ekle" ile kur.',
+            'failed' => 'Bildirimler açılamadı. Biraz sonra tekrar dene.',
+            'unknown_service' => 'Bu tarayıcının bildirim servisi tanınmadı.',
+        ],
+    ],
 ];

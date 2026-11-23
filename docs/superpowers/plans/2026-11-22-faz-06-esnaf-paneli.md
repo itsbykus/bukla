@@ -340,17 +340,17 @@ config/accounting.php
     - `WebPushChannel` `minishlink/web-push` ile gönderir. Push servisi 404 ya da 410 dönerse abonelik silinir; diğer hatalar loglanır ve diğer aboneliklere devam edilir.
   - `bukla:vapid` komutu anahtarları üretir ve `.env`'ye yazar; değerleri ekrana basmaz.
 
-- [ ] **Step 1: Write the failing tests** (`Notification::fake` ve Web Push için sahte istemci: `WebPushChannel` `WebPush` örneğini container'dan alır, testte sahtesi bağlanır)
+- [x] **Step 1: Write the failing tests** (`Notification::fake` ve Web Push için sahte istemci: `WebPushChannel` `WebPush` örneğini container'dan alır, testte sahtesi bağlanır)
   - `it('notifies the owner and the staff member of a new booking, not the person who entered it')`
   - `it('notifies the owner of a sale')`
   - `it('stores the bell notification with a link to the appointment')`
   - `it('saves and removes a push subscription for the signed-in user only')`
   - `it('drops an expired subscription and keeps sending to the others')`
   - `it('serves the service worker from the site root')`: `GET /sw.js` 200 ve `Service-Worker-Allowed: /`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PanelNotificationsTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: panel içi ve PWA (Web Push) bildirimleri: yeni randevu ve satış"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PanelNotificationsTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: panel içi ve PWA (Web Push) bildirimleri: yeni randevu ve satış"`
 
 ---
 

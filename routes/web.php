@@ -5,6 +5,7 @@ use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
+use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SubscriptionReturnController;
 use App\Http\Controllers\WhatsAppWebhookController;
 use App\Http\Middleware\ResolvePublicTenant;
@@ -16,6 +17,15 @@ Route::get('/', function () {
 });
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
+
+// Panel push notifications (Faz 6): the service worker lives at the root so it may control the whole site.
+Route::get('/sw.js', fn () => response(file_get_contents(resource_path('js/sw.js')), 200, [
+    'Content-Type' => 'application/javascript; charset=UTF-8', 'Service-Worker-Allowed' => '/', 'Cache-Control' => 'no-cache',
+]))->name('sw');
+Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    Route::post('/panel/push', [PushSubscriptionController::class, 'store'])->name('push.store');
+    Route::delete('/panel/push', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
+});
 
 // iyzico posts the customer's browser back here after the payment form (Faz 3).
 Route::post('/odeme/donus', PaymentReturnController::class)->middleware('throttle:60,1')->name('payment.return');

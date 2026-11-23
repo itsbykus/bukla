@@ -17,6 +17,7 @@ use App\Tenancy\CurrentTenant;
 use App\WhatsApp\CloudApiGateway;
 use App\WhatsApp\FakeWhatsApp;
 use App\WhatsApp\WhatsAppGateway;
+use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
@@ -25,6 +26,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Minishlink\WebPush\WebPush;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +36,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentTenant::class);
+        $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
+            'subject' => config('services.webpush.subject'),
+            'publicKey' => config('services.webpush.public_key'),
+            'privateKey' => config('services.webpush.private_key'),
+        ]], client: new GuzzleClient(['allow_redirects' => false, 'timeout' => 10])));
 
         // One provider instance serves marketplace payments and platform billing (plan Task 2).
         // Fails closed: an unknown driver, or the fake one in production, is refused (review I1).
