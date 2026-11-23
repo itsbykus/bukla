@@ -163,3 +163,13 @@ it('keeps digital files inside the tenant\'s own folder', function () {
     DB::table('offers')->where('id', $offer->id)->update(['file_path' => 'digital/other-tenant/secret.pdf']);
     $this->get(app(CurrentTenant::class)->run($tenant, fn () => $order->downloadUrl()))->assertNotFound();
 });
+
+it('renders the delivery e-mail with the link and my bookings', function () {
+    [$tenant, $offer] = digitalFixture();
+    $order = buyFile($tenant, $offer, 'zeynep@example.com');
+    app(CurrentTenant::class)->clear(); // a queued mail starts without a tenant
+
+    $html = (new DigitalDelivery($order, $tenant))->render();
+
+    expect($html)->toContain('Beslenme Rehberi')->toContain('/indir/'.$order->id)->toContain("/{$tenant->slug}/randevularim");
+});

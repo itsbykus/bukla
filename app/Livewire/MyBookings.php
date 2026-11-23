@@ -1,0 +1,265 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Booking\AvailabilityService;
+use App\Booking\CancelAppointment;
+use App\Booking\CancellationNotAllowed;
+use App\Booking\RescheduleAppointment;
+use App\Booking\SlotNotOffered;
+use App\Booking\SlotTaken;
+use App\Customers\PhoneVerification;
+use App\Enums\AppointmentStatus;
+use App\Enums\OfferType;
+use App\Enums\OrderStatus;
+use App\Livewire\Concerns\VerifiesPhone;
+use App\Models\Appointment;
+use App\Models\Customer;
+use App\Models\CustomerPackage;
+use App\Models\Order;
+use App\Models\Tenant;
+use App\Payments\PaymentProviderError;
+use App\Support\Money;
+use App\Support\PhoneNumber;
+use App\Tenancy\CurrentTenant;
+use App\Tenancy\Rls;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Livewire\Attributes\Locked;
+use Livewire\Component;
+
+/**
+ * "Randevularım" (spec §7 step 7): no account. The customer proves their phone with a code
+ * (or this device remembers it) and sees only that phone's records in this tenant: upcoming
+ * appointments with cancel/reschedule under the tenant's rules, packages, bought files.
+ * A signed link only fills in the phone; it never opens the page by itself.
+ */
+class MyBookings extends Component
+{
+    use VerifiesPhone;
+
+    public const DAYS_SHOWN = 14;
+
+    #[Locked]
+    public string $tenantId;
+
+    public string $phone = '';
+
+    /** phone → verify → list */
+    public string $step = 'phone';
+
+    public ?string $error = null;
+
+    public ?string $notice = null;
+
+    /** The appointment whose new time is being picked, and the day shown. */
+    public ?int $rescheduleId = null;
+
+    public ?string $rescheduleDate = null;
+
+    private ?Tenant $tenant = null;
+
+    public function boot(): void
+    {
+        Rls::setBypass(false);
+        $this->tenant = isset($this->tenantId)
+            ? Tenant::query()->whereKey($this->tenantId)->where('status', 'active')->first()
+            : null;
+        abort_if($this->tenant === null && isset($this->tenantId), 404);
+
+        if ($this->tenant) {
+            app(CurrentTenant::class)->set($this->tenant);
+        }
+    }
+
+    public function mount(string $tenantId, ?string $prefillPhone = null): void
+    {
+        $this->tenantId = $tenantId;
+        $this->boot();
+
+        $this->phone = $prefillPhone ?? (app(PhoneVerification::class)->lastRemembered() ?? '');
+        if ($this->phone !== '' && $this->phoneVerified()) {
+            $this->step = 'list';
+        }
+    }
+
+    public function requestCode(PhoneVerification $verification): void
+    {
+        $this->validate(['phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
+            if (PhoneNumber::normalize((string) $value) === null) {
+                $fail(__('booking.errors.phone'));
+            }
+        }]], ['phone.*' => __('booking.errors.phone')]);
+
+        if ($this->phoneVerified()) {
+            $this->step = 'list';
+
+            return;
+        }
+        // The same answer whether or not this phone has anything here.
+        if ($this->sendCode($verification)) {
+            $this->step = 'verify';
+        }
+    }
+
+    public function verify(PhoneVerification $verification): void
+    {
+        if ($this->step === 'verify' && $this->confirmCode($verification)) {
+            $this->step = 'list';
+        }
+    }
+
+    public function changePhone(): void
+    {
+        $this->reset(['code', 'codeSentAt', 'error', 'notice', 'rescheduleId', 'rescheduleDate']);
+        $this->phone = '';
+        $this->step = 'phone';
+    }
+
+    public function cancel(int $appointmentId, CancelAppointment $cancel): void
+    {
+        $appointment = $this->ownAppointment($appointmentId);
+        $this->reset(['error', 'notice']);
+
+        try {
+            $outcome = $cancel->handle($appointment, 'customer', (string) request()->ip());
+        } catch (PaymentProviderError) {
+            $this->error = __('my_bookings.errors.refund_failed');
+
+            return;
+        } catch (CancellationNotAllowed) {
+            $this->error = __('my_bookings.errors.cannot_cancel');
+
+            return;
+        }
+
+        $this->notice = match (true) {
+            $outcome->refunded !== null => __('my_bookings.cancelled_refunded', ['amount' => $outcome->refunded->format(app()->getLocale())]),
+            $outcome->sessionReturned => __('my_bookings.cancelled_session_back'),
+            $outcome->late => __('my_bookings.cancelled_late'),
+            default => __('my_bookings.cancelled'),
+        };
+    }
+
+    public function startReschedule(int $appointmentId): void
+    {
+        $appointment = $this->ownAppointment($appointmentId);
+        $this->reset(['error', 'notice']);
+        $this->rescheduleId = $appointment->id;
+        $this->rescheduleDate = collect($this->rescheduleDates($appointment))->firstWhere('available', true)['date'] ?? null;
+    }
+
+    public function reschedule(int $appointmentId, string $date, string $time, RescheduleAppointment $reschedule): void
+    {
+        $appointment = $this->ownAppointment($appointmentId);
+        $this->reset(['error', 'notice']);
+        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || ! preg_match('/^\d{2}:\d{2}$/', $time)) {
+            $this->error = __('my_bookings.errors.taken');
+
+            return;
+        }
+
+        try {
+            $reschedule->handle($appointment, CarbonImmutable::parse("{$date} {$time}", $this->tenant->timezone));
+        } catch (CancellationNotAllowed $e) {
+            $this->error = __("my_bookings.errors.{$e->reason}");
+
+            return;
+        } catch (SlotNotOffered|SlotTaken) {
+            $this->error = __('my_bookings.errors.taken');
+
+            return;
+        }
+
+        $this->reset(['rescheduleId', 'rescheduleDate']);
+        $this->notice = __('my_bookings.moved');
+    }
+
+    /** Only the verified phone's own appointment in this tenant; anything else is a 404. */
+    private function ownAppointment(int $id): Appointment
+    {
+        abort_unless($this->step === 'list' && $this->phoneVerified(), 403);
+
+        return Appointment::query()->whereIn('customer_id', $this->customerIds())->findOrFail($id);
+    }
+
+    /** @return Collection<int, int> */
+    private function customerIds(): Collection
+    {
+        return Customer::query()->where('phone', PhoneNumber::normalize($this->phone))->pluck('id');
+    }
+
+    public function render(): View
+    {
+        $data = ['upcoming' => collect(), 'past' => collect(), 'packages' => collect(), 'files' => collect(), 'rescheduling' => null];
+
+        if ($this->step === 'list' && $this->phoneVerified()) {
+            $ids = $this->customerIds();
+            $mine = fn () => Appointment::query()->with('offer', 'staffMember', 'order', 'customerPackage')->whereIn('customer_id', $ids);
+
+            $data['upcoming'] = $mine()->where('status', AppointmentStatus::Confirmed)->where('starts_at', '>', now())->orderBy('starts_at')->get();
+            $data['past'] = $mine()->where(fn (Builder $q) => $q->where('starts_at', '<=', now())->orWhere('status', AppointmentStatus::Cancelled))
+                ->orderByDesc('starts_at')->limit(10)->get();
+            $data['packages'] = CustomerPackage::query()->with('offer')->whereIn('customer_id', $ids)
+                ->where('expires_at', '>', now())->orderBy('expires_at')->get();
+            $data['files'] = Order::query()->with('offer')->whereIn('customer_id', $ids)
+                ->whereIn('status', [OrderStatus::Paid, OrderStatus::PartiallyRefunded])
+                ->whereHas('offer', fn (Builder $q) => $q->where('type', OfferType::Digital))->latest('paid_at')->get();
+            $data['rescheduling'] = $this->rescheduleId ? $data['upcoming']->firstWhere('id', $this->rescheduleId) : null;
+        }
+
+        return view('livewire.my-bookings', $data + [
+            'tz' => $this->tenant->timezone,
+            'dates' => $data['rescheduling'] ? $this->rescheduleDates($data['rescheduling']) : [],
+            'times' => $data['rescheduling'] && $this->rescheduleDate ? $this->rescheduleTimes($data['rescheduling']) : [],
+        ]);
+    }
+
+    /** What cancelling would do, said before the customer confirms. */
+    public function cancelPreview(Appointment $appointment): string
+    {
+        if (now()->gt($appointment->cancellationDeadline())) {
+            return __('my_bookings.preview.late');
+        }
+        $order = $appointment->order;
+        if ($order && in_array($order->status, [OrderStatus::Paid, OrderStatus::PartiallyRefunded], true)) {
+            return __('my_bookings.preview.refund', ['amount' => Money::of($order->amount_minor - $order->refunded_minor, $order->currency)->format(app()->getLocale())]);
+        }
+
+        return $appointment->customer_package_id ? __('my_bookings.preview.session') : __('my_bookings.preview.free');
+    }
+
+    public function canReschedule(Appointment $appointment): bool
+    {
+        return $appointment->reschedule_count < $this->tenant->reschedule_max && now()->lte($appointment->cancellationDeadline());
+    }
+
+    /** @return list<array{date: string, label: string, available: bool}> */
+    private function rescheduleDates(Appointment $appointment): array
+    {
+        $today = CarbonImmutable::now($this->tenant->timezone)->startOfDay()->locale(app()->getLocale());
+
+        return collect(range(0, self::DAYS_SHOWN - 1))->map(function (int $i) use ($today, $appointment) {
+            $day = $today->addDays($i);
+
+            return [
+                'date' => $day->format('Y-m-d'),
+                'label' => $day->translatedFormat('D j'),
+                'available' => app(AvailabilityService::class)->slots($appointment->offer, $day, $appointment->staffMember) !== [],
+            ];
+        })->all();
+    }
+
+    /** @return list<array{time: string, full: bool}> */
+    private function rescheduleTimes(Appointment $appointment): array
+    {
+        $tz = $this->tenant->timezone;
+
+        return array_map(
+            fn ($slot) => ['time' => $slot->start->setTimezone($tz)->format('H:i'), 'full' => false],
+            app(AvailabilityService::class)->slots($appointment->offer, CarbonImmutable::parse($this->rescheduleDate, $tz), $appointment->staffMember),
+        );
+    }
+}

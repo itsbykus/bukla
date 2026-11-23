@@ -1,0 +1,40 @@
+<?php
+
+// "Randevularım" for customers. Voice: docs/brand/MARKA-KITABI.md ("sen", short, concrete).
+return [
+    'title' => 'Randevularım',
+    'intro' => 'Telefon numaranı yaz, sana bir kod gönderelim. Randevularını, paketlerini ve dosyalarını burada görürsün.',
+    'send_code' => 'Kod gönder',
+    'empty' => 'Bu numarayla burada bir kaydın yok.',
+    'upcoming' => 'Gelecek randevular',
+    'packages' => 'Paketlerim',
+    'files' => 'Dosyalarım',
+    'past' => 'Geçmiş',
+    'free_until' => 'Ücretsiz iptal için son: :when',
+    'past_deadline' => 'Ücretsiz iptal süresi geçti.',
+    'cancel' => 'İptal et',
+    'reschedule' => 'Ertele',
+    'sessions_left' => ':left/:total seans kaldı',
+    'valid_until' => ':date tarihine kadar geçerli',
+    'download' => ':name dosyasını indir',
+    'moved' => 'Randevun yeni saate taşındı.',
+    'cancelled' => 'Randevun iptal edildi.',
+    'cancelled_refunded' => 'Randevun iptal edildi. :amount kartına iade edildi, birkaç gün içinde yansır.',
+    'cancelled_session_back' => 'Randevun iptal edildi. Seansın paketine geri yüklendi.',
+    'cancelled_late' => 'Randevun iptal edildi. İptal süresi geçtiği için ödemen iade edilmedi.',
+    'preview' => [
+        'refund' => 'Randevu iptal edilsin mi? :amount kartına iade edilir.',
+        'session' => 'Randevu iptal edilsin mi? Seansın paketine geri yüklenir.',
+        'late' => 'İptal süresi geçti. Ödemen iade edilmez, paket seansın geri gelmez. Yine de iptal edilsin mi?',
+        'free' => 'Randevu iptal edilsin mi?',
+    ],
+    'errors' => [
+        'refund_failed' => 'İade şu an yapılamadı, randevun iptal edilmedi. Biraz sonra yeniden dene.',
+        'cannot_cancel' => 'Bu randevu artık iptal edilemiyor.',
+        'status' => 'Bu randevu artık değiştirilemiyor.',
+        'started' => 'Randevu başladı, değiştirilemiyor.',
+        'too_late' => 'Erteleme süresi geçti.',
+        'reschedule_limit' => 'Bu randevuyu daha fazla erteleyemezsin.',
+        'taken' => 'Bu saat uygun değil. Başka bir saat seç.',
+    ],
+];

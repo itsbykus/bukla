@@ -39,4 +39,6 @@
             {{ __('public.whatsapp') }}
         </x-bukla.button>
     @endif
+
+    <a href="{{ $myUrl }}" class="small self-center text-ink-muted">{{ __('my_bookings.title') }}</a>
 </div>

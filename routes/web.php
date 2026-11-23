@@ -45,6 +45,7 @@ Route::domain('{slug}.'.config('bukla.app_domain'))
     ->group(function () {
         Route::get('/', [PublicPageController::class, 'bio'])->name('public.sub.bio');
         Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.sub.store');
+        Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.sub.my');
     });
 
 Route::middleware(ResolvePublicTenant::class)
@@ -52,4 +53,5 @@ Route::middleware(ResolvePublicTenant::class)
     ->group(function () {
         Route::get('/{slug}', [PublicPageController::class, 'bio'])->name('public.bio');
         Route::get('/{slug}/magaza', [PublicPageController::class, 'store'])->name('public.store');
+        Route::get('/{slug}/randevularim', [PublicPageController::class, 'myBookings'])->name('public.my');
     });

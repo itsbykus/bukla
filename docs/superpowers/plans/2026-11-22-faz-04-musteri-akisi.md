@@ -365,7 +365,7 @@ lang/tr/{otp,my_bookings}.php
     - Erteleme, randevu penceresindeki tarih ve saat seçicisini aynı personel için kullanır. `AvailabilityService` sınıfı `BookingSheet` ile aynı şekilde çağrılır.
     - `PaymentProviderError` gelirse "İade şu an yapılamadı, randevun iptal edilmedi. Biraz sonra yeniden dene." mesajı gösterilir.
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/MyBookingsTest.php`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/MyBookingsTest.php`)
   - `it('opens with a code and lists upcoming appointments, packages and files')`
   - `it('prefills the phone from a signed link and asks only for the code')`
   - `it('opens straight away on a remembered device')`
@@ -376,10 +376,10 @@ lang/tr/{otp,my_bookings}.php
   - `it('cancels in time with a refund and late without one')`
   - `it('reschedules within the limit')`
   - `it('links to my bookings from the done screen')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/MyBookingsTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Randevularım sayfası (imzalı link + telefon doğrulaması, iptal, erteleme, paketler, dosyalar)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/MyBookingsTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Randevularım sayfası (imzalı link + telefon doğrulaması, iptal, erteleme, paketler, dosyalar)"`
 
 ---
 

@@ -90,6 +90,15 @@ final class PhoneVerification
         return isset($this->verifiedNow[$phone]) || ($this->rememberedPhones()[$phone] ?? 0) > now()->getTimestamp();
     }
 
+    /** The phone this device proved most recently, if it is still remembered (Randevularım opens on it). */
+    public function lastRemembered(): ?string
+    {
+        $phones = $this->rememberedPhones();
+        arsort($phones);
+
+        return array_key_first($phones);
+    }
+
     private function remember(string $phone): void
     {
         $this->verifiedNow[$phone] = true;

@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 4: Müşteri akışı
 - **Faz durumu:** Faz 4 uygulanıyor (kullanıcı onayı 2026-11-23: "Faz 4'ü tamamlayana kadar durma").
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-04-musteri-akisi.md
-- **Son tamamlanan görev:** Faz 4 Task 6 (iptal/erteleme kuralları)
-- **Sıradaki adım:** Faz 4 Task 7
-- **Son commit:** 568c22b
+- **Son tamamlanan görev:** Faz 4 Task 7 (Randevularım)
+- **Sıradaki adım:** Faz 4 Task 8 (faz kapısı)
+- **Son commit:** 95720e2
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-04-musteri-akisi/progress.md
 
 ## Fazlar

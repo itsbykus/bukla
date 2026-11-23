@@ -146,6 +146,9 @@
                     <p class="body m-0">{{ $summary['offer'] }} · {{ $summary['when'] }}</p>
                     <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
                 @endif
+                @if ($summary['my'] ?? null)
+                    <a href="{{ $summary['my'] }}" class="bk-btn bk-btn-ghost bk-btn-block">{{ __('booking.my_bookings') }}</a>
+                @endif
                 <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>
             </div>
         @endif

@@ -7,6 +7,7 @@ use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\URL;
 
 /** Identified by phone (E.164) within a tenant; no account, no password. */
 class Customer extends Model
@@ -18,6 +19,15 @@ class Customer extends Model
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
+    }
+
+    /**
+     * The "Randevularım" link (spec §7 step 7). Signed without expiry: it only fills in the
+     * phone, the page itself still asks for the code (or a device that already proved it).
+     */
+    public function myBookingsUrl(Tenant $tenant): string
+    {
+        return URL::signedRoute('public.my', ['slug' => $tenant->slug, 'c' => $this->id]);
     }
 
     /**

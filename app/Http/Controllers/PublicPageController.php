@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Enums\OfferType;
+use App\Models\Customer;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
@@ -30,21 +31,44 @@ final class PublicPageController
         return $this->render($request, 'store');
     }
 
-    private function render(Request $request, string $initialView): View
+    /**
+     * "Randevularım" (Faz 4). A valid signed link (?c=customer) only fills in that customer's
+     * phone; a broken or foreign signature is ignored, and the page still asks for the code.
+     */
+    public function myBookings(Request $request): View
     {
         /** @var Tenant $tenant */
         $tenant = $request->attributes->get('tenant');
-        $offers = $this->sellable($tenant, Offer::query()->active()->orderBy('sort')->orderBy('id')->get());
+        $prefill = $request->query('c') !== null && $request->hasValidSignature()
+            ? Customer::query()->whereKey((int) $request->query('c'))->value('phone')
+            : null;
+
+        return view('public.my-bookings', $this->pageLook($tenant) + [
+            'tenant' => $tenant,
+            'prefillPhone' => $prefill,
+            'bioUrl' => $this->url($request, $tenant, ''),
+        ]);
+    }
+
+    /** @return array{profile: TenantProfile, themeId: ?string, theme: ?array} */
+    private function pageLook(Tenant $tenant): array
+    {
         $profile = TenantProfile::query()->first() ?? new TenantProfile(['headline' => $tenant->name]);
         $themes = BrandTokens::tenantThemes();
         // An unknown id (e.g. an option removed from the list) falls back to the Bukla colour.
         $themeId = isset($themes[$profile->theme_color]) && $profile->theme_color !== array_key_first($themes) ? $profile->theme_color : null;
 
-        return view('public.page', [
+        return ['profile' => $profile, 'themeId' => $themeId, 'theme' => $themeId ? $themes[$themeId] : null];
+    }
+
+    private function render(Request $request, string $initialView): View
+    {
+        /** @var Tenant $tenant */
+        $tenant = $request->attributes->get('tenant');
+        $offers = $this->sellable($tenant, Offer::query()->active()->orderBy('sort')->orderBy('id')->get());
+
+        return view('public.page', $this->pageLook($tenant) + [
             'tenant' => $tenant,
-            'profile' => $profile,
-            'themeId' => $themeId,
-            'theme' => $themeId ? $themes[$themeId] : null,
             'offers' => $offers,
             'categories' => $offers->pluck('category')->filter()->unique()->values(),
             'storeCount' => $offers->count(),
@@ -52,6 +76,7 @@ final class PublicPageController
             'showBranding' => ! $this->entitlements->can($tenant, Feature::RemoveBranding),
             'bioUrl' => $this->url($request, $tenant, ''),
             'storeUrl' => $this->url($request, $tenant, '/magaza'),
+            'myUrl' => $this->url($request, $tenant, '/randevularim'),
             // After the payment form: only an order of this tenant (scoped), by its unguessable id.
             'paymentOrderId' => $this->paymentOrderId($request),
         ]);

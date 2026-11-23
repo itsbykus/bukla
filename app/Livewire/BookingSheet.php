@@ -502,9 +502,16 @@ class BookingSheet extends Component
             'offer' => $offer->name,
             'note' => $offer->type === OfferType::Digital && ! $isBuyer ? __('booking.download_elsewhere') : $note,
             'download' => $offer->type === OfferType::Digital && $isBuyer ? $order->downloadUrl() : null,
+            'my' => $this->myBookingsUrl($order->customer),
         ];
         $this->step = 'done';
         $this->error = null;
+    }
+
+    /** Only for the buyer on their own device: the link itself still asks for the code elsewhere. */
+    private function myBookingsUrl(Customer $customer): ?string
+    {
+        return app(PhoneVerification::class)->isVerified((string) $customer->phone) ? $customer->myBookingsUrl($this->tenant) : null;
     }
 
     private function showDone(Appointment $appointment): void
@@ -516,6 +523,7 @@ class BookingSheet extends Component
             'when' => $local->translatedFormat('j F l').', '.$local->format('H.i'),
             'staff' => $appointment->staffMember->name,
             'where' => $appointment->location === LocationMode::Online ? __('public.locations.online') : (string) ($this->tenant->profile?->address ?? ''),
+            'my' => $this->myBookingsUrl($appointment->customer),
         ];
         $this->step = 'done';
         $this->error = null;

@@ -37,6 +37,7 @@ final class DigitalDelivery extends Mailable implements ShouldQueue
                 'seller' => $this->tenant->name,
                 'url' => $this->order->downloadUrl(),
                 'hours' => config('bukla.download_link_hours'),
+                'myBookingsUrl' => $this->order->customer->myBookingsUrl($this->tenant),
             ],
         ));
     }

@@ -9,4 +9,5 @@
 
 {{ __('mail.digital.expires', ['hours' => $hours]) }}
 
+[{{ __('mail.digital.my_bookings') }}]({{ $myBookingsUrl }})
 </x-mail::message>
