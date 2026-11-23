@@ -2,12 +2,13 @@
 
 namespace App\Filament\Esnaf\Resources\Appointments\Tables;
 
+use App\Booking\CancelAppointment;
+use App\Booking\CancellationNotAllowed;
 use App\Enums\AppointmentStatus;
 use App\Enums\OrderStatus;
 use App\Models\Appointment;
 use App\Models\Order;
 use App\Payments\PaymentProviderError;
-use App\Payments\RefundOrder;
 use App\Support\Money;
 use Carbon\CarbonImmutable;
 use Filament\Actions\Action;
@@ -71,18 +72,16 @@ class AppointmentsTable
             ->modalDescription(fn (Appointment $record) => ($order = $paid($record))
                 ? __('appointments.cancel_refund', ['amount' => Money::of($order->amount_minor - $order->refunded_minor, $order->currency)->format(app()->getLocale())])
                 : null)
-            ->action(function (Appointment $record) use ($paid) {
-                if ($order = $paid($record)) {
-                    try {
-                        app(RefundOrder::class)->handle($order, null, 'tenant', (string) request()->ip());
-                    } catch (PaymentProviderError $e) {
-                        Notification::make()->danger()->title(__('appointments.refund_failed', ['message' => $e->getMessage()]))->send();
-
-                        return;
-                    }
+            ->action(function (Appointment $record) {
+                // Shared with the customer's Randevularım (Faz 4): locked, refund first, nothing on failure.
+                try {
+                    app(CancelAppointment::class)->handle($record, 'tenant', (string) request()->ip());
+                } catch (PaymentProviderError $e) {
+                    Notification::make()->danger()->title(__('appointments.refund_failed', ['message' => $e->getMessage()]))->send();
+                } catch (CancellationNotAllowed) {
+                    // e.g. a second click after the first one went through (Faz 3 M2).
+                    Notification::make()->warning()->title(__('appointments.cannot_cancel'))->send();
                 }
-
-                $record->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => 'tenant']);
             });
     }
 

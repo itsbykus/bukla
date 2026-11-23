@@ -50,7 +50,7 @@ class EditPage extends Page
 
     private const BOOKING_SETTINGS = [
         'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
-        'booking_attempts_per_hour', 'booking_max_open_per_phone',
+        'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max',
     ];
 
     public function mount(): void
@@ -126,6 +126,10 @@ class EditPage extends Page
                     ->helperText(__('page.help.max_open_per_phone'))->required()->integer()->minValue(1)->maxValue(20),
                 TextInput::make('booking_attempts_per_hour')->label(__('page.fields.attempts_per_hour'))
                     ->helperText(__('page.help.attempts_per_hour'))->required()->integer()->minValue(1)->maxValue(50),
+                TextInput::make('cancel_notice_hours')->label(__('page.fields.cancel_notice_hours'))->suffix(__('page.hours'))
+                    ->helperText(__('page.help.cancel_notice_hours'))->required()->integer()->minValue(0)->maxValue(168),
+                TextInput::make('reschedule_max')->label(__('page.fields.reschedule_max'))
+                    ->helperText(__('page.help.reschedule_max'))->required()->integer()->minValue(0)->maxValue(5),
             ]),
         ]);
     }

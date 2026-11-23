@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -37,6 +38,12 @@ class Appointment extends Model
     public function order(): HasOne
     {
         return $this->hasOne(Order::class);
+    }
+
+    /** Until when the customer may cancel for free or move the appointment (tenant's cancel_notice_hours). */
+    public function cancellationDeadline(): CarbonImmutable
+    {
+        return $this->starts_at->subHours($this->tenant->cancel_notice_hours);
     }
 
     /** The package balance a session was taken from (Faz 4), if any. */

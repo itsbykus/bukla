@@ -323,7 +323,7 @@ lang/tr/{otp,my_bookings}.php
   - `Appointment::cancellationDeadline(): CarbonImmutable` = `starts_at - tenant.cancel_notice_hours`
   - Sayfam → Randevu ayarlarına iki alan eklenir: "Ücretsiz iptal süresi (saat)" ve "En fazla erteleme". Yardım metinleri şöyledir: "Bu süreden sonra iptal eden müşteriye ödemesi iade edilmez, paket seansı geri yüklenmez." ve "0 yazarsan müşteri erteleyemez."
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/CancelRescheduleTest.php`, FakeGateway, `cancel_notice_hours=24`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/CancelRescheduleTest.php`, FakeGateway, `cancel_notice_hours=24`)
   - `it('refunds fully and returns the session when cancelled in time')`: 48 saat kala müşteri iptali yapılır. ₺150 kaporalı randevuda `refunded=15000` olur. Paketli randevuda `sessions_used` 1 azalır.
   - `it('cancels late without a refund')`: 3 saat kala müşteri iptali yapılır. Randevu `cancelled/customer` olur, `refunds` boş kalır, `late=true` döner, seans geri gelmez.
   - `it('always refunds when the tenant cancels')`: 3 saat kala esnaf iptali tam iade yapar
@@ -331,10 +331,10 @@ lang/tr/{otp,my_bookings}.php
   - `it('does not fail on a second cancel click')`: ikinci çağrı `CancellationNotAllowed('status')` atar. Panelde bu bir bildirimdir, 500 değildir (Faz 3 M2).
   - `it('moves the appointment and counts it')`, `it('refuses a reschedule past the limit or the deadline')`, `it('refuses a reschedule onto a taken time')`
   - `it('saves the cancellation rules from the page settings')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CancelRescheduleTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS (`RefundOrderTest`'teki panel iptal testleri dahil)
-- [ ] **Step 5: Commit** — `git commit -m "feat: esnafın iptal/erteleme kuralları, ortak iptal eylemi (M2 kapandı)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CancelRescheduleTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS (`RefundOrderTest`'teki panel iptal testleri dahil)
+- [x] **Step 5: Commit** — `git commit -m "feat: esnafın iptal/erteleme kuralları, ortak iptal eylemi (M2 kapandı)"`
 
 ---
 

@@ -22,7 +22,7 @@ class Tenant extends Model
     protected $fillable = [
         'name', 'slug', 'profession', 'locale', 'currency', 'timezone', 'country', 'plan_code', 'status',
         'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
-        'booking_attempts_per_hour', 'booking_max_open_per_phone',
+        'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max',
     ];
 
     protected $attributes = [
@@ -37,6 +37,8 @@ class Tenant extends Model
         'booking_slot_step_minutes' => 15,
         'booking_attempts_per_hour' => 5,
         'booking_max_open_per_phone' => 3,
+        'cancel_notice_hours' => 24,
+        'reschedule_max' => 1,
     ];
 
     protected function casts(): array
@@ -49,6 +51,8 @@ class Tenant extends Model
             'booking_slot_step_minutes' => 'integer',
             'booking_attempts_per_hour' => 'integer',
             'booking_max_open_per_phone' => 'integer',
+            'cancel_notice_hours' => 'integer',
+            'reschedule_max' => 'integer',
         ];
     }
 

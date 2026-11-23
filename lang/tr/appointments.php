@@ -32,6 +32,7 @@ return [
     ],
     'cancel_refund' => 'Müşteriye :amount iade edilir.',
     'refund_failed' => 'İade yapılamadı: :message. Randevu iptal edilmedi.',
+    'cannot_cancel' => 'Bu randevu artık iptal edilemiyor. Sayfayı yenile.',
     'payment' => [
         'at_shop' => 'Salonda',
         'paid' => ':amount ödendi',
