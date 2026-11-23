@@ -83,6 +83,10 @@ class BookingSheet extends Component
     #[Locked]
     public ?string $orderId = null;
 
+    /** The package balance offered at the use_package step (Faz 4). */
+    #[Locked]
+    public ?int $packageId = null;
+
     /** The provider's form markup, rendered unescaped: locked so the browser can never set it. */
     #[Locked]
     public ?string $checkoutHtml = null;
@@ -144,7 +148,7 @@ class BookingSheet extends Component
     #[On('open-booking')]
     public function openFor(int $offerId): void
     {
-        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'email', 'code', 'codeSentAt', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml', 'result']);
+        $this->reset(['offerId', 'date', 'staffId', 'time', 'name', 'phone', 'email', 'code', 'codeSentAt', 'packageId', 'error', 'summary', 'consent', 'orderId', 'checkoutHtml', 'result']);
         $this->step = 'pick';
         $this->open = true;
 
@@ -223,10 +227,46 @@ class BookingSheet extends Component
         $this->step = 'details';
     }
 
-    /** After the phone is proven: unpaid books now, paid shows the texts first. */
-    private function proceed(BookAppointment $booking): void
+    /** Books with one session from the customer's package (Faz 4): nothing to pay. */
+    public function usePackage(BookAppointment $booking): void
     {
         $offer = $this->offer();
+        $balance = $offer && $this->step === 'use_package' ? $this->usablePackage($offer) : null;
+        if ($balance === null) {
+            $this->failBack(__('booking.errors.package_unavailable'));
+
+            return;
+        }
+
+        $appointment = $this->attemptBooking($booking, $balance);
+        if ($appointment !== null) {
+            $this->showDone($appointment);
+        }
+    }
+
+    public function skipPackage(BookAppointment $booking): void
+    {
+        if ($this->step === 'use_package') {
+            $this->proceed($booking, offerPackage: false);
+        }
+    }
+
+    /**
+     * After the phone is proven: a usable package is offered first, then unpaid books now and
+     * paid shows the texts first.
+     */
+    private function proceed(BookAppointment $booking, bool $offerPackage = true): void
+    {
+        $offer = $this->offer();
+        $balance = $offerPackage && $offer?->type === OfferType::Service ? $this->usablePackage($offer) : null;
+        if ($balance !== null) {
+            $this->packageId = $balance->id;
+            $this->error = null;
+            $this->step = 'use_package';
+
+            return;
+        }
+
         if ($offer !== null && $offer->payment_mode !== PaymentMode::Unpaid) {
             // Paid: show the texts first; the time is held only once the customer chooses to pay.
             $this->consent = false;
@@ -378,7 +418,7 @@ class BookingSheet extends Component
     }
 
     /** Checks the limits, re-checks offer and staff, then books (paid offers are held as pending payment). */
-    private function attemptBooking(BookAppointment $booking): ?Appointment
+    private function attemptBooking(BookAppointment $booking, ?CustomerPackage $package = null): ?Appointment
     {
         // Every path to a booking passes here: no proven phone, no booking (Faz 4).
         if (! $this->phoneVerified()) {
@@ -409,14 +449,32 @@ class BookingSheet extends Component
                 CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(),
                 $this->customerData(),
                 LocationMode::from($this->location),
+                package: $package,
             );
         } catch (SlotTaken) {
             $this->failBack(__('booking.errors.taken'));
         } catch (SlotNotOffered $e) {
-            $this->failBack($e->reason === SlotNotOffered::OFFER ? __('booking.errors.unavailable') : __('booking.errors.taken'));
+            $this->failBack(match ($e->reason) {
+                SlotNotOffered::OFFER => __('booking.errors.unavailable'),
+                SlotNotOffered::PACKAGE => __('booking.errors.package_unavailable'),
+                default => __('booking.errors.taken'),
+            });
         }
 
         return null;
+    }
+
+    /** The verified customer's package for this service that runs out soonest, if any. */
+    private function usablePackage(Offer $offer): ?CustomerPackage
+    {
+        if (! $this->phoneVerified()) {
+            return null;
+        }
+        $phone = PhoneNumber::normalize($this->phone);
+
+        return CustomerPackage::query()->with('offer')
+            ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
+            ->usableFor($offer, CarbonImmutable::now())->first();
     }
 
     /** Only after phoneVerified(): the typed details as a verified customer. */
@@ -471,6 +529,7 @@ class BookingSheet extends Component
             'isDeposit' => $offer?->payment_mode === PaymentMode::Deposit,
             'consentText' => $offer && $this->step === 'consent' ? $this->consentText($offer) : null,
             'isService' => $offer?->type === OfferType::Service,
+            'offeredPackage' => $this->step === 'use_package' && $this->packageId ? CustomerPackage::query()->with('offer')->find($this->packageId) : null,
         ]);
     }
 

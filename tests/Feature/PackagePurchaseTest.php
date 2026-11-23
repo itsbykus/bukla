@@ -25,20 +25,6 @@ use function Pest\Livewire\livewire;
 
 afterEach(fn () => Carbon::setTestNow());
 
-/** paidFixture + a ₺1.500, 5-session, 90-day package covering the ₺450 service. */
-function packageFixture(array $tenantAttributes = []): array
-{
-    $fx = paidFixture($tenantAttributes);
-    $fx[] = app(CurrentTenant::class)->run($fx[0], function () use ($fx) {
-        $package = Offer::factory()->package()->create(['name' => '5 Seans Paketi', 'price_minor' => 150000]);
-        $package->packageServices()->attach($fx[2]);
-
-        return $package;
-    });
-
-    return $fx; // [tenant, staff, service, customer, package]
-}
-
 /** Buys the offer through the sheet up to the embedded payment form. */
 function buyThroughSheet($tenant, Offer $offer, string $phone = '0532 123 45 67'): Testable
 {

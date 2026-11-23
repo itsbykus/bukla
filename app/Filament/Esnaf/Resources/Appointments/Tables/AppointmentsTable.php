@@ -88,6 +88,9 @@ class AppointmentsTable
 
     private static function paymentLabel(Appointment $record): string
     {
+        if ($record->customerPackage) {
+            return __('appointments.payment.package', ['used' => $record->customerPackage->sessions_used, 'total' => $record->customerPackage->sessions_total]);
+        }
         $order = $record->order;
         $amount = fn (int $minor) => Money::of($minor, $order->currency)->format(app()->getLocale());
 

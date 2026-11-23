@@ -5,6 +5,7 @@ use App\Booking\CustomerData;
 use App\Customers\Otp\OtpSender;
 use App\Enums\LocationMode;
 use App\Models\Customer;
+use App\Models\CustomerPackage;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\PayoutProfile;
@@ -147,4 +148,36 @@ function paidOrder(array $fx, string $phone = '+905321234567', string $utc = '20
     app(PaymentGateway::class)->settle($order->provider_token, paid: true);
 
     return app(CurrentTenant::class)->run($fx[0], fn () => app(CompleteCheckout::class)->handle($order->fresh()));
+}
+
+/** paidFixture + a ₺1.500, 5-session, 90-day package covering the ₺450 service. */
+function packageFixture(array $tenantAttributes = []): array
+{
+    $fx = paidFixture($tenantAttributes);
+    $fx[] = app(CurrentTenant::class)->run($fx[0], function () use ($fx) {
+        $package = Offer::factory()->package()->create(['name' => '5 Seans Paketi', 'price_minor' => 150000]);
+        $package->packageServices()->attach($fx[2]);
+
+        return $package;
+    });
+
+    return $fx; // [tenant, staff, service, customer, package]
+}
+
+/** A paid package balance (5 sessions, 90 days) owned by the customer with this phone. */
+function ownedPackage(array $fx, string $phone = '+905321234567', array $attributes = []): CustomerPackage
+{
+    [$tenant, , , , $package] = $fx;
+
+    return app(CurrentTenant::class)->run($tenant, function () use ($package, $phone, $attributes) {
+        $customer = Customer::query()->firstOrCreate(['phone' => $phone], ['name' => 'Zeynep Kaya']);
+        $order = Order::factory()->create([
+            'offer_id' => $package->id, 'customer_id' => $customer->id, 'status' => 'paid', 'paid_at' => now(),
+            'amount_minor' => 150000, 'total_minor' => 150000, 'commission_minor' => 12000, 'to_tenant_minor' => 138000,
+        ]);
+
+        return CustomerPackage::factory()->create($attributes + [
+            'customer_id' => $customer->id, 'offer_id' => $package->id, 'order_id' => $order->id,
+        ]);
+    });
 }

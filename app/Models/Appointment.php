@@ -18,6 +18,7 @@ class Appointment extends Model
     protected $fillable = [
         'staff_member_id', 'offer_id', 'customer_id', 'booked_name', 'starts_at', 'ends_at', 'blocked_until',
         'status', 'location', 'price_minor', 'currency', 'notes', 'hold_expires_at', 'cancellation_reason',
+        'customer_package_id', 'reschedule_count',
     ];
 
     protected function casts(): array
@@ -36,6 +37,12 @@ class Appointment extends Model
     public function order(): HasOne
     {
         return $this->hasOne(Order::class);
+    }
+
+    /** The package balance a session was taken from (Faz 4), if any. */
+    public function customerPackage(): BelongsTo
+    {
+        return $this->belongsTo(CustomerPackage::class);
     }
 
     public function staffMember(): BelongsTo

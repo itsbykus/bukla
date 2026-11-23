@@ -40,6 +40,7 @@ return [
         'pending' => 'Ödeme bekleniyor',
         'refund_pending' => 'İade işleniyor',
         'not_paid' => 'Ödenmedi',
+        'package' => 'Paketten · :used/:total',
     ],
     'actions' => [
         'create' => 'Randevu ekle',

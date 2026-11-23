@@ -13,6 +13,9 @@ final class SlotNotOffered extends RuntimeException
 
     public const LOCATION = 'location';
 
+    /** The customer's package cannot pay for this booking (none left, expired, not theirs, not covered). */
+    public const PACKAGE = 'package';
+
     public function __construct(public readonly string $reason)
     {
         parent::__construct("Not bookable: {$reason}");

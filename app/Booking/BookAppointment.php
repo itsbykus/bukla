@@ -7,6 +7,7 @@ use App\Enums\LocationMode;
 use App\Enums\PaymentMode;
 use App\Models\Appointment;
 use App\Models\Customer;
+use App\Models\CustomerPackage;
 use App\Models\Offer;
 use App\Models\StaffMember;
 use App\Payments\ReleaseExpiredHolds;
@@ -38,6 +39,7 @@ final class BookAppointment
         ?CarbonImmutable $now = null,
         ?int $minNoticeMinutes = null,
         ?bool $collectPayment = null,
+        ?CustomerPackage $package = null,
     ): Appointment {
         app(CurrentTenant::class)->id() ?? throw MissingTenantContext::forModel(Appointment::class);
 
@@ -45,7 +47,8 @@ final class BookAppointment
         if ($offer === null || ! $offer->isBookableService()) {
             throw new SlotNotOffered(SlotNotOffered::OFFER);
         }
-        $collect = ($collectPayment ?? true) && $offer->payment_mode !== PaymentMode::Unpaid;
+        // A session from the customer's package pays for the booking (Faz 4): no payment, no hold.
+        $collect = $package === null && ($collectPayment ?? true) && $offer->payment_mode !== PaymentMode::Unpaid;
         if ($collect && ! $offer->tenant->canAcceptPayments()) {
             throw new SlotNotOffered(SlotNotOffered::OFFER);
         }
@@ -59,9 +62,10 @@ final class BookAppointment
         $staff = $this->resolveStaff($offer, $staff, $startUtc, $now, $minNoticeMinutes);
 
         try {
-            return DB::transaction(function () use ($offer, $staff, $startUtc, $customer, $location, $collect, $now) {
+            return DB::transaction(function () use ($offer, $staff, $startUtc, $customer, $location, $collect, $now, $package) {
                 // The typed name is kept on the appointment; the customer record is only filled in.
                 $record = Customer::remember($customer);
+                $balance = $package ? $this->spendSession($package, $offer, $record, $now ?? CarbonImmutable::now()) : null;
 
                 $endsAt = $startUtc->addMinutes($offer->duration_minutes);
 
@@ -76,6 +80,7 @@ final class BookAppointment
                     'status' => $collect ? AppointmentStatus::PendingPayment : AppointmentStatus::Confirmed,
                     'hold_expires_at' => $collect ? ($now ?? CarbonImmutable::now())->addMinutes(config('payments.hold_minutes')) : null,
                     'location' => $location,
+                    'customer_package_id' => $balance?->id,
                     'price_minor' => $offer->price_minor,
                     'currency' => $offer->currency,
                 ]);
@@ -87,6 +92,18 @@ final class BookAppointment
 
             throw $e;
         }
+    }
+
+    /** Locks the balance and re-checks it, so two bookings can never spend the same last session. */
+    private function spendSession(CustomerPackage $package, Offer $offer, Customer $customer, CarbonImmutable $now): CustomerPackage
+    {
+        $balance = CustomerPackage::query()->lockForUpdate()->usableFor($offer, $now)->find($package->id);
+        if ($balance === null || $balance->customer_id !== $customer->id) {
+            throw new SlotNotOffered(SlotNotOffered::PACKAGE);
+        }
+        $balance->increment('sessions_used');
+
+        return $balance;
     }
 
     private function resolveStaff(Offer $offer, ?StaffMember $staff, CarbonImmutable $startUtc, ?CarbonImmutable $now, ?int $minNoticeMinutes): StaffMember

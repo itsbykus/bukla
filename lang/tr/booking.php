@@ -33,6 +33,12 @@ return [
         'purchased' => 'Ödemen alındı.',
         'package_ready' => 'Paketin hazır: :sessions seans, :date tarihine kadar kullanabilirsin.',
     ],
+    'package' => [
+        'intro' => ':package paketinde bu hizmet için seansın var.',
+        'use' => 'Paketinden kullan (:left seans kaldı)',
+        'pay_instead' => 'Paketi kullanmadan öde',
+        'skip' => 'Paketi kullanmadan randevu al',
+    ],
     'consent' => [
         'title' => 'Mesafeli satış sözleşmesi ve ön bilgilendirme formu',
         'intro' => 'Ödemeden önce sözleşmeyi oku.',
@@ -47,6 +53,7 @@ return [
         'unavailable' => 'Bu hizmet şu an randevuya açık değil.',
         'consent' => 'Devam etmek için sözleşmeyi onayla.',
         'payment_unavailable' => 'Ödeme ekranı şu an açılamadı. Saatin serbest bırakıldı, biraz sonra tekrar dene.',
+        'package_unavailable' => 'Paketin bu randevu için kullanılamıyor. Seansın kalmamış ya da süresi dolmuş olabilir.',
         'too_many' => 'Çok fazla deneme yaptın. Biraz sonra tekrar dene.',
         'phone_limit' => 'Bu numarayla zaten :max bekleyen randevun var. Yenisi için işletmeyle iletişime geç.',
     ],

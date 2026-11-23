@@ -238,16 +238,16 @@ lang/tr/{otp,my_bookings}.php
     - Randevu `confirmed` olur, `customer_package_id` dolar, `collectPayment` yok sayılır (ödeme yok, rezerv yok).
   - Pencere: doğrulamadan sonra müşterinin bu hizmeti kapsayan kullanılabilir paketi varsa yeni bir `use_package` adımı görünür. İki seçenek sunulur: "Paketinden kullan (3 seans kaldı)" ya da hizmet ödemeliyse "Normal öde". Birden fazla paket varsa süresi en yakın biten seçilir.
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/PackageUseTest.php`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/PackageUseTest.php`)
   - `it('books a paid service from the package without payment')`: `sessions_used` 1 olur, sipariş oluşmaz, randevu `confirmed`
   - `it('offers the package only for covered services and before it expires')`
   - `it('never spends more sessions than the package has')`: `sessions_used = sessions_total - 1` olan paketle iki ardışık `handle` çağrılır (ikincisi farklı saatte). İkincisi `SlotNotOffered::PACKAGE` atar. Ayrıca doğrudan `update(['sessions_used' => total + 1])` `QueryException` atar (CHECK).
   - `it('refuses another customer\'s package')`
   - `it('shows the package use in the appointments table')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PackageUseTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: randevuda paketten seans kullanma"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PackageUseTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: randevuda paketten seans kullanma"`
 
 ---
 
