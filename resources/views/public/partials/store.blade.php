@@ -32,6 +32,7 @@
                     :old-price="$offer->compare_at_price_minor ? App\Support\Money::of($offer->compare_at_price_minor, $offer->currency)->format(app()->getLocale()) : null"
                     :meta="match ($offer->type) {
                         App\Enums\OfferType::Package => __('public.package_meta', ['sessions' => $offer->session_count, 'days' => $offer->validity_days]),
+                        App\Enums\OfferType::Membership => $offer->session_count ? __('public.membership_meta', ['sessions' => $offer->session_count]) : __('public.membership_unlimited'),
                         App\Enums\OfferType::Service => __('public.duration', ['minutes' => $offer->duration_minutes]).' · '.__('public.locations.'.($offer->location_mode?->value ?? 'in_person')),
                         default => null,
                     }"

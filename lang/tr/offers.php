@@ -8,6 +8,7 @@ return [
         'price_time' => 'Fiyat ve süre',
         'payment' => 'Ödeme',
         'package' => 'Paket',
+        'membership' => 'Üyelik',
         'file' => 'Dosya',
     ],
     'types' => [
@@ -37,6 +38,7 @@ return [
         'deposit_percent' => 'Fiyatın yüzde kaçı',
         'type' => 'Ne satıyorsun?',
         'session_count' => 'Seans sayısı',
+        'sessions_per_month' => 'Ayda kaç seans',
         'validity_days' => 'Geçerlilik',
         'package_services' => 'Hangi hizmetlerde kullanılır?',
         'file' => 'Satılacak dosya',
@@ -53,7 +55,8 @@ return [
     'help' => [
         'enable_payments' => 'Kapora ya da tam ödeme almak için önce Ayarlar → Ödeme alma bilgilerini gir.',
         'file' => 'PDF, e-kitap, ZIP, ses ya da görsel; en fazla 50 MB. Müşteri ödeme sonrası 72 saat geçerli bir linkle indirir.',
-        'enable_sales' => 'Paket ve dijital dosya online ödemeyle satılır. Önce Ayarlar → Ödeme alma bilgilerini gir.',
+        'enable_sales' => 'Paket, üyelik ve dijital dosya online ödemeyle satılır. Önce Ayarlar → Ödeme alma bilgilerini gir.',
+        'sessions_per_month' => 'Boş bırakırsan üyelik süresince sınırsız. Üyelik her ay müşterinin ödediği yenileme linkiyle uzar.',
     ],
     'locations' => [
         'in_person' => 'Yüz yüze',

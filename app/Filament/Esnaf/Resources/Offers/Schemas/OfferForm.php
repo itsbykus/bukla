@@ -25,8 +25,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class OfferForm
 {
-    /** What the esnaf can create (memberships come in Faz 7). */
-    public const TYPES = [OfferType::Service, OfferType::Package, OfferType::Digital];
+    /** What the esnaf can create. */
+    public const TYPES = [OfferType::Service, OfferType::Package, OfferType::Membership, OfferType::Digital];
 
     public static function configure(Schema $schema): Schema
     {
@@ -41,6 +41,7 @@ class OfferForm
 
         $service = fn (Get $get): bool => ($get('type') ?? OfferType::Service->value) === OfferType::Service->value;
         $package = fn (Get $get): bool => $get('type') === OfferType::Package->value;
+        $membership = fn (Get $get): bool => $get('type') === OfferType::Membership->value;
 
         return $schema->components([
             Section::make()->columns(2)->schema([
@@ -71,13 +72,17 @@ class OfferForm
                     // A new service is bookable right away: every active staff member offers it unless changed.
                     ->default(fn () => StaffMember::query()->where('is_active', true)->pluck('id')->all()),
             ]),
-            Section::make(__('offers.sections.package'))->columns(2)->visible($package)->schema([
-                TextInput::make('session_count')->label(__('offers.fields.session_count'))->required()->integer()->minValue(1)->maxValue(100),
-                TextInput::make('validity_days')->label(__('offers.fields.validity_days'))->suffix(__('page.days'))
-                    ->required()->integer()->minValue(1)->maxValue(730)->default(90),
-                Select::make('packageServices')->label(__('offers.fields.package_services'))->multiple()->preload()->required()->columnSpanFull()
-                    ->relationship('packageServices', 'name', fn (Builder $query) => $query->where('type', OfferType::Service->value)),
-            ]),
+            Section::make(fn (Get $get) => $membership($get) ? __('offers.sections.membership') : __('offers.sections.package'))->columns(2)
+                ->visible(fn (Get $get) => $package($get) || $membership($get))->schema([
+                    // A membership counts sessions per month; empty = unlimited.
+                    TextInput::make('session_count')->integer()->minValue(1)->maxValue(100)->required($package)
+                        ->label(fn (Get $get) => $membership($get) ? __('offers.fields.sessions_per_month') : __('offers.fields.session_count'))
+                        ->helperText(fn (Get $get) => $membership($get) ? __('offers.help.sessions_per_month') : null),
+                    TextInput::make('validity_days')->label(__('offers.fields.validity_days'))->suffix(__('page.days'))
+                        ->required()->integer()->minValue(1)->maxValue(730)->default(90)->visible($package),
+                    Select::make('packageServices')->label(__('offers.fields.package_services'))->multiple()->preload()->required()->columnSpanFull()
+                        ->relationship('packageServices', 'name', fn (Builder $query) => $query->where('type', OfferType::Service->value)),
+                ]),
             Section::make(__('offers.sections.file'))->visible(fn (Get $get) => $get('type') === OfferType::Digital->value)->schema([
                 FileUpload::make('file_path')->label(__('offers.fields.file'))->required()
                     ->disk(fn () => config('bukla.digital_disk'))->visibility('private')

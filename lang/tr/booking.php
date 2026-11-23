@@ -33,9 +33,12 @@ return [
         'slot_lost' => 'Bu saat sen öderken doldu. Ödemen iade edildi; kartına birkaç gün içinde yansır.',
         'purchased' => 'Ödemen alındı.',
         'package_ready' => 'Paketin hazır: :sessions seans, :date tarihine kadar kullanabilirsin.',
+        'membership_ready' => 'Üyeliğin :from – :date arasında geçerli.',
     ],
     'package' => [
         'intro' => 'Bu hizmet için paketinde seansın var: :package.',
+        'intro_membership' => 'Bu hizmet üyeliğine dahil: :package.',
+        'use_unlimited' => 'Üyeliğinle al',
         'use' => 'Paketinden kullan (:left seans kaldı)',
         'pay_instead' => 'Paketi kullanmadan öde',
         'skip' => 'Paketi kullanmadan randevu al',

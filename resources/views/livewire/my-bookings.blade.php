@@ -35,7 +35,7 @@
             <button type="button" class="bk-btn bk-btn-ghost bk-btn-sm" wire:click="changePhone">{{ __('otp.change_phone') }}</button>
         </div>
 
-        @if ($upcoming->isEmpty() && $packages->isEmpty() && $files->isEmpty() && $past->isEmpty())
+        @if ($upcoming->isEmpty() && $packages->isEmpty() && $memberships->isEmpty() && $files->isEmpty() && $past->isEmpty())
             <p class="body m-0 text-ink-muted">{{ __('my_bookings.empty') }}</p>
         @endif
 
@@ -84,6 +84,19 @@
                             </div>
                         @endif
                     </article>
+                @endforeach
+            </section>
+        @endif
+
+        @if ($memberships->isNotEmpty())
+            <section class="flex flex-col gap-2">
+                <h2 class="heading m-0">{{ __('my_bookings.memberships') }}</h2>
+                @foreach ($memberships as $period)
+                    <div class="flex flex-col rounded-lg border border-line bg-surface-raised p-4" wire:key="m-{{ $period->id }}">
+                        <p class="body m-0 font-semibold">{{ $period->offer->name }}</p>
+                        <p class="body m-0">{{ $period->remaining() === null ? __('my_bookings.unlimited') : __('my_bookings.sessions_left', ['left' => $period->remaining(), 'total' => $period->sessions_total]) }}</p>
+                        <p class="small m-0 text-ink-muted">{{ __('my_bookings.membership_until', ['date' => $period->expires_at->setTimezone($tz)->locale(app()->getLocale())->translatedFormat('j F Y')]) }}</p>
+                    </div>
                 @endforeach
             </section>
         @endif

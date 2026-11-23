@@ -23,6 +23,7 @@ return [
         'title' => 'Paketler',
         'model' => 'Paket',
         'empty' => 'Tanımlı paket yok.',
+        'unlimited' => 'Sınırsız',
         'grant_submit' => 'Tanımla',
         'name' => 'Paket',
         'left' => 'Kalan seans',

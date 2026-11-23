@@ -96,8 +96,8 @@
         @endif
 
         @if ($offer && $step === 'use_package' && $offeredPackage)
-            <p class="body m-0">{{ __('booking.package.intro', ['package' => $offeredPackage->offer->name]) }}</p>
-            <x-bukla.button block wire:click="usePackage" wire:loading.attr="disabled">{{ __('booking.package.use', ['left' => $offeredPackage->remaining()]) }}</x-bukla.button>
+            <p class="body m-0">{{ __($offeredPackage->isMembership() ? 'booking.package.intro_membership' : 'booking.package.intro', ['package' => $offeredPackage->offer->name]) }}</p>
+            <x-bukla.button block wire:click="usePackage" wire:loading.attr="disabled">{{ $offeredPackage->remaining() === null ? __('booking.package.use_unlimited') : __('booking.package.use', ['left' => $offeredPackage->remaining()]) }}</x-bukla.button>
             <x-bukla.button variant="secondary" block wire:click="skipPackage">{{ $amountNow && ! $amountNow->isZero() ? __('booking.package.pay_instead') : __('booking.package.skip') }}</x-bukla.button>
         @endif
 

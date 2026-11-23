@@ -212,7 +212,7 @@ class MyBookings extends Component
 
     public function render(): View
     {
-        $data = ['upcoming' => collect(), 'past' => collect(), 'packages' => collect(), 'files' => collect(), 'rescheduling' => null];
+        $data = ['upcoming' => collect(), 'past' => collect(), 'packages' => collect(), 'memberships' => collect(), 'files' => collect(), 'rescheduling' => null];
 
         if ($this->step === 'list' && $this->phoneVerified()) {
             $ids = $this->customerIds();
@@ -221,8 +221,10 @@ class MyBookings extends Component
             $data['upcoming'] = $mine()->where('status', AppointmentStatus::Confirmed)->where('starts_at', '>', now())->orderBy('starts_at')->get();
             $data['past'] = $mine()->where(fn (Builder $q) => $q->where('starts_at', '<=', now())->orWhere('status', AppointmentStatus::Cancelled))
                 ->orderByDesc('starts_at')->limit(10)->get();
-            $data['packages'] = CustomerPackage::query()->with('offer')->whereIn('customer_id', $ids)
+            $data['packages'] = CustomerPackage::query()->with('offer')->whereIn('customer_id', $ids)->whereNull('starts_at')
                 ->where('expires_at', '>', now())->orderBy('expires_at')->get();
+            $data['memberships'] = CustomerPackage::query()->with('offer')->whereIn('customer_id', $ids)
+                ->currentMemberships(CarbonImmutable::now())->orderBy('expires_at')->get();
             $data['files'] = Order::query()->with('offer')->whereIn('customer_id', $ids)
                 ->whereIn('status', [OrderStatus::Paid, OrderStatus::PartiallyRefunded])
                 ->whereHas('offer', fn (Builder $q) => $q->where('type', OfferType::Digital))->latest('paid_at')->get();

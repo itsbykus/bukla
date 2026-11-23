@@ -489,8 +489,12 @@ class BookingSheet extends Component
     {
         $offer = $order->offer;
         $note = null;
+        $balance = CustomerPackage::query()->where('order_id', $order->id)->first();
+        if ($offer->type === OfferType::Membership && $balance) {
+            $format = fn ($at) => $at->setTimezone($this->tenant->timezone)->locale(app()->getLocale())->translatedFormat('j F Y');
+            $note = __('booking.result.membership_ready', ['from' => $format($balance->starts_at), 'date' => $format($balance->expires_at)]);
+        }
         if ($offer->type === OfferType::Package) {
-            $balance = CustomerPackage::query()->where('order_id', $order->id)->first();
             $note = $balance ? __('booking.result.package_ready', [
                 'sessions' => $balance->sessions_total,
                 'date' => $balance->expires_at->setTimezone($this->tenant->timezone)->locale(app()->getLocale())->translatedFormat('j F Y'),

@@ -42,7 +42,7 @@ class PackagesRelationManager extends RelationManager
             ->columns([
                 TextColumn::make('offer.name')->label(__('customers.packages.name')),
                 TextColumn::make('sessions')->label(__('customers.packages.left'))
-                    ->state(fn (CustomerPackage $record) => "{$record->remaining()}/{$record->sessions_total}"),
+                    ->state(fn (CustomerPackage $record) => $record->remaining() === null ? __('customers.packages.unlimited') : "{$record->remaining()}/{$record->sessions_total}"),
                 TextColumn::make('expires_at')->label(__('customers.packages.expires'))
                     ->formatStateUsing(fn ($state) => $state->setTimezone($tz)->format('d.m.Y')),
                 TextColumn::make('source')->label(__('customers.packages.source'))
