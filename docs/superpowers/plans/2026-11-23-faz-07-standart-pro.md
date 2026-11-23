@@ -45,6 +45,7 @@
   - Yeni dönem, aynı müşteri ve teklifin son döneminin bittiği andan başlar. Son dönem bitmişse ödeme anından başlar. Dönemler çakışmaz.
   - Yenileme linki dönem bitmeden `config('memberships.renewal_notice_days')` = **3** gün önce bir kez gider. Müşteri "Randevularım"dan yenileme hatırlatmasını durdurabilir.
   - Otomatik kart çekimi bu fazda yok. iyzico pazaryerinde tekrarlı çekim doğrulanınca eklenir (spec §17).
+  - iyzico belgeleri (2026-11-23 okundu): "Abonelik ve kart saklama eklentileri birbirinden bağımsız çalışır ve aynı anda kullanılamaz." Platform hesabı Bukla aboneliği için Abonelik eklentisini kullandığı için müşteri kartı saklanamaz. Kayıtlı kartla çekimin (`POST /payment/auth`, `cardUserKey` + `cardToken`) pazaryeri alanlarıyla çalıştığı belgelerde yazmıyor; Non-3DS hesapta ayrıca açtırılmalı.
 - **Ödeme linki:**
   - `/{slug}/ode/{offer}?c={customerId}&expires=…&signature=…` (Laravel imzalı URL). Geçerlilik `config('payments.link_ttl_days')` = **7** gün.
   - Yalnızca paket, dijital dosya ve üyelik için. Randevu hizmeti saat seçimi ister, linkle satılmaz.
@@ -63,7 +64,7 @@
   - Sertifika sorgusu (Caddy on-demand TLS "ask"): `GET /internal/tls-izni?domain=…`. Doğrulanmış ve paketi uygun alan adına ya da aktif bir kiracının `{slug}.{app_domain}` adresine 200 döner, diğerlerine 404. Yalnızca `config('bukla.tls_ask_ips')` (varsayılan `127.0.0.1`, `::1`) adreslerinden çağrılabilir, diğerlerine 403.
   - Proxy kurulumu Faz 9'dadır.
 - **Kendi iyzico hesabı [spec §10]:**
-  - API anahtarı ve gizli anahtar `tenant_payment_accounts` tablosunda şifreli tutulur. Kaydederken iyzico'ya bir doğrulama çağrısı yapılır (`POST /payment/bin/check`, kart numarası ilk 6 hanesi `554960`). Başarısızsa kaydedilmez, hata metni gösterilmez, yalnızca "Anahtarlar doğrulanamadı" denir.
+  - API anahtarı ve gizli anahtar `tenant_payment_accounts` tablosunda şifreli tutulur. Kaydederken iyzico'ya bir doğrulama çağrısı yapılır (`POST /payment/bin/check`, `binNumber` 8 hane: `55287900`, iyzico test kartının ilk 8 hanesi). Başarısızsa kaydedilmez, hata metni gösterilmez, yalnızca "Anahtarlar doğrulanamadı" denir.
   - Hesap bağlı ve paket uygunsa yeni siparişler `provider_account = own` olur. Sipariş kendi açıldığı hesapla kapanır, iade edilir ve kontrol edilir. Paket sonradan düşse de eski sipariş kendi hesabında kalır.
   - Kendi hesaptaki siparişte pazaryeri alanları (`subMerchantKey`, `subMerchantPrice`) gönderilmez, `payout_status = direct` olur, aktarım onayı yapılmaz. Kazançlar'da "Hesaba geçecek" ve "Aktarıldı" dışında kalır, "Bu ay kazanç"a girer. Ön muhasebede kesinti 0 ise `platform_fee` kaydı düşülmez.
   - Kendi hesapta iyzico webhook'u kullanılmaz. Sonuç ödeme dönüşünden ve mevcut `ReconcilePendingOrders` işinden gelir.

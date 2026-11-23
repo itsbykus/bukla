@@ -38,6 +38,7 @@
 ## Notlar / yarım kalanlar
 
 - Faz 3 açık iş: iyzico sandbox doğrulaması yapılmadı (anahtar yok). Doğrulanacaklar: form sonucunda paymentTransactionId, reddedilen kartın yanıt biçimi, onaylanmış kalemin iadesi, iyziCommissionFee birimi, abonelik eklentisi + fiyat planı fiyat biçimi + abonelik yanıt biçimi, aynı üründe paket değiştirme, yeniden denemenin aynı orderReferenceCode'u kullanması, iyzico form JS'inin pencere içinde çalışması.
+- iyzico belgeleri (2026-11-23, docs.iyzico.com): Abonelik ve Kart Saklama aynı hesapta birlikte kullanılamaz; bu yüzden üyelikler aylık yenileme linkiyle tahsil edilir (Faz 7). iyzico'ya sorulacak: pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı çekim mümkün mü, ayrı bir hesapla mı? Sandbox'ta doğrulanacak: pazaryeri olmayan (esnafın kendi) hesapta ödeme formunda sepet kalemi alanları, BIN sorgusunun yanlış anahtara verdiği hata biçimi.
 - Faz 3 ertelenen küçükler: ledger'daki "minor (deferred)" satırları (M1, M2, M4, M5, M7, M8, M10).
 - Karar bekleyen: küçük kaporalarda Profesyonel paketin %3 kesintisi iyzico ücretinin (~%2,99 + ₺0,25) altında kalabilir.
 - Faz 4 sonrası inceleme (2026-11-23): 1 (proxy) ve 2 (paket geçerliliği randevu gününe göre) düzeltildi (49a0534, etiketten sonra). Açık: 3 (tür → özellik eşlemesi üç yerde, Faz 7'de birleştir), 4 (erteleme bozuk tarihle 500).
