@@ -17,6 +17,7 @@ return [
         'bio' => 'Hakkında',
         'address' => 'Adres',
         'map_url' => 'Harita linki',
+        'meeting_url' => 'Online görüşme linkin',
         'whatsapp' => 'WhatsApp numaran',
         'theme_color' => 'Sayfa rengi',
         'link_label' => 'Başlık',
@@ -33,6 +34,7 @@ return [
         'reschedule_max' => 'En fazla erteleme',
     ],
     'help' => [
+        'meeting_url' => 'Zoom, Meet ya da başka bir sabit görüşme linki. Online randevularda müşterine gösterilir. Google Takvim bağlıysa her randevuya ayrı Meet linki açılır.',
         'max_open_per_phone' => 'Aynı telefonla tutulabilecek ileri tarihli randevu sayısı.',
         'attempts_per_hour' => 'Sahte randevu yağmuruna karşı. Aynı internet bağlantısından gelen denemeler sayılır.',
         'cancel_notice_hours' => 'Randevudan bu kadar saat öncesine kadar iptal ücretsiz. Sonra iptal eden müşteriye ödemesi iade edilmez, paket seansı geri yüklenmez.',

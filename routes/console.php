@@ -2,6 +2,7 @@
 
 use App\Billing\EnforceSubscriptions;
 use App\Billing\SyncPlanPrices;
+use App\Google\SyncBusyBlocks;
 use App\Memberships\SendRenewalReminders;
 use App\Messaging\SendDueReminders;
 use App\Payments\ApproveDuePayouts;
@@ -25,6 +26,9 @@ Schedule::call(fn () => app(ApproveDuePayouts::class)->handle())
 Schedule::call(fn () => app(EnforceSubscriptions::class)->handle())
     ->name('enforce-subscriptions')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 
+// Google Calendar (Faz 7): busy times of connected staff calendars.
+Schedule::call(fn () => app(SyncBusyBlocks::class)->all())
+    ->name('sync-google-busy')->everyTenMinutes()->withoutOverlapping();
 // Memberships (Faz 7): one renewal link before a month ends.
 Schedule::call(fn () => app(SendRenewalReminders::class)->handle())
     ->name('send-renewal-reminders')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();

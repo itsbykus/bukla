@@ -48,6 +48,9 @@
                     <article class="flex flex-col gap-2 rounded-lg border border-line bg-surface-raised p-4" wire:key="a-{{ $appointment->id }}">
                         <p class="body m-0 font-semibold">{{ $appointment->offer->name }}</p>
                         <p class="body m-0">{{ $local->translatedFormat('j F l') }}, {{ $local->format('H.i') }} · {{ $appointment->staffMember->name }}</p>
+                        @if ($appointment->meetingUrl())
+                            <a href="{{ $appointment->meetingUrl() }}" target="_blank" rel="noopener" class="body break-all">{{ __('my_bookings.join_meeting') }}</a>
+                        @endif
                         <p class="small m-0 text-ink-muted">
                             @if (now()->lte($appointment->cancellationDeadline()))
                                 {{ __('my_bookings.free_until', ['when' => $deadline->translatedFormat('j F').' '.$deadline->format('H.i')]) }}

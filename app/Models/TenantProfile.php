@@ -18,7 +18,7 @@ class TenantProfile extends Model
 
     protected $fillable = [
         'headline', 'bio', 'avatar_path', 'cover_path', 'theme_color', 'address', 'map_url',
-        'whatsapp_phone', 'socials', 'links', 'testimonials',
+        'whatsapp_phone', 'socials', 'links', 'testimonials', 'meeting_url',
     ];
 
     protected function casts(): array

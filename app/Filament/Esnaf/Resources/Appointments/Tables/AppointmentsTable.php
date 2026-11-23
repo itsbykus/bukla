@@ -45,6 +45,9 @@ class AppointmentsTable
                     }),
                 TextColumn::make('payment')->label(__('appointments.fields.payment'))
                     ->state(fn (Appointment $record) => self::paymentLabel($record)),
+                TextColumn::make('meeting')->label(__('appointments.fields.meeting'))
+                    ->state(fn (Appointment $record) => $record->meetingUrl() ? __('appointments.join') : null)
+                    ->url(fn (Appointment $record) => $record->meetingUrl(), shouldOpenInNewTab: true)->placeholder('—'),
             ])
             ->filters([
                 Filter::make('upcoming')->label(__('appointments.filters.upcoming'))->default()

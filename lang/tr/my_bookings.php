@@ -16,6 +16,7 @@ return [
     'reschedule' => 'Ertele',
     'sessions_left' => ':left/:total seans kaldı',
     'memberships' => 'Üyeliklerim',
+    'join_meeting' => 'Görüşmeye katıl',
     'unlimited' => 'Sınırsız',
     'membership_until' => 'Bu dönem :date tarihinde bitiyor',
     'stop_renewal' => 'Yenileme hatırlatmasını durdur',

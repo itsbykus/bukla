@@ -69,4 +69,14 @@ class Appointment extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+
+    /** The online meeting: the Meet link Google opened for it, else the esnaf's fixed link; none for in-person. */
+    public function meetingUrl(): ?string
+    {
+        if ($this->location !== LocationMode::Online) {
+            return null;
+        }
+
+        return $this->meeting_url ?? TenantProfile::query()->value('meeting_url');
+    }
 }

@@ -7,6 +7,7 @@ return [
         'customer' => 'Kimin için',
     ],
     'fields' => [
+        'meeting' => 'Görüşme',
         'offer' => 'Hizmet',
         'staff' => 'Kimde',
         'anyone' => 'Farketmez',
@@ -53,4 +54,5 @@ return [
         'time_taken' => 'Bu saat dolu. Başka bir saat seç.',
         'phone' => 'Telefon numarasını kontrol et. Örnek: 0532 123 45 67',
     ],
+    'join' => 'Linki aç',
 ];

@@ -20,6 +20,23 @@ class GoogleConnection extends Model
         return ['refresh_token' => 'encrypted', 'last_synced_at' => 'immutable_datetime'];
     }
 
+    protected static function booted(): void
+    {
+        // Gone from our side: stale busy times must not keep slots closed, and old events are no longer ours to move.
+        static::deleted(function (GoogleConnection $connection) {
+            ExternalBusyBlock::query()->where('staff_member_id', $connection->staff_member_id)->delete();
+            Appointment::query()->where('staff_member_id', $connection->staff_member_id)->whereNotNull('google_event_id')
+                ->update(['google_event_id' => null]);
+        });
+    }
+
+    /** Google refused the token (access withdrawn): disconnected, and its busy times dropped. */
+    public function markRevoked(): void
+    {
+        $this->update(['status' => 'disconnected', 'last_error' => 'revoked']);
+        ExternalBusyBlock::query()->where('staff_member_id', $this->staff_member_id)->delete();
+    }
+
     public function staffMember(): BelongsTo
     {
         return $this->belongsTo(StaffMember::class);

@@ -59,7 +59,7 @@ class EditPage extends Page
         $profile = TenantProfile::query()->firstOrNew([], ['headline' => $tenant->name]);
 
         $this->form->fill([
-            ...$profile->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone', 'theme_color']),
+            ...$profile->only(['headline', 'bio', 'address', 'map_url', 'meeting_url', 'whatsapp_phone', 'theme_color']),
             'socials' => array_merge(array_fill_keys(['instagram', 'tiktok', 'youtube', 'facebook', 'website'], null), $profile->socials ?? []),
             'links' => $profile->links ?? [],
             'testimonials' => $profile->testimonials ?? [],
@@ -81,6 +81,7 @@ class EditPage extends Page
                 Textarea::make('bio')->label(__('page.fields.bio'))->rows(4)->maxLength(1000)->columnSpanFull(),
                 TextInput::make('address')->label(__('page.fields.address'))->maxLength(200),
                 TextInput::make('map_url')->label(__('page.fields.map_url'))->maxLength(500)->rule($httpUrl),
+                TextInput::make('meeting_url')->label(__('page.fields.meeting_url'))->helperText(__('page.help.meeting_url'))->maxLength(500)->rule($httpUrl),
                 TextInput::make('whatsapp_phone')->label(__('page.fields.whatsapp'))->tel()
                     ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
                         if (filled($value) && PhoneNumber::normalize((string) $value) === null) {
@@ -159,7 +160,7 @@ class EditPage extends Page
 
         $profile = TenantProfile::query()->firstOrNew();
         $profile->fill([
-            ...collect($data)->only(['headline', 'bio', 'address', 'map_url', 'whatsapp_phone', 'theme_color'])->all(),
+            ...collect($data)->only(['headline', 'bio', 'address', 'map_url', 'meeting_url', 'whatsapp_phone', 'theme_color'])->all(),
             'socials' => array_filter($data['socials'] ?? []),
             'links' => array_values($data['links'] ?? []),
             'testimonials' => array_values($data['testimonials'] ?? []),

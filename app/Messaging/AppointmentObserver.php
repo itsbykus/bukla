@@ -3,8 +3,10 @@
 namespace App\Messaging;
 
 use App\Enums\AppointmentStatus;
+use App\Google\SyncAppointmentEvent;
 use App\Models\Appointment;
 use App\Models\CustomerPackage;
+use App\Models\GoogleConnection;
 use App\Models\Tenant;
 use App\Panel\PanelNotifier;
 
@@ -19,6 +21,7 @@ final class AppointmentObserver
 
     public function created(Appointment $appointment): void
     {
+        self::syncCalendar($appointment, $appointment->status === AppointmentStatus::Confirmed);
         if ($appointment->status === AppointmentStatus::Confirmed) {
             $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
             PanelNotifier::appointmentConfirmed($appointment);
@@ -27,6 +30,8 @@ final class AppointmentObserver
 
     public function updated(Appointment $appointment): void
     {
+        self::syncCalendar($appointment, $appointment->wasChanged('status')
+            || ($appointment->status === AppointmentStatus::Confirmed && $appointment->wasChanged(['starts_at', 'staff_member_id'])));
         if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Confirmed) {
             $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
             PanelNotifier::appointmentConfirmed($appointment);
@@ -41,6 +46,14 @@ final class AppointmentObserver
         if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Cancelled
             && in_array($appointment->cancellation_reason, self::TOLD_REASONS, true)) {
             $this->send(MessageKind::Cancelled, $appointment, "cancelled:{$appointment->id}", withLink: false);
+        }
+    }
+
+    /** Google Calendar (Faz 7): only for staff with a connected calendar. */
+    private static function syncCalendar(Appointment $appointment, bool $changed): void
+    {
+        if ($changed && GoogleConnection::query()->where('staff_member_id', $appointment->staff_member_id)->where('status', 'connected')->exists()) {
+            SyncAppointmentEvent::dispatch($appointment->id, (string) $appointment->tenant_id);
         }
     }
 

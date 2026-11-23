@@ -4,6 +4,7 @@ namespace App\Booking;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\ExternalBusyBlock;
 use App\Models\Offer;
 use App\Models\StaffMember;
 use App\Models\TimeOff;
@@ -126,6 +127,15 @@ final class AvailabilityService
             ->groupBy('staff_member_id')
             ->map(fn ($rows) => $rows->map(fn ($o) => [$o->starts_at, $o->ends_at])->all())
             ->all();
+
+        // Busy times from a connected Google Calendar count like time off (Faz 7).
+        ExternalBusyBlock::query()
+            ->whereIn('staff_member_id', $staffIds)
+            ->where('starts_at', '<', $to)->where('ends_at', '>', $from)
+            ->get(['staff_member_id', 'starts_at', 'ends_at'])
+            ->each(function (ExternalBusyBlock $block) use (&$off) {
+                $off[$block->staff_member_id][] = [$block->starts_at, $block->ends_at];
+            });
 
         return [$busy, $off];
     }
