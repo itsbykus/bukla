@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use InvalidArgumentException;
 
 /** Anything a tenant sells: services (Faz 2), session packages and digital files (Faz 4). Memberships come in Faz 7. */
 class Offer extends Model
@@ -30,6 +31,25 @@ class Offer extends Model
     protected $attributes = [
         'type' => 'service', 'buffer_minutes' => 0, 'payment_mode' => 'unpaid', 'is_active' => true, 'sort' => 0,
     ];
+
+    protected static function booted(): void
+    {
+        // A file offer may only point into its own tenant's folder (the path comes from the browser).
+        $guard = function (Offer $offer): void {
+            if ($offer->file_path !== null && ! self::ownsFilePath((string) $offer->tenant_id, $offer->file_path)) {
+                throw new InvalidArgumentException('A digital file must live in the tenant\'s own folder.');
+            }
+        };
+        static::creating($guard); // after BelongsToTenant filled tenant_id
+        static::updating($guard);
+    }
+
+    /** "digital/{tenant}/name.pdf": the tenant's folder, no way out of it. */
+    public static function ownsFilePath(string $tenantId, string $path): bool
+    {
+        return $tenantId !== '' && str_starts_with($path, "digital/{$tenantId}/")
+            && ! str_contains($path, '..') && ! str_contains($path, '\\') && ! str_contains($path, "\0");
+    }
 
     protected function casts(): array
     {

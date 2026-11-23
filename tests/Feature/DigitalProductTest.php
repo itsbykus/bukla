@@ -1,5 +1,6 @@
 <?php
 
+use App\Customers\PhoneVerification;
 use App\Filament\Esnaf\Resources\Offers\Pages\CreateOffer;
 use App\Livewire\BookingSheet;
 use App\Mail\DigitalDelivery;
@@ -10,6 +11,7 @@ use App\Payments\RefundOrder;
 use App\Tenancy\CurrentTenant;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -134,4 +136,30 @@ it('states the waiver of withdrawal for digital content', function () {
         ->assertSet('step', 'consent')
         ->assertSee(__('booking.consent.accept_digital'))
         ->assertSee('m.15');
+});
+
+// Security review: an order id in a shared or leaked URL must not hand out the file.
+it('shows the download link on the result page only to the verified buyer on this device', function () {
+    [$tenant, $offer] = digitalFixture();
+    $order = buyFile($tenant, $offer);
+    app()->forgetInstance(PhoneVerification::class); // a fresh device: no verified phone
+
+    $this->get("/{$tenant->slug}?odeme={$order->id}")
+        ->assertSee(__('booking.download_elsewhere'))->assertDontSee('/indir/', false);
+});
+
+// Security review: an esnaf must not point a file offer at another tenant's file.
+it('keeps digital files inside the tenant\'s own folder', function () {
+    [$tenant, $offer] = digitalFixture();
+    $order = buyFile($tenant, $offer);
+    Storage::disk(config('bukla.digital_disk'))->put('digital/other-tenant/secret.pdf', 'gizli');
+
+    expect(fn () => app(CurrentTenant::class)->run($tenant, fn () => $offer->update(['file_path' => 'digital/other-tenant/secret.pdf'])))
+        ->toThrow(InvalidArgumentException::class)
+        ->and(fn () => app(CurrentTenant::class)->run($tenant, fn () => $offer->update(['file_path' => "digital/{$tenant->id}/../other-tenant/secret.pdf"])))
+        ->toThrow(InvalidArgumentException::class);
+
+    // Even a row written around the model is not served.
+    DB::table('offers')->where('id', $offer->id)->update(['file_path' => 'digital/other-tenant/secret.pdf']);
+    $this->get(app(CurrentTenant::class)->run($tenant, fn () => $order->downloadUrl()))->assertNotFound();
 });

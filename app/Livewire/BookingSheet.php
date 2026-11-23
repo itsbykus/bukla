@@ -496,10 +496,12 @@ class BookingSheet extends Component
             ]) : null;
         }
 
+        // The result URL carries only the order id: the file link goes to the buyer's own device.
+        $isBuyer = app(PhoneVerification::class)->isVerified((string) $order->customer->phone);
         $this->summary = [
             'offer' => $offer->name,
-            'note' => $note,
-            'download' => $offer->type === OfferType::Digital ? $order->downloadUrl() : null,
+            'note' => $offer->type === OfferType::Digital && ! $isBuyer ? __('booking.download_elsewhere') : $note,
+            'download' => $offer->type === OfferType::Digital && $isBuyer ? $order->downloadUrl() : null,
         ];
         $this->step = 'done';
         $this->error = null;

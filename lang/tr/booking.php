@@ -46,6 +46,7 @@ return [
         'accept_digital' => 'Sözleşmeyi okudum. Dosyanın hemen teslim edilmesini ve cayma hakkımın kalkmasını onaylıyorum.',
     ],
     'download' => 'Dosyanı indir',
+    'download_elsewhere' => 'İndirme linkini e-postanda ve Randevularım sayfasında bulabilirsin.',
     'download_hint' => 'Link :hours saat geçerli. Sonra Randevularım sayfasından yeni link alabilirsin.',
     'errors' => [
         'pick_time' => 'Bir saat seç.',

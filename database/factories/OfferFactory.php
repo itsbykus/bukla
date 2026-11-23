@@ -6,6 +6,7 @@ use App\Enums\LocationMode;
 use App\Enums\OfferType;
 use App\Enums\PaymentMode;
 use App\Models\Offer;
+use App\Tenancy\CurrentTenant;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Offer> An unpaid, in-person 30-minute service. */
@@ -37,12 +38,13 @@ class OfferFactory extends Factory
         ]);
     }
 
-    /** A ₺250 PDF on the digital disk. */
+    /** A ₺250 PDF in the current tenant's folder on the digital disk. */
     public function digital(): static
     {
-        return $this->state([
+        return $this->state(fn () => [
             'type' => OfferType::Digital, 'name' => 'Beslenme Rehberi', 'price_minor' => 25000, 'payment_mode' => PaymentMode::Full,
-            'file_path' => 'digital/rehber.pdf', 'file_name' => 'Beslenme Rehberi.pdf', 'duration_minutes' => null, 'location_mode' => null,
+            'file_path' => 'digital/'.app(CurrentTenant::class)->id().'/rehber.pdf', 'file_name' => 'Beslenme Rehberi.pdf',
+            'duration_minutes' => null, 'location_mode' => null,
         ]);
     }
 }
