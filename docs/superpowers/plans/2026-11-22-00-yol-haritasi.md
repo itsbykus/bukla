@@ -89,6 +89,13 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Faz 7:** Esnafın elle gönderdiği ödeme linki (ödeme linki sayfasıyla, üyelik tahsilatıyla birlikte). Paket bakiyesi mesajı (WhatsApp, §9). Zil, kişinin tüm işletmelerinin bildirimlerini birlikte gösteriyor; birden çok işletmesi olan owner için işletmeye göre süz.
 - **Faz 9:** Sunucuda `php artisan bukla:vapid` bir kez çalıştırılır (`--force` olmadan), `VAPID_SUBJECT` sitenin https adresi ya da bir `mailto:` olur. Push bildiriminin ekranda göründüğü gerçek bir telefonda (Android Chrome ve "Ana Ekrana Ekle" ile kurulmuş iPhone) denenir. CI'da testlerden önce `npm run build` çalışır.
 
+## Faz 7'den sonraki fazlara devredilenler
+
+- **Faz 8:** Mesafeli satış ve ön bilgilendirme metni paket ve üyelikte de randevu dilinde; üyeliğin aylık yenilenmesine dair madde yok (avukat). Üyelik siparişleri Kazançlar'dan iade edilemiyor (yalnızca kullanılmamış paket ve dosya); önceden ödenmiş, henüz başlamamış ay için kural belirlenecek.
+- **Faz 9:** `SESSION_DOMAIN` boş kalmalı (host'a özel çerez), yoksa kendi alan adındaki sayfada Livewire 419 verir. Caddy on-demand TLS `ask` adresi `/internal/tls-izni`, `BUKLA_TLS_ASK_IPS` proxy'nin adresi, `BUKLA_CUSTOM_DOMAIN_TARGET` CNAME hedefi. `GOOGLE_DRIVER=google` + OAuth istemcisi; ilk denemede `php artisan bukla:google-smoke {slug}`. Gerçek bir alan adıyla TXT doğrulaması ve sertifika denemesi.
+- **Sonra (küçük):** Randevu başka personele taşınınca Google etkinliği eski personelin takviminde kalıyor. Paneldeki "Görüşme" sütunu bağlantı gibi görünmüyor.
+- **iyzico'ya sorulacak:** Pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı tekrarlı çekim. Olursa üyelik yenilemesi linkten otomatik çekime geçer.
+
 ## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
 
 - Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.

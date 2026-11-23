@@ -4,13 +4,13 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 7: Standart/Pro özellikleri
-- **Faz durumu:** Faz 7 planı yazıldı (kullanıcı onayı 2026-11-23: "devam"; üyelik kararı: aylık yenileme linki). Plan incelemesi ve uygulama yöntemi seçimi bekleniyor.
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-23-faz-07-standart-pro.md
-- **Son tamamlanan görev:** Faz 6 Task 9 (faz kapısı)
-- **Sıradaki adım:** Faz 7 Task 1 (plan onayından sonra)
+- **Aktif faz:** Faz 8: KVKK, yasal ve güvenlik (onay bekliyor)
+- **Faz durumu:** Faz 7 tamamlandı (2026-11-24, etiket faz-07-tamam). Faz 8 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
+- **Aktif plan dosyası:** yok (Faz 8 planı yazılacak)
+- **Son tamamlanan görev:** Faz 7 Task 10 (faz kapısı)
+- **Sıradaki adım:** Kullanıcı onayı → Faz 8 planı
 - **Son commit:** `git log -1` (faz-06-tamam)
-- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
+- **Uygulama yöntemi:** Native (Faz 7), ledger: .superpowers/sdd/2026-11-23-faz-07-standart-pro/progress.md
 
 ## Fazlar
 
@@ -22,8 +22,8 @@
 | 4 Müşteri akışı | tamamlandı | faz-04-tamam |
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
 | 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
-| 7 Standart/Pro özellikleri | plan yazıldı | — |
-| 8 KVKK, yasal, güvenlik | bekliyor | — |
+| 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
+| 8 KVKK, yasal, güvenlik | onay bekliyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
@@ -33,7 +33,9 @@
 - [ ] iyzico pazaryeri başvurusu ve sorular (bireysel alt üye, tekrarlı çekim, oranlar)
 - [ ] iyzico sandbox hesabı + IYZICO_API_KEY / IYZICO_SECRET_KEY / IYZICO_MERCHANT_ID anahtarlar.env'ye (Faz 3 Task 11 için; pazaryeri + Abonelik eklentisi açık olmalı)
 - [ ] Marka adı + alan adı
-- [ ] Avukat: yasal metin şablonları (Faz 8 öncesi)
+- [ ] Avukat: yasal metin şablonları (Faz 8 öncesi); üyelik (aylık yenilenen) için sözleşme maddesi de
+- [ ] Google Cloud: OAuth istemcisi (yönlendirme adresi `/panel/google/donus`), takvim kapsamları için Google uygulama doğrulaması (hassas kapsam, haftalar sürebilir). Anahtarlar.env'ye: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
+- [ ] iyzico'ya sor: pazaryerinde kayıtlı kartla alt üye kırılımlı tekrarlı çekim (üyelik otomatik tahsilatı için)
 
 ## Notlar / yarım kalanlar
 
@@ -48,6 +50,8 @@
 - Faz 5 açık iş: Meta doğrulaması yapılmadı (uygulama yok). Doğrulanacaklar `bukla:whatsapp-smoke` çıktısında listeli: coexistence olayında phone_number_id, güncel Graph sürümü, şablon gövdesinde URL, "şablon zaten var" hata kodu, bağlantıyı koparan hata kodları, account_update olay adları.
 - Faz 5 ertelenen küçükler: ledger'daki "Final: minor (deferred)" satırları (hatırlatma penceresinde alınan randevuya hemen hatırlatma, EN şablon metinleri yok, webhook istek sınırı, superadmin sütunu satır başına sorgu).
 
+- Faz 7 açık iş: Google Takvim (gerçek API), kendi alan adında gerçek DNS + sertifika, esnafın gerçek iyzico anahtarları denenmedi; hepsi sahte sürücülerle ve testlerle doğrulandı. Ayrıntı: yol haritasında "Faz 7'den sonraki fazlara devredilenler".
+- Faz 7 yerel not: deneme verisi: kadirberber'de üyelik ("Aylık sınırsız kesim") ve doğrulanmış sayılan `kadirberber.example.com`; ayse-guzellik Profesyonel'e alındı, sahte kendi iyzico hesabı ve sahte Google bağlantısı var.
 - Faz 6 açık iş: push bildiriminin ekranda görünmesi otomasyon tarayıcısında denenemedi (headless Chromium FCM almıyor). Sunucu tarafı denendi: abonelik kaydı, FCM'e gönderim, süresi dolmuş aboneliğin silinmesi. Gerçek telefonda denenecek (Faz 9).
 - Faz 6 yerel not: Windows PHP'de `OPENSSL_CONF` tanımlı değil; VAPID ve push şifrelemesi için testler bu değişkenle çalışır (CLAUDE.md'de). Yerelde VAPID anahtarları üretildi (`.env`).
 - Faz 6 yerel not: deneme verisine personel hesabı eklendi: `mehmet@example.test` / `deneme-1234` (kadirberber, personel). Yeni deneme işletmeleri: `ayse-guzellik`, `deneme-studyo` (giriş `ayse@example.test` / `deneme-1234-x`).

@@ -127,16 +127,16 @@ lang/tr/{domains,memberships,google}.php
   - `Offer::scopeSellable(Builder $q, Tenant $tenant)` — aktif ve türünün özelliği pakette açık olan teklifler. Mağaza, satın alma ve ödeme linki bunu kullanır.
   - `ApplyPlanLimits::handle(Tenant $tenant): int` — fazla aktif personeli pasife alır, pasife alınan sayıyı döner. `Tenant::changePlan()` kaydettikten sonra çağırır.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('deactivates staff above the new limit, owner first kept')`: Profesyonel, 3 aktif personel (biri sahibin) → `changePlan('baslangic')` → yalnızca sahibin personeli aktif, `ApplyPlanLimits` 2 döner, hiçbir satır silinmez.
   - `it('keeps the future appointments of deactivated staff')`: pasife alınan personelin yarınki randevusu `confirmed` kalır; `AvailabilityService::slots` o personel için boş döner.
   - `it('does not reactivate staff on upgrade')`
   - `it('hides membership offers and shows the branding after a downgrade')`: Standart → Başlangıç; mağazada üyelik kartı yok, sayfada "bukla ile oluşturuldu" var. Profesyonel'de ikisi de tersi.
   - `it('maps every offer type to one feature')`: `OfferType::cases()` için `feature()` beklenen eşleme.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PlanDowngradeTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — `ApplyPlanLimits` pasife alma işini tek UPDATE ile yapar; personel sınırı tetikleyicisi yalnızca aktifleşmeyi engellediği için pasife alma serbesttir. Üç eşleme yeri `OfferType::feature()` ve `Offer::sellable()` kullanacak şekilde değişir.
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: paket düşürme kuralları, teklif türü → özellik tek yerde"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PlanDowngradeTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — `ApplyPlanLimits` pasife alma işini tek UPDATE ile yapar; personel sınırı tetikleyicisi yalnızca aktifleşmeyi engellediği için pasife alma serbesttir. Üç eşleme yeri `OfferType::feature()` ve `Offer::sellable()` kullanacak şekilde değişir.
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: paket düşürme kuralları, teklif türü → özellik tek yerde"`
 
 ---
 
@@ -155,17 +155,17 @@ lang/tr/{domains,memberships,google}.php
   - `CustomerPackage::isMembership(): bool`, `CustomerPackage::scopeCurrentMemberships(Builder $q, CarbonImmutable $at)`.
   - `CustomerPackage::scopeUsableFor` artık `starts_at` boş ya da `<= $at` şartını ve sınırsız bakiyeyi (`sessions_total IS NULL`) kapsar.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('sells a membership and books covered services from it')`: Standart esnaf, ₺1.500 "Aylık sınırsız kesim" (sınırsız, "Saç kesimi"ni kapsar) → mağazada "Abone ol" → ödeme → `customer_packages` satırı: `starts_at` = ödeme anı, `expires_at` = +1 ay, `sessions_total` null. Aynı müşteri "Saç kesimi" randevusunu ödemesiz alır, `customer_package_id` dolu; kapsamadığı hizmette bakiye kullanılmaz.
   - `it('chains renewal periods without overlap')`: 10 Ocak'ta ödenen dönem 10 Şubat'ta biter. 5 Şubat'ta iki kez yenileme ödenir → dönemler 10 Şubat–10 Mart ve 10 Mart–10 Nisan. 20 Nisan'da ödenen yenileme 20 Nisan'da başlar.
   - `it('does not use a period before it starts')`: 10 Şubat'tan önceki bir randevu ikinci dönemden düşmez.
   - `it('counts sessions per period when the membership is limited')`: dönem başı 4 seans; 5. randevu bakiyeden düşmez, normal ödemeye gider.
   - `it('refuses a membership offer on Başlangıç')`: form türü göstermez; `Offer::sellable` dışında kalır.
   - `it('lists active memberships on Randevularım')`: ad, dönem sonu, kalan seans ya da "Sınırsız".
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/MembershipTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — Teklif formunda paketin "kapsanan hizmetler" alanı (`package_services`) üyelikte de görünür ve zorunludur; seans alanı üyelikte boş bırakılabilir ("Sınırsız"). `FulfilPurchase` üyelikte `MembershipPeriods::next` ile dönemi yazar. Dönem hesabı aynı müşteri+teklif için `lockForUpdate` altında yapılır (iki eşzamanlı ödeme aynı başlangıcı almasın).
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: üyelik teklifi (aylık dönem, kapsanan hizmetler, sınırsız ya da sayılı seans)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/MembershipTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — Teklif formunda paketin "kapsanan hizmetler" alanı (`package_services`) üyelikte de görünür ve zorunludur; seans alanı üyelikte boş bırakılabilir ("Sınırsız"). `FulfilPurchase` üyelikte `MembershipPeriods::next` ile dönemi yazar. Dönem hesabı aynı müşteri+teklif için `lockForUpdate` altında yapılır (iki eşzamanlı ödeme aynı başlangıcı almasın).
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: üyelik teklifi (aylık dönem, kapsanan hizmetler, sınırsız ya da sayılı seans)"`
 
 ---
 
@@ -183,16 +183,16 @@ lang/tr/{domains,memberships,google}.php
   - `PaymentLinkSheet` (Livewire): teklif özeti, mesafeli satış onayı, "Öde". Ödeme dönüşü mevcut sonuç sayfasına gider.
   - Panel aksiyonu: teklif seçimi (yalnızca satılabilir paket/dijital/üyelik), gönderince `MessageKind::PaymentLink` parametreleri `[müşteri adı, işletme adı, teklif adı, link]`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('pays a package through a signed link without an OTP')`: link → sayfa teklif adını ve fiyatını gösterir → onay + "Öde" → sipariş `paid` olunca bakiye açılır.
   - `it('refuses an expired or tampered link')`: süresi geçmiş → 403; `c` değiştirilmiş → 403.
   - `it('says the offer is no longer for sale')`: teklif pasif ya da özelliği kapalı → sayfa açılır, "Bu teklif artık satışta değil", ödeme düğmesi yok.
   - `it('does not offer services through a link')`: hizmet teklifi için link üretilmez (aksiyon listesinde yok), elle yazılmış hizmet linki 404.
   - `it('sends the link from the customer page')`: owner aksiyonu çalıştırır → `customer_messages`'ta `payment_link` kaydı, parametrelerde imzalı link. Personel aksiyonu görmez.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PaymentLinkTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: imzalı ödeme linki sayfası, esnafın müşteriye elle gönderdiği link"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PaymentLinkTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: imzalı ödeme linki sayfası, esnafın müşteriye elle gönderdiği link"`
 
 ---
 
@@ -207,16 +207,16 @@ lang/tr/{domains,memberships,google}.php
 - Consumes: `CustomerPackage::currentMemberships` (Task 2), `Customer::paymentLinkUrl` (Task 3).
 - Produces: `SendRenewalReminders::handle(?CarbonImmutable $now = null): int` — gönderilen hatırlatma sayısı. Her kiracı `CurrentTenant::run` içinde. Dedupe anahtarı `renewal:{customer_package_id}`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('sends one renewal link three days before the period ends')`: dönem 10 Şubat'ta biter. 6 Şubat'ta 0, 7 Şubat'ta 1, 8 Şubat'ta yine 0 mesaj gider. Parametrelerde teklif adı, "10 Şubat" ve imzalı link var.
   - `it('skips memberships already renewed, stopped or no longer sold')`: sonraki dönemi ödenmiş, `renewal_stopped_at` dolu, ya da paket Başlangıç'a düşmüş → mesaj yok.
   - `it('lets the customer stop renewal reminders')`: Randevularım'da "Hatırlatmayı durdur" → `renewal_stopped_at` dolar; dönem sonuna kadar bakiye kullanılabilir.
   - `it('tells the customer the package balance after a completed session')`: 4 seanslık paketten alınan randevu `completed` → `package_balance` mesajı parametreleri `[ad, paket adı, '3', son gün]`. Aynı randevu tekrar kaydedilince ikinci mesaj yok. Sınırsız üyelikte mesaj yok.
   - `it('rejects a malformed reschedule date with a validation error')`: Faz 4 açık bulgusu; Randevularım'da bozuk tarih 500 değil hata mesajı verir.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/MembershipRenewalTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — Yeni şablonlar `bukla:whatsapp-platform-templates` ve kiracı şablon eşitlemesine kendiliğinden girer (şablon listesi `config/whatsapp.php`'den okunuyor); bunu bir testle doğrula.
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: üyelik yenileme hatırlatması, paket bakiyesi mesajı"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/MembershipRenewalTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — Yeni şablonlar `bukla:whatsapp-platform-templates` ve kiracı şablon eşitlemesine kendiliğinden girer (şablon listesi `config/whatsapp.php`'den okunuyor); bunu bir testle doğrula.
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: üyelik yenileme hatırlatması, paket bakiyesi mesajı"`
 
 ---
 
@@ -235,16 +235,16 @@ lang/tr/{domains,memberships,google}.php
   - `TenantDomain::normalize(string $input): ?string` — küçük harf, punycode, şema/yol/port atılır; geçersizse null.
   - `Tenant::publicUrl(): string` — doğrulanmış ve paketi uygun alan adı varsa `https://{domain}`, yoksa `route('public.bio')`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('adds, verifies and serves a custom domain')`: Standart esnaf `Salon.Example.com/` girer → `salon.example.com` kaydedilir, ekranda TXT adı/değeri ve CNAME hedefi görünür. TXT yokken "Doğrula" → doğrulanmadı. `FakeDnsResolver` TXT'yi verince doğrulanır. `GET http://salon.example.com/` esnafın Bio sayfasını, `/magaza` mağazayı açar.
   - `it('refuses a domain that belongs to someone else or to the platform')`: başka kiracının alan adı, `bukla.app`, `x.bukla.app`, `localhost`, IP adresi → form hatası.
   - `it('answers the TLS ask only for verified and entitled domains')`: doğrulanmış → 200; doğrulanmamış → 404; esnaf Başlangıç'a düşmüş → 404; aktif kiracının `slug.bukla.app` adresi → 200, olmayan slug → 404; `127.0.0.1` dışından istek → 403.
   - `it('stops serving the domain after a downgrade')`: Başlangıç'a düşünce alan adı 404; `bukla.app/{slug}` çalışmaya devam eder.
   - `it('shows the custom domain on the Bugün screen')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CustomDomainTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — Özel alan adı grubu, `app_domain`, alt alan adları ve `APP_URL` hostu dışındaki her hostu yakalar (rota `where` deseni config'den kurulur). `ResolveCustomDomain`, `ResolvePublicTenant` ile aynı bağlamı kurar (kiracı, RLS, dil).
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: kendi alan adı (DNS TXT doğrulaması), sertifika izni ucu"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CustomDomainTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — Özel alan adı grubu, `app_domain`, alt alan adları ve `APP_URL` hostu dışındaki her hostu yakalar (rota `where` deseni config'den kurulur). `ResolveCustomDomain`, `ResolvePublicTenant` ile aynı bağlamı kurar (kiracı, RLS, dil).
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: kendi alan adı (DNS TXT doğrulaması), sertifika izni ucu"`
 
 ---
 
@@ -264,16 +264,16 @@ lang/tr/{domains,memberships,google}.php
   - `PaymentGateways::forOrder(Order $order): PaymentGateway` — siparişin açıldığı hesap, paket değişse de.
   - `CheckoutRequest::$subMerchantKey` ve `$subMerchantPrice` null olabilir; null iken iyzico isteğine eklenmez.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('saves own iyzico keys only after the provider accepts them')`: sahte sağlayıcı reddeder → kaydedilmez, "Anahtarlar doğrulanamadı"; kabul eder → kaydedilir, sayfada anahtar değeri yok (yalnızca son 4 hane). Standart pakette sayfa 403.
   - `it('charges through the own account with no commission')`: Profesyonel + bağlı hesap → ₺450 sipariş `provider_account = own`, `commission_minor = 0`, `to_tenant_minor = 45000`, ödeme isteğinde pazaryeri alanı yok, PayoutProfile olmadan da çalışır, `payout_status = direct`.
   - `it('refunds an own-account order through the tenant's own account, even after a downgrade')`: sipariş sonrası Başlangıç'a düşer → iade esnafın sahte hesabından gider, platform hesabına çağrı yok.
   - `it('keeps own-account money out of payouts')`: `ApproveDuePayouts` bu siparişe dokunmaz; Kazançlar'da "Hesaba geçecek" ₺0, "Bu ay kazanç" ₺450; ön muhasebede `sales` var, `platform_fee` yok.
   - `it('falls back to the marketplace when the own account is removed')`: hesap silinince yeni sipariş `platform`.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/OwnPaymentAccountTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — `PaymentGateway` artık container'dan doğrudan değil `PaymentGateways` üzerinden alınır. Platform sağlayıcısı (`PaymentGateway` bağlaması) Faz 3'teki gibi kalır; kendi hesap için `IyzicoGateway` anahtarlarla kurulur, `payments.driver = fake` iken `FakeGateway` örneği döner. Webhook denetleyicisi yalnızca `platform` siparişlerini işler.
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Profesyonel pakette kendi iyzico hesabı (%0 kesinti)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/OwnPaymentAccountTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — `PaymentGateway` artık container'dan doğrudan değil `PaymentGateways` üzerinden alınır. Platform sağlayıcısı (`PaymentGateway` bağlaması) Faz 3'teki gibi kalır; kendi hesap için `IyzicoGateway` anahtarlarla kurulur, `payments.driver = fake` iken `FakeGateway` örneği döner. Webhook denetleyicisi yalnızca `platform` siparişlerini işler.
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Profesyonel pakette kendi iyzico hesabı (%0 kesinti)"`
 
 ---
 
@@ -296,15 +296,15 @@ lang/tr/{domains,memberships,google}.php
     - Token geçersizse `GoogleError` (`isRevoked(): bool`) fırlatır.
   - Rotalar: `GET /panel/google/baglan` (giriş + kiracı + bağlı personel gerekli) ve `GET /panel/google/donus`. `state`, oturumda saklanan rastgele değer + kiracı + personel id'sidir; eşleşmezse 403.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('connects the signed-in user\'s Google account to their staff member')`: "Bağla" → Google adresine yönlenir (sahte sürücüde doğrudan dönüş) → `google_connections` satırı `connected`, e-posta görünür, token ekranda yok.
   - `it('refuses a callback with a wrong state')`: farklı `state` → 403, kayıt yok.
   - `it('refuses to connect without a linked staff member')`
   - `it('disconnects and forgets the token')`: "Bağlantıyı kaldır" → satır silinir, o personelin dolu saat blokları ve etkinlik bağları silinir.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/GoogleConnectTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement** — `HttpGoogleCalendar` yalnızca Google'ın OAuth ve Calendar v3 uçlarını `Http` ile çağırır (`oauth2.googleapis.com/token`, `www.googleapis.com/calendar/v3/freeBusy`, `.../calendars/primary/events?conferenceDataVersion=1`). Access token her çağrıda refresh token'dan alınır ve 50 dakika önbelleğe yazılır. Gerçek API ile deneme anahtarlar gelince yapılır; doğrulanacaklar `bukla:google-smoke` komutunun çıktısında listelenir (WhatsApp smoke komutu gibi).
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: personel başına Google hesabı bağlama (OAuth)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/GoogleConnectTest.php` → Expected: FAIL
+- [x] **Step 3: Implement** — `HttpGoogleCalendar` yalnızca Google'ın OAuth ve Calendar v3 uçlarını `Http` ile çağırır (`oauth2.googleapis.com/token`, `www.googleapis.com/calendar/v3/freeBusy`, `.../calendars/primary/events?conferenceDataVersion=1`). Access token her çağrıda refresh token'dan alınır ve 50 dakika önbelleğe yazılır. Gerçek API ile deneme anahtarlar gelince yapılır; doğrulanacaklar `bukla:google-smoke` komutunun çıktısında listelenir (WhatsApp smoke komutu gibi).
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: personel başına Google hesabı bağlama (OAuth)"`
 
 ---
 
@@ -324,16 +324,16 @@ lang/tr/{domains,memberships,google}.php
   - `SyncAppointmentEvent` kuyruk işi (`int $appointmentId, string $tenantId`).
   - `Appointment::meetingUrl(): ?string` — `meeting_url` doluysa o, yoksa online randevuda `tenant_profiles.meeting_url`, yüz yüzede null.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('removes Google busy times from the offered slots')`: sahte takvimde yarın 14.00–15.00 dolu → senkron sonrası 14.00 ve 14.30 sunulmaz, 15.00 sunulur.
   - `it('writes, moves and deletes the calendar event with the appointment')`: onay → etkinlik oluşur, `google_event_id` dolu; erteleme → aynı id güncellenir; iptal → silinir.
   - `it('opens a Meet link for an online appointment')`: online randevu → `meeting_url` Meet linki; Randevularım'da ve panel listesinde görünür. Yüz yüzede Meet açılmaz.
   - `it('uses the fixed meeting link when Google is not connected')`: `tenant_profiles.meeting_url` dolu, Google yok → `Appointment::meetingUrl()` o link.
   - `it('drops busy blocks and marks the connection when Google refuses the token')`: senkronda `GoogleError` (revoked) → bağlantı `disconnected`, bloklar silinir, slotlar yeniden açılır, iş hata fırlatmaz; panelde uyarı görünür.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/GoogleSyncTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Google Takvim senkronu (dolu saatler, etkinlikler, Meet), sabit görüşme linki"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/GoogleSyncTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Google Takvim senkronu (dolu saatler, etkinlikler, Meet), sabit görüşme linki"`
 
 ---
 
@@ -347,11 +347,11 @@ lang/tr/{domains,memberships,google}.php
 **Interfaces:**
 - Produces: `TenantDatabaseNotifications` Filament'in `DatabaseNotifications` bileşenini genişletir; bildirim sorgusunu `data->>'tenant_id'` = geçerli kiracıyla süzer.
 
-- [ ] **Step 1: Write the failing test** — `it('shows only the current business in the bell')`: iki işletmenin sahibi; A'da yeni randevu, B'de satış → A panelinde zil yalnızca randevuyu, B'de yalnızca satışı sayar ve listeler.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PanelNotificationsTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "fix: zil yalnızca bulunduğun işletmenin bildirimlerini gösterir"`
+- [x] **Step 1: Write the failing test** — `it('shows only the current business in the bell')`: iki işletmenin sahibi; A'da yeni randevu, B'de satış → A panelinde zil yalnızca randevuyu, B'de yalnızca satışı sayar ve listeler.
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PanelNotificationsTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "fix: zil yalnızca bulunduğun işletmenin bildirimlerini gösterir"`
 
 ---
 
@@ -360,14 +360,14 @@ lang/tr/{domains,memberships,google}.php
 **Files:**
 - Modify: `docs/superpowers/PROGRESS.md`, `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md`
 
-- [ ] **Step 1: Tarayıcı denemesi** (yerel, 390 px ve masaüstü, kuyruk işçisi açık). Denenecek akışlar:
+- [x] **Step 1: Tarayıcı denemesi** (yerel, 390 px ve masaüstü, kuyruk işçisi açık). Denenecek akışlar:
   1. Standart esnaf üyelik tanımlar → müşteri "Abone ol" ile öder → üyelikle randevu alır → Randevularım'da üyelik görünür.
   2. Esnaf müşteri sayfasından ödeme linki gönderir → link açılır → ödeme.
   3. Alan adı ekleme ekranı: TXT ve CNAME talimatı okunaklı; `/etc/hosts` ile yerel alan adı doğrulanmış (sahte DNS) sayfayı açar.
   4. Profesyonel esnaf kendi iyzico anahtarlarını girer (sahte sürücü) → satış Kazançlar'da "Kendi hesabın" olarak görünür.
   5. Google bağlama ekranı (sahte sürücü) ve online randevuda görüşme linki.
   6. Profesyonel → Başlangıç: personel pasif, üyelik kartı ve alan adı kapalı, alt yazı görünür.
-- [ ] **Step 2:** Run: `npm run build && php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
-- [ ] **Step 3:** Fazın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
-- [ ] **Step 4:** Kutular `[x]` yapılır. `git tag faz-07-tamam`. `PROGRESS.md`'de Faz 7 tamamlandı, Faz 8 onay bekliyor olur. Kullanıcının işlerine Google Cloud OAuth istemcisi ve Google uygulama doğrulaması (takvim kapsamları hassas kapsamdır, onay haftalar sürebilir) eklenir.
-- [ ] **Step 5: Commit** — `git commit -m "docs: faz 7 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.
+- [x] **Step 2:** Run: `npm run build && php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
+- [x] **Step 3:** Fazın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
+- [x] **Step 4:** Kutular `[x]` yapılır. `git tag faz-07-tamam`. `PROGRESS.md`'de Faz 7 tamamlandı, Faz 8 onay bekliyor olur. Kullanıcının işlerine Google Cloud OAuth istemcisi ve Google uygulama doğrulaması (takvim kapsamları hassas kapsamdır, onay haftalar sürebilir) eklenir.
+- [x] **Step 5: Commit** — `git commit -m "docs: faz 7 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.
