@@ -38,5 +38,6 @@ return [
         'held' => 'Hesaba geçecek',
         'approved' => 'Aktarıldı',
         'refunded' => 'İade edildi',
+        'direct' => 'Kendi hesabına geçti',
     ],
 ];

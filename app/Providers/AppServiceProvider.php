@@ -14,6 +14,7 @@ use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\Iyzico\IyzicoSubscriptions;
 use App\Payments\PaymentGateway;
+use App\Payments\PaymentGateways;
 use App\Payments\SubscriptionGateway;
 use App\Tenancy\CurrentTenant;
 use App\WhatsApp\CloudApiGateway;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CurrentTenant::class);
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
+        $this->app->singleton(PaymentGateways::class);
         $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
             'subject' => config('services.webpush.subject'),
             'publicKey' => config('services.webpush.public_key'),

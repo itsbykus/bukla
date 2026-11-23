@@ -72,6 +72,17 @@ class FakeGateway implements PaymentGateway, SubscriptionGateway
         $this->record(__FUNCTION__, func_get_args());
     }
 
+    public function verifyCredentials(): bool
+    {
+        try {
+            $this->record(__FUNCTION__, []);
+        } catch (PaymentProviderError) {
+            return false;
+        }
+
+        return true;
+    }
+
     public function startCheckout(CheckoutRequest $request): CheckoutSession
     {
         $this->record(__FUNCTION__, func_get_args());

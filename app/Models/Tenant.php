@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Billing\ApplyPlanLimits;
+use App\Billing\Entitlements;
+use App\Enums\Feature;
 use App\Enums\PayoutProfileStatus;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
@@ -103,8 +105,18 @@ class Tenant extends Model
     {
         // Always fresh: the profile changes while a page that loaded the tenant is still open.
         $profile = $this->payoutProfile()->first();
+        if ($profile !== null && $profile->status === PayoutProfileStatus::Active && $profile->provider_key !== null) {
+            return true;
+        }
 
-        return $profile !== null && $profile->status === PayoutProfileStatus::Active && $profile->provider_key !== null;
+        // Or its own provider account (Profesyonel, Faz 7).
+        return app(Entitlements::class)->can($this, Feature::OwnPaymentProvider)
+            && $this->paymentAccount()->whereNotNull('verified_at')->whereNull('removed_at')->exists();
+    }
+
+    public function paymentAccount(): HasOne
+    {
+        return $this->hasOne(TenantPaymentAccount::class);
     }
 
     public function payoutProfile(): HasOne

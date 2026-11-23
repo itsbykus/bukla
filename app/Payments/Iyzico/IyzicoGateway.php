@@ -49,6 +49,18 @@ final class IyzicoGateway implements PaymentGateway
         $this->client->put('/onboarding/submerchant', ['subMerchantKey' => $key, ...$this->merchantFields($merchant)]);
     }
 
+    /** A cheap signed call: wrong keys are refused (used before saving a tenant's own account). */
+    public function verifyCredentials(): bool
+    {
+        try {
+            $this->client->post('/payment/bin/check', ['locale' => 'tr', 'binNumber' => '55287900']);
+
+            return true;
+        } catch (PaymentProviderError) {
+            return false;
+        }
+    }
+
     public function startCheckout(CheckoutRequest $request): CheckoutSession
     {
         $price = IyzicoAmount::fromMinor($request->amount->amount);
@@ -90,9 +102,11 @@ final class IyzicoGateway implements PaymentGateway
                 'category1' => 'Hizmet',
                 'itemType' => 'VIRTUAL',
                 'price' => $price,
+            ] + ($request->subMerchantKey === null ? [] : [
+                // Marketplace only; the tenant's own merchant account takes no split.
                 'subMerchantKey' => $request->subMerchantKey,
                 'subMerchantPrice' => IyzicoAmount::fromMinor($request->subMerchantPrice->amount),
-            ]],
+            ])],
         ]);
 
         return new CheckoutSession(

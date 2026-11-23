@@ -1,0 +1,149 @@
+<?php
+
+use App\Enums\PayoutStatus;
+use App\Filament\Esnaf\Pages\OwnPaymentSettings;
+use App\Models\Customer;
+use App\Models\LedgerEntry;
+use App\Models\Offer;
+use App\Models\Order;
+use App\Models\Tenant;
+use App\Models\TenantPaymentAccount;
+use App\Panel\Earnings;
+use App\Payments\ApproveDuePayouts;
+use App\Payments\Checkout\StartCheckout;
+use App\Payments\Fake\FakeGateway;
+use App\Payments\PaymentGateway;
+use App\Payments\PaymentGateways;
+use App\Payments\RefundOrder;
+use App\Support\Money;
+use App\Tenancy\CurrentTenant;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Mail;
+
+use function Pest\Livewire\livewire;
+
+beforeEach(fn () => Mail::fake());
+afterEach(fn () => Carbon::setTestNow());
+
+/** A Profesyonel tenant WITHOUT a marketplace payout profile, a ₺450 package and a customer. */
+function ownFixture(): array
+{
+    Carbon::setTestNow('2027-01-04 06:00:00');
+    [$tenant, , $service, $customer] = bookingFixture();
+    $package = app(CurrentTenant::class)->run($tenant, function () use ($service) {
+        $package = Offer::factory()->package()->create(['name' => '5 Seans Paketi', 'price_minor' => 45000]);
+        $package->packageServices()->attach($service);
+
+        return $package;
+    });
+
+    return [$tenant, $customer, $package];
+}
+
+function connectOwnAccount(Tenant $tenant): FakeGateway
+{
+    app(CurrentTenant::class)->run($tenant, fn () => TenantPaymentAccount::create([
+        'provider' => 'iyzico', 'api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret', 'verified_at' => now(),
+    ]));
+
+    return app(PaymentGateways::class)->own('own-api-key-1234', 'own-secret');
+}
+
+/** Opens and pays the package as the customer, the way the return URL completes it. */
+function buyOwn(Tenant $tenant, Customer $customer, Offer $package, FakeGateway $gateway): Order
+{
+    $order = app(CurrentTenant::class)->run($tenant, fn () => app(StartCheckout::class)->forPurchase($package, $customer, 'sözleşme', '127.0.0.1')['order']);
+    $gateway->settle($order->provider_token, paid: true);
+    app(CurrentTenant::class)->clear();
+    test()->post('/odeme/donus', ['token' => $order->provider_token]);
+
+    return app(CurrentTenant::class)->run($tenant, fn () => $order->fresh());
+}
+
+it('saves own iyzico keys only after the provider accepts them', function () {
+    [$tenant] = ownFixture();
+    actAsEsnafFor($tenant);
+
+    app(PaymentGateways::class)->own('wrong-key', 'wrong-secret')->failNext('verifyCredentials');
+    livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'wrong-key', 'secret_key' => 'wrong-secret'])->call('save')
+        ->assertHasFormErrors(['api_key']);
+    expect(TenantPaymentAccount::count())->toBe(0);
+
+    livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret'])->call('save')
+        ->assertHasNoFormErrors();
+    $account = TenantPaymentAccount::sole();
+    expect($account->api_key)->toBe('own-api-key-1234')->and($account->verified_at)->not->toBeNull()
+        ->and(DB::table('tenant_payment_accounts')->value('secret_key'))->not->toContain('own-secret'); // encrypted at rest
+
+    livewire(OwnPaymentSettings::class)->assertSee('1234')->assertDontSee('own-api-key-1234')->assertDontSee('own-secret');
+});
+
+it('keeps the page closed below Profesyonel', function () {
+    [$tenant] = ownFixture();
+    $tenant->changePlan('standart');
+    actAsEsnafFor($tenant->fresh());
+
+    expect(OwnPaymentSettings::canAccess())->toBeFalse();
+});
+
+it('charges through the own account with no commission', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    $own = connectOwnAccount($tenant);
+
+    expect(app(CurrentTenant::class)->run($tenant, fn () => $package->fresh()->isPurchasable()))->toBeTrue(); // no marketplace profile needed
+    $order = buyOwn($tenant, $customer, $package, $own);
+
+    expect([$order->status->value, $order->provider_account, $order->commission_minor, $order->to_tenant_minor, $order->payout_status])
+        ->toBe(['paid', 'own', 0, 45000, PayoutStatus::Direct]);
+    [$request] = $own->callsTo('startCheckout')[0];
+    expect($request->subMerchantKey)->toBeNull()->and($request->subMerchantPrice)->toBeNull()
+        ->and(app(PaymentGateway::class)->callsTo('startCheckout'))->toBe([]);
+});
+
+it('refunds an own-account order through the tenant\'s own account, even after a downgrade', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    $own = connectOwnAccount($tenant);
+    $order = buyOwn($tenant, $customer, $package, $own);
+    $tenant->changePlan('baslangic');
+
+    app(CurrentTenant::class)->run($tenant, fn () => app(RefundOrder::class)->handle($order->fresh(), Money::of(45000, 'TRY'), 'test', '127.0.0.1'));
+
+    expect($own->callsTo('refundItem'))->toHaveCount(1)
+        ->and(app(PaymentGateway::class)->callsTo('refundItem'))->toBe([]);
+});
+
+it('keeps own-account money out of payouts', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    $own = connectOwnAccount($tenant);
+    $order = buyOwn($tenant, $customer, $package, $own);
+    Carbon::setTestNow(now()->addDays(30));
+
+    app(ApproveDuePayouts::class)->handle();
+
+    $earnings = app(Earnings::class);
+    expect(app(CurrentTenant::class)->run($tenant, fn () => $order->fresh()->payout_status))->toBe(PayoutStatus::Direct)
+        ->and(app(PaymentGateway::class)->callsTo('approveItem'))->toBe([])
+        ->and($earnings->awaitingPayout($tenant))->toBe(0);
+    Carbon::setTestNow('2027-01-04 07:00:00');
+    expect($earnings->thisMonth($tenant))->toBe(45000)
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => LedgerEntry::query()->orderBy('id')->pluck('category')->all()))->toBe(['sales']);
+});
+
+it('falls back to the marketplace when the own account is removed', function () {
+    [$tenant, $customer, $package] = paidFixtureWithPackage();
+    connectOwnAccount($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => TenantPaymentAccount::query()->update(['removed_at' => now()]));
+
+    $order = app(CurrentTenant::class)->run($tenant, fn () => app(StartCheckout::class)->forPurchase($package, $customer, 'sözleşme', '127.0.0.1')['order']);
+
+    expect($order->provider_account)->toBe('platform')->and($order->commission_bps)->toBe(300);
+});
+
+/** paidFixture (Profesyonel with a marketplace profile) + a package. */
+function paidFixtureWithPackage(): array
+{
+    [$tenant, , $service, $customer] = paidFixture();
+    $package = app(CurrentTenant::class)->run($tenant, fn () => Offer::factory()->package()->create(['price_minor' => 45000]));
+
+    return [$tenant, $customer, $package];
+}

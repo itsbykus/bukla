@@ -20,6 +20,9 @@ interface PaymentGateway
     public function updateSubMerchant(SubMerchant $merchant, string $key): void;
 
     /** Opens a hosted payment form for one item, split between platform and sub-merchant. */
+    /** Whether the keys work (a cheap authenticated call); false, never an exception, when they do not. */
+    public function verifyCredentials(): bool;
+
     public function startCheckout(CheckoutRequest $request): CheckoutSession;
 
     /** The authoritative result of a checkout; never trust what the browser or a webhook says. */

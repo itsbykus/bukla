@@ -11,8 +11,9 @@ final readonly class CheckoutRequest
         public Money $amount,
         public string $itemId,
         public string $itemName,
-        public string $subMerchantKey,
-        public Money $subMerchantPrice,
+        /** null for an order on the tenant's own account (no marketplace split) */
+        public ?string $subMerchantKey,
+        public ?Money $subMerchantPrice,
         public Buyer $buyer,
         public string $callbackUrl,
     ) {}

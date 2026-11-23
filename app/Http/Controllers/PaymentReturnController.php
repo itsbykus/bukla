@@ -6,7 +6,7 @@ use App\Models\Order;
 use App\Payments\Checkout\CompleteCheckout;
 use App\Payments\Checkout\OrderLocator;
 use App\Payments\Fake\FakeGateway;
-use App\Payments\PaymentGateway;
+use App\Payments\PaymentGateways;
 use App\Payments\PaymentProviderError;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Http\RedirectResponse;
@@ -19,7 +19,7 @@ use Illuminate\Http\Request;
  */
 final class PaymentReturnController
 {
-    public function __invoke(Request $request, OrderLocator $locator, CompleteCheckout $complete, PaymentGateway $gateway, CurrentTenant $current): RedirectResponse
+    public function __invoke(Request $request, OrderLocator $locator, CompleteCheckout $complete, PaymentGateways $gateways, CurrentTenant $current): RedirectResponse
     {
         $token = $request->string('token')->toString();
         $found = $locator->byToken($token);
@@ -29,6 +29,7 @@ final class PaymentReturnController
         [$tenant, $orderId] = $found;
 
         // Local development without keys: the fake form's buttons decide the outcome (never elsewhere).
+        $gateway = $current->run($tenant, fn () => $gateways->forOrder(Order::query()->findOrFail($orderId)));
         if ($gateway instanceof FakeGateway && $request->filled('outcome') && app()->environment('local', 'testing')) {
             $gateway->settle($token, paid: $request->input('outcome') === 'paid');
         }

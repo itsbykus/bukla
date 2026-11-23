@@ -17,7 +17,7 @@ use InvalidArgumentException;
  */
 final class RefundOrder
 {
-    public function __construct(private readonly PaymentGateway $gateway) {}
+    public function __construct(private readonly PaymentGateways $gateways) {}
 
     public function handle(Order $order, ?Money $amount, string $reason, string $ip = '127.0.0.1'): Refund
     {
@@ -33,7 +33,7 @@ final class RefundOrder
                 throw new InvalidArgumentException("Refund of {$amount->amount} exceeds what is left ({$left}).");
             }
 
-            $reference = $this->gateway->refundItem($order->provider_transaction_id, $amount, $ip);
+            $reference = $this->gateways->forOrder($order)->refundItem($order->provider_transaction_id, $amount, $ip);
 
             $commissionBack = $amount->amount === $left
                 ? $order->commission_minor - (int) $order->refunds()->sum('commission_minor')

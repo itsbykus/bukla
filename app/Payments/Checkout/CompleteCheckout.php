@@ -9,7 +9,7 @@ use App\Models\Appointment;
 use App\Models\Order;
 use App\Models\Refund;
 use App\Payments\Data\CheckoutResult;
-use App\Payments\PaymentGateway;
+use App\Payments\PaymentGateways;
 use App\Payments\PaymentProviderError;
 use App\Payments\ReleaseExpiredHolds;
 use App\Support\Money;
@@ -29,7 +29,7 @@ final class CompleteCheckout
     private const OPEN = [OrderStatus::Pending, OrderStatus::Expired, OrderStatus::Failed];
 
     public function __construct(
-        private readonly PaymentGateway $gateway,
+        private readonly PaymentGateways $gateways,
         private readonly ReleaseExpiredHolds $holds,
         private readonly FulfilPurchase $fulfil,
     ) {}
@@ -42,7 +42,7 @@ final class CompleteCheckout
                 return $order;
             }
 
-            $result = $this->gateway->fetchCheckout($order->provider_token);
+            $result = $this->gateways->forOrder($order)->fetchCheckout($order->provider_token);
 
             if ($result->fraudStatus === 0) {
                 return $order; // under review at the provider: ask again later
@@ -71,7 +71,7 @@ final class CompleteCheckout
                 'provider_payment_id' => $result->paymentId,
                 'provider_transaction_id' => $result->transactionId,
                 'provider_fee_minor' => $result->providerFee?->amount,
-                'payout_status' => PayoutStatus::Held,
+                'payout_status' => $order->provider_account === 'own' ? PayoutStatus::Direct : PayoutStatus::Held,
                 'failure_reason' => null,
             ])->save();
 
@@ -100,7 +100,7 @@ final class CompleteCheckout
             }
 
             $amount = Money::of($order->refund_due_minor, $order->currency);
-            $reference = $this->gateway->refundItem($order->provider_transaction_id, $amount, '127.0.0.1');
+            $reference = $this->gateways->forOrder($order)->refundItem($order->provider_transaction_id, $amount, '127.0.0.1');
 
             return $this->recordRefund($order, $amount, (string) $order->failure_reason, $reference);
         });
@@ -154,7 +154,7 @@ final class CompleteCheckout
             if ($result->transactionId === null) {
                 throw new PaymentProviderError('No transaction to refund.', 'no_transaction');
             }
-            $reference = $this->gateway->refundItem($result->transactionId, $amount, (string) (request()?->ip() ?? '127.0.0.1'));
+            $reference = $this->gateways->forOrder($order)->refundItem($result->transactionId, $amount, (string) (request()?->ip() ?? '127.0.0.1'));
         } catch (PaymentProviderError $e) {
             Log::error('payments.refund_failed', ['order' => $order->id, 'reason' => $reason, 'code' => $e->providerCode]);
             $order->fill(['status' => OrderStatus::RefundPending, 'refund_due_minor' => $amount->amount])->save();

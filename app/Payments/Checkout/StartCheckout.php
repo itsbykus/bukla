@@ -14,7 +14,7 @@ use App\Payments\CommissionSplit;
 use App\Payments\Data\Buyer;
 use App\Payments\Data\CheckoutRequest;
 use App\Payments\Data\CheckoutSession;
-use App\Payments\PaymentGateway;
+use App\Payments\PaymentGateways;
 use App\Payments\PaymentProviderError;
 use App\Payments\ReleaseExpiredHolds;
 
@@ -26,7 +26,7 @@ use App\Payments\ReleaseExpiredHolds;
 final class StartCheckout
 {
     public function __construct(
-        private readonly PaymentGateway $gateway,
+        private readonly PaymentGateways $gateways,
         private readonly Entitlements $entitlements,
         private readonly ReleaseExpiredHolds $releaseHolds,
     ) {}
@@ -59,7 +59,8 @@ final class StartCheckout
     {
         $tenant = $offer->tenant;
         $amount = $offer->amountDueNow();
-        $bps = $this->entitlements->commissionBps($tenant);
+        [$gateway, $account] = $this->gateways->forTenant($tenant);
+        $bps = $this->entitlements->commissionBps($tenant, ownProvider: $account === 'own');
         $split = CommissionSplit::of($amount, $bps);
 
         $order = Order::create([
@@ -73,6 +74,7 @@ final class StartCheckout
             'commission_minor' => $split->commission->amount,
             'to_tenant_minor' => $split->toTenant->amount,
             'provider' => (string) config('payments.driver'),
+            'provider_account' => $account,
             'consent_version' => (string) config('payments.consent_version'),
             'consent_text' => $consentText,
             'consented_at' => now(),
@@ -80,13 +82,13 @@ final class StartCheckout
         ]);
 
         try {
-            $session = $this->gateway->startCheckout(new CheckoutRequest(
+            $session = $gateway->startCheckout(new CheckoutRequest(
                 orderId: $order->id,
                 amount: $amount,
                 itemId: "offer-{$offer->id}",
                 itemName: $offer->name,
-                subMerchantKey: (string) PayoutProfile::query()->value('provider_key'),
-                subMerchantPrice: $split->toTenant,
+                subMerchantKey: $account === 'own' ? null : (string) PayoutProfile::query()->value('provider_key'),
+                subMerchantPrice: $account === 'own' ? null : $split->toTenant,
                 buyer: $this->buyer($customer, $buyerName, $offer, $ip),
                 callbackUrl: route('payment.return'),
             ));

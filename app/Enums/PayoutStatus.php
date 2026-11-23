@@ -9,4 +9,6 @@ enum PayoutStatus: string
     case Held = 'held';
     case Approved = 'approved';
     case Refunded = 'refunded';
+    /** Paid into the tenant's own provider account (Faz 7): no payout to manage. */
+    case Direct = 'direct';
 }
