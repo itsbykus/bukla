@@ -40,11 +40,11 @@ class CustomerPackage extends Model
         return $this->sessions_total - $this->sessions_used;
     }
 
-    /** Has sessions left, has not expired and covers the service; soonest to expire first. */
-    public function scopeUsableFor(Builder $query, Offer $service, CarbonImmutable $now): void
+    /** Has sessions left, is still valid at $at (the appointment start) and covers the service; soonest to expire first. */
+    public function scopeUsableFor(Builder $query, Offer $service, CarbonImmutable $at): void
     {
         $query->whereColumn('sessions_used', '<', 'sessions_total')
-            ->where('expires_at', '>', $now)
+            ->where('expires_at', '>', $at)
             ->whereIn('offer_id', fn ($sub) => $sub->select('package_id')->from('package_services')->where('service_id', $service->id))
             ->orderBy('expires_at');
     }

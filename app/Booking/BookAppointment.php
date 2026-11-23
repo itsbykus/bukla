@@ -65,7 +65,8 @@ final class BookAppointment
             return DB::transaction(function () use ($offer, $staff, $startUtc, $customer, $location, $collect, $now, $package) {
                 // The typed name is kept on the appointment; the customer record is only filled in.
                 $record = Customer::remember($customer);
-                $balance = $package ? $this->spendSession($package, $offer, $record, $now ?? CarbonImmutable::now()) : null;
+                // The package must still be valid on the appointment's day.
+                $balance = $package ? $this->spendSession($package, $offer, $record, $startUtc) : null;
 
                 $endsAt = $startUtc->addMinutes($offer->duration_minutes);
 
@@ -95,9 +96,9 @@ final class BookAppointment
     }
 
     /** Locks the balance and re-checks it, so two bookings can never spend the same last session. */
-    private function spendSession(CustomerPackage $package, Offer $offer, Customer $customer, CarbonImmutable $now): CustomerPackage
+    private function spendSession(CustomerPackage $package, Offer $offer, Customer $customer, CarbonImmutable $startUtc): CustomerPackage
     {
-        $balance = CustomerPackage::query()->lockForUpdate()->usableFor($offer, $now)->find($package->id);
+        $balance = CustomerPackage::query()->lockForUpdate()->usableFor($offer, $startUtc)->find($package->id);
         if ($balance === null || $balance->customer_id !== $customer->id) {
             throw new SlotNotOffered(SlotNotOffered::PACKAGE);
         }

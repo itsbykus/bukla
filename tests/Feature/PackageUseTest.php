@@ -116,3 +116,18 @@ it('shows the package use in the appointments table', function () {
 
     livewire(ListAppointments::class)->assertSee(__('appointments.payment.package', ['used' => 1, 'total' => 5]));
 });
+
+// Review 2: the package must still be valid on the appointment's day, not only today.
+it('refuses a package that expires before the appointment', function () {
+    $fx = packageFixture();
+    $balance = ownedPackage($fx, attributes: ['expires_at' => '2027-01-05 21:00:00']); // ends Tuesday night
+
+    expect(fn () => bookWithPackage($fx, $balance, '2027-01-06 08:00:00'))->toThrow(SlotNotOffered::class); // Wednesday
+    bookWithPackage($fx, $balance, '2027-01-05 08:00:00'); // Tuesday: fine
+
+    // The sheet does not offer it for a Wednesday time either.
+    Livewire::test(BookingSheet::class, ['tenantId' => $fx[0]->id])
+        ->call('openFor', $fx[2]->id)->set('date', '2027-01-06')->set('time', '11:00')->call('next')
+        ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
+        ->assertSet('step', 'consent');
+});

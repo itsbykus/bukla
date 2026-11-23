@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The payment provider posts here from its own pages and servers (Faz 3).
         $middleware->validateCsrfTokens(except: ['odeme/donus', 'abonelik/donus', 'webhooks/iyzico']);
+        // Coolify's proxy: real client IP (per-IP limits) and https (signed links). The app is reachable only through it.
+        $middleware->trustProxies(at: '*');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -6,6 +6,7 @@ use App\Customers\OtpThrottled;
 use App\Customers\PhoneVerification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Route;
 
 const OTP_TEST_PHONE = '+905321234567';
 
@@ -137,4 +138,12 @@ it('caps wrong codes at thirty a day even across hourly windows', function () {
     }
 
     expect(fn () => otp()->send(OTP_TEST_PHONE, '10.0.9.9'))->toThrow(OtpThrottled::class);
+});
+
+// Review 1: behind the Coolify proxy, the customer's IP and https come from the forwarded headers.
+it('reads the client ip and scheme from the proxy headers', function () {
+    Route::get('/_proxy-probe', fn () => request()->ip().' '.request()->getScheme());
+
+    $this->get('/_proxy-probe', ['X-Forwarded-For' => '203.0.113.7', 'X-Forwarded-Proto' => 'https'])
+        ->assertSeeText('203.0.113.7 https');
 });

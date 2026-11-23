@@ -467,14 +467,15 @@ class BookingSheet extends Component
     /** The verified customer's package for this service that runs out soonest, if any. */
     private function usablePackage(Offer $offer): ?CustomerPackage
     {
-        if (! $this->phoneVerified()) {
+        if (! $this->phoneVerified() || ! $this->date || ! $this->time) {
             return null;
         }
         $phone = PhoneNumber::normalize($this->phone);
+        $startUtc = CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc();
 
         return CustomerPackage::query()->with('offer')
             ->whereHas('customer', fn ($query) => $query->where('phone', $phone))
-            ->usableFor($offer, CarbonImmutable::now())->first();
+            ->usableFor($offer, $startUtc)->first();
     }
 
     /** Only after phoneVerified(): the typed details as a verified customer. */
