@@ -243,16 +243,16 @@ config/accounting.php
     - Paket bakiyesi kapanır (`expires_at = now`), dosya linki zaten iade sonrası 410 döner.
     - Randevulu siparişlerin iadesi randevu iptaliyle yapılmaya devam eder.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('lists orders with what the tenant keeps')`
   - `it('counts a partial refund the same everywhere')`: ₺450, ₺225 iade → satırda "sana kalan" ₺207; bu ay kazanç ve Bugün ekranı aynı ₺207
   - `it('refunds an unused package and closes its balance')`
   - `it('does not offer a refund for a used package or an appointment order')`
   - `it('is for owners only')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/EarningsPageTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Kazançlar (siparişler, kesinti, aktarım, paket/dosya iadesi)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/EarningsPageTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Kazançlar (siparişler, kesinti, aktarım, paket/dosya iadesi)"`
 
 ---
 
