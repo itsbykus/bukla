@@ -105,14 +105,10 @@ class Offer extends Model
         };
     }
 
-    /** Packages and digital files: sold online only, so only while payments work and the plan has the feature. */
+    /** Packages, memberships and digital files: sold online only, so only while payments work and the plan has the feature. */
     public function isPurchasable(): bool
     {
-        $feature = match ($this->type) {
-            OfferType::Package => Feature::SessionPackages,
-            OfferType::Digital => Feature::DigitalProducts,
-            default => null,
-        };
+        $feature = $this->type->feature();
 
         return $feature !== null && $this->is_active
             && app(Entitlements::class)->can($this->tenant, $feature) && $this->tenant->canAcceptPayments();

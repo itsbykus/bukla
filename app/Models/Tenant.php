@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Billing\ApplyPlanLimits;
 use App\Enums\PayoutProfileStatus;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
@@ -113,6 +114,7 @@ class Tenant extends Model
     public function changePlan(string $code): void
     {
         $this->forceFill(['plan_code' => $code])->save();
+        app(ApplyPlanLimits::class)->handle($this);
     }
 
     public function changeStatus(TenantStatus $status): void

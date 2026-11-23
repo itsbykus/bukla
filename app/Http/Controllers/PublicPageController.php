@@ -93,12 +93,8 @@ final class PublicPageController
     {
         $canSell = $offers->contains(fn (Offer $o) => $o->type !== OfferType::Service) && $tenant->canAcceptPayments();
 
-        return $offers->filter(fn (Offer $offer) => match ($offer->type) {
-            OfferType::Service => true,
-            OfferType::Package => $canSell && $this->entitlements->can($tenant, Feature::SessionPackages),
-            OfferType::Digital => $canSell && $this->entitlements->can($tenant, Feature::DigitalProducts),
-            default => false,
-        })->values();
+        return $offers->filter(fn (Offer $offer) => $offer->type->feature() === null
+            || ($canSell && $this->entitlements->can($tenant, $offer->type->feature())))->values();
     }
 
     private function paymentOrderId(Request $request): ?string

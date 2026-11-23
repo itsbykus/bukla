@@ -103,9 +103,9 @@ class OfferForm
     {
         $sellable = function (string $type): bool {
             $tenant = Filament::getTenant();
-            $feature = $type === OfferType::Package->value ? Feature::SessionPackages : Feature::DigitalProducts;
+            $feature = OfferType::from($type)->feature();
 
-            return $tenant !== null && $tenant->canAcceptPayments() && app(Entitlements::class)->can($tenant, $feature);
+            return $tenant !== null && $tenant->canAcceptPayments() && ($feature === null || app(Entitlements::class)->can($tenant, $feature));
         };
 
         return Select::make('type')->label(__('offers.fields.type'))->required()->live()->columnSpanFull()
