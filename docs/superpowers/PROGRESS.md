@@ -4,13 +4,13 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 6: Esnaf paneli tamamı (henüz başlamadı)
-- **Faz durumu:** Faz 5 tamamlandı (faz-05-tamam). Faz 6 kullanıcı onayı bekliyor.
-- **Aktif plan dosyası:** yok (Faz 6 planı onaydan sonra writing-plans ile yazılacak)
+- **Aktif faz:** Faz 6: Esnaf paneli tamamı
+- **Faz durumu:** Faz 6 uygulanıyor (kullanıcı onayı 2026-11-23: "devam").
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-06-esnaf-paneli.md
 - **Son tamamlanan görev:** Faz 5 Task 8 (faz kapısı + son inceleme düzeltmesi)
-- **Sıradaki adım:** Kullanıcı "devam" derse Faz 6 (Esnaf paneli tamamı) ayrıntılı planını yaz. Meta test uygulaması gelince `php artisan bukla:whatsapp-platform-templates` ve `bukla:whatsapp-smoke {numara}` (Faz 5 açık iş); iyzico anahtarları gelince `bukla:iyzico-smoke` (Faz 3 açık iş).
+- **Sıradaki adım:** Faz 6 Task 1.
 - **Son commit:** faz-05-tamam etiketi
-- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-05-whatsapp/progress.md
+- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
 
 ## Fazlar
 
@@ -21,7 +21,7 @@
 | 3 Ödeme | tamamlandı (sandbox doğrulaması açık) | faz-03-tamam |
 | 4 Müşteri akışı | tamamlandı | faz-04-tamam |
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
-| 6 Esnaf paneli tamamı | bekliyor | — |
+| 6 Esnaf paneli tamamı | uygulanıyor | — |
 | 7 Standart/Pro özellikleri | bekliyor | — |
 | 8 KVKK, yasal, güvenlik | bekliyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
