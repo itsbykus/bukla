@@ -28,6 +28,13 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    // Google Calendar (Faz 7). Driver: fake (local, tests) | google.
+    'google' => [
+        'driver' => env('GOOGLE_DRIVER', 'fake'),
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
     // Web Push for panel notifications (Faz 6). Keys: php artisan bukla:vapid
     'webpush' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),

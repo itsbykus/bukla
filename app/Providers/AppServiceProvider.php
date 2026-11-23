@@ -10,6 +10,9 @@ use App\Customers\Otp\WhatsAppOtpSender;
 use App\Customers\PhoneVerification;
 use App\Domains\DnsResolver;
 use App\Domains\SystemDnsResolver;
+use App\Google\FakeGoogleCalendar;
+use App\Google\GoogleCalendar;
+use App\Google\HttpGoogleCalendar;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\Iyzico\IyzicoSubscriptions;
@@ -41,6 +44,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CurrentTenant::class);
         $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
         $this->app->singleton(PaymentGateways::class);
+        $this->app->singleton(GoogleCalendar::class, fn () => match (config('services.google.driver')) {
+            'google' => new HttpGoogleCalendar,
+            'fake' => app()->isProduction()
+                ? throw new InvalidArgumentException('GOOGLE_DRIVER=fake is not allowed in production.')
+                : new FakeGoogleCalendar,
+            default => throw new InvalidArgumentException('Unknown GOOGLE_DRIVER: '.config('services.google.driver')),
+        });
         $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
             'subject' => config('services.webpush.subject'),
             'publicKey' => config('services.webpush.public_key'),

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DigitalDownloadController;
+use App\Http\Controllers\GoogleOAuthController;
 use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentLinkController;
@@ -45,6 +46,9 @@ Route::get('/sw.js', fn () => response(file_get_contents(resource_path('js/sw.js
     'Content-Type' => 'application/javascript; charset=UTF-8', 'Service-Worker-Allowed' => '/', 'Cache-Control' => 'no-cache',
 ]))->name('sw');
 Route::middleware(['auth', 'throttle:30,1'])->group(function () {
+    // Google Calendar consent (Faz 7): the signed-in user's own account for their own staff calendar.
+    Route::get('/panel/google/baglan', [GoogleOAuthController::class, 'connect'])->name('google.connect');
+    Route::get('/panel/google/donus', [GoogleOAuthController::class, 'callback'])->name('google.callback');
     Route::post('/panel/push', [PushSubscriptionController::class, 'store'])->name('push.store');
     Route::delete('/panel/push', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
 });
