@@ -2,6 +2,15 @@
 
 // Esnaf panel screens (Faz 6). Voice: "sen", short.
 return [
+    'calendar' => [
+        'title' => 'Takvim',
+        'previous' => 'Önceki gün',
+        'next' => 'Sonraki gün',
+        'today' => 'Bugün',
+        'pick_day' => 'Gün seç',
+        'time_off' => 'İzin',
+        'no_staff' => 'Görebileceğin bir personel takvimi yok.',
+    ],
     'today' => [
         'title' => 'Bugün',
         'your_page' => 'Sayfan',

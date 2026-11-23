@@ -173,15 +173,15 @@ config/accounting.php
     - Personel yalnızca kendi sütununu görür.
   - Bu kural randevu kaynağı, müşteri kaynağı ve Bugün ekranında uygulanır.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('places appointments in their staff column and time rows')`: 10.00–10.30 randevu, `data-start="10:00"` ve `data-rows="2"` işaretleriyle
   - `it('moves between days and shows time off')`
   - `it('shows staff only their own appointments')`: personel kullanıcısı takvimde, randevu listesinde ve Bugün ekranında yalnızca kendi randevusunu görür; başkasının randevu düzenleme adresi 404 döner
   - `it('shows the owner every staff column')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CalendarTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: takvim (personel sütunları, gün gezinme) ve personelin yalnızca kendi randevularını görmesi"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CalendarTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: takvim (personel sütunları, gün gezinme) ve personelin yalnızca kendi randevularını görmesi"`
 
 ---
 

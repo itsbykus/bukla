@@ -8,6 +8,7 @@ use App\Filament\Esnaf\Resources\Customers\RelationManagers\AppointmentsRelation
 use App\Filament\Esnaf\Resources\Customers\Schemas\CustomerForm;
 use App\Filament\Esnaf\Resources\Customers\Tables\CustomersTable;
 use App\Models\Customer;
+use App\Panel\Visibility;
 use App\Support\Terminology;
 use BackedEnum;
 use Filament\Facades\Filament;
@@ -15,6 +16,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Customers come from bookings (identified by phone). "Müşteri / Danışan" by profession. */
 class CustomerResource extends Resource
@@ -63,5 +65,11 @@ class CustomerResource extends Resource
         $tenant = Filament::getTenant();
 
         return $tenant ? Terminology::for($tenant->profession)->get($term) : __("customers.{$term}");
+    }
+
+    /** Staff see only their own (spec §5); the owner sees everything. */
+    public static function getEloquentQuery(): Builder
+    {
+        return Visibility::customers(parent::getEloquentQuery());
     }
 }

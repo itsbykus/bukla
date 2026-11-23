@@ -7,11 +7,13 @@ use App\Filament\Esnaf\Resources\Appointments\Pages\ListAppointments;
 use App\Filament\Esnaf\Resources\Appointments\Schemas\AppointmentForm;
 use App\Filament\Esnaf\Resources\Appointments\Tables\AppointmentsTable;
 use App\Models\Appointment;
+use App\Panel\Visibility;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 /** Bookings. Created from the public page or entered here (phone bookings); not edited, only moved through statuses. */
 class AppointmentResource extends Resource
@@ -48,5 +50,11 @@ class AppointmentResource extends Resource
             'index' => ListAppointments::route('/'),
             'create' => CreateAppointment::route('/create'),
         ];
+    }
+
+    /** Staff see only their own (spec §5); the owner sees everything. */
+    public static function getEloquentQuery(): Builder
+    {
+        return Visibility::appointments(parent::getEloquentQuery());
     }
 }

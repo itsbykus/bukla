@@ -21,7 +21,7 @@ final class TodayOverview
         $day = ($now ?? CarbonImmutable::now())->setTimezone($tenant->timezone)->startOfDay();
 
         return [
-            'appointments' => Appointment::query()->with('offer', 'customer', 'staffMember', 'order', 'customerPackage')
+            'appointments' => Visibility::appointments(Appointment::query())->with('offer', 'customer', 'staffMember', 'order', 'customerPackage')
                 ->whereIn('status', [AppointmentStatus::Confirmed, AppointmentStatus::PendingPayment, AppointmentStatus::Completed, AppointmentStatus::NoShow])
                 ->where('starts_at', '>=', $day->utc())->where('starts_at', '<', $day->addDay()->utc())
                 ->orderBy('starts_at')->get(),
