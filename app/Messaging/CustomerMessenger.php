@@ -17,6 +17,7 @@ use App\WhatsApp\WhatsAppGateway;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 /**
  * Every message to a customer goes through here (spec §9, §16). Channel rule, in order:
@@ -53,15 +54,21 @@ final class CustomerMessenger
             return null; // already sent (or being sent) under this key
         }
 
-        foreach (self::CHANNELS as $channel) {
-            $result = match ($channel) {
-                'tenant' => $this->viaTenant($tenant, $kind, $customer, $params, $message),
-                'platform' => $this->viaPlatform($tenant, $kind, $customer, $params, $message),
-                'email' => $this->viaEmail($tenant, $kind, $customer, $params, $message),
-            };
-            if ($result) {
-                return $message;
+        try {
+            foreach (self::CHANNELS as $channel) {
+                $result = match ($channel) {
+                    'tenant' => $this->viaTenant($tenant, $kind, $customer, $params, $message),
+                    'platform' => $this->viaPlatform($tenant, $kind, $customer, $params, $message),
+                    'email' => $this->viaEmail($tenant, $kind, $customer, $params, $message),
+                };
+                if ($result) {
+                    return $message;
+                }
             }
+        } catch (Throwable $e) {
+            $message->delete(); // free the dedupe key, so the job's retry can send it
+
+            throw $e;
         }
 
         $message->update(['channel' => 'none', 'status' => 'failed', 'error' => 'no_channel']);

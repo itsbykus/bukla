@@ -77,6 +77,13 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Faz 8:** Randevularım üzerinden KVKK silme/erişim talebi. Dijital içerikte cayma hakkı metni avukata.
 - **Kuyruk kuralı (Faz 4'te öğrenildi):** Kiracı verisi taşıyan kuyruk işleri model değil id saklar ve işi `CurrentTenant::run()` içinde yapar. `SerializesModels`, kiracı bağlamı olmadan modeli bulamaz.
 
+## Faz 5'ten sonraki fazlara devredilenler
+
+- **Faz 6:** Paket bakiyesi mesajı ve esnafın elle gönderdiği ödeme linki (§9 listesinde var). Panelde müşteri mesajları geçmişi (`customer_messages`). Panel özel görünümlerinde Tailwind sınıfı yok: Filament bileşenleri ya da satır içi marka değişkenleri kullanılır (Faz 5 tarayıcı denemesinde görüldü).
+- **Faz 8:** Superadmin WhatsApp bağlantıları ekranı (şablon onay durumları ayrıntısıyla). Müşteriye giden mesajlar için KVKK aydınlatması.
+- **Faz 9:** `WHATSAPP_DRIVER=cloud`, `OTP_DRIVER=whatsapp`; Meta webhook adresi ve imza sırrı; kuyruk işçisi ve zamanlayıcı (hatırlatmalar 10 dakikada bir).
+- **Faz 10:** EN şablon metinleri (`lang/en/whatsapp.php`) ve dil bazlı şablon oluşturma.
+
 ## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
 
 - Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.

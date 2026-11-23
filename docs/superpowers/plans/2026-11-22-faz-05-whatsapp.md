@@ -407,12 +407,12 @@ lang/tr/whatsapp.php
 - Create: `app/Console/Commands/WhatsAppSmoke.php` (`bukla:whatsapp-smoke {to}`; Meta test uygulaması gelince gerçek gönderimi dener, "Doğrulanacak" maddelerini tek tek yazdırır)
 - Modify: `docs/superpowers/PROGRESS.md`, `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md`
 
-- [ ] **Step 1: Tarayıcı denemesi** (`WHATSAPP_DRIVER=fake`, `OTP_DRIVER=log`, kuyruk işçisi açık, 390 px). Denenecek akışlar:
+- [x] **Step 1: Tarayıcı denemesi** (`WHATSAPP_DRIVER=fake`, `OTP_DRIVER=log`, kuyruk işçisi açık, 390 px). Denenecek akışlar:
   1. Paneldeki "Deneme bağlantısı kur" → durum "Bağlı", şablonlar listesi görünür.
   2. Müşteri randevu alır → `customer_messages`'ta `tenant` kanalıyla `confirmation` satırı oluşur.
   3. Randevularım'dan erteleme ve iptal → `rescheduled` ve `cancelled` satırları.
   4. Webhook'a imzalı `account_update` gönderilir (komut satırından) → panelde şerit görünür, sonraki mesaj kurala göre `platform` ya da `email` kanalından gider.
-- [ ] **Step 2:** Run: `php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
-- [ ] **Step 3:** Dalın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
-- [ ] **Step 4:** Kutular `[x]` yapılır. `git tag faz-05-tamam`, `PROGRESS.md` güncellenir (Faz 5 tamamlandı, Faz 6 onay bekliyor; Meta doğrulama listesi "Kullanıcının işleri"ne eklenir).
-- [ ] **Step 5: Commit** — `git commit -m "docs: faz 5 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.
+- [x] **Step 2:** Run: `php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
+- [x] **Step 3:** Dalın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
+- [x] **Step 4:** Kutular `[x]` yapılır. `git tag faz-05-tamam`, `PROGRESS.md` güncellenir (Faz 5 tamamlandı, Faz 6 onay bekliyor; Meta doğrulama listesi "Kullanıcının işleri"ne eklenir).
+- [x] **Step 5: Commit** — `git commit -m "docs: faz 5 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.

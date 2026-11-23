@@ -151,3 +151,16 @@ it('sends the e-mail fallback as plain text', function () {
     expect($rendered)->not->toContain('<a ')->not->toContain('href')->toContain('<b>x</b>')
         ->toContain('[tıkla](https://evil.example)')->toContain('Kadir Berber');
 });
+
+// Final review: a crash mid-send (e.g. SMTP down) must leave the message free for the job's retry.
+it('lets a retried job send after a crash', function () {
+    [$tenant, $customer] = messaging('baslangic');
+    Mail::shouldReceive('to')->once()->andThrow(new RuntimeException('smtp down'));
+
+    expect(fn () => sendAs($tenant, $customer, 'confirmation:7'))->toThrow(RuntimeException::class);
+
+    app()->forgetInstance('mail.manager'); // drop the mock, back to the real mailer, then fake it
+    Mail::clearResolvedInstances();
+    Mail::fake();
+    expect(sendAs($tenant, $customer, 'confirmation:7')?->channel)->toBe('email');
+});
