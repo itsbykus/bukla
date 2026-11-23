@@ -8,8 +8,11 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\TenantPaymentAccount;
+use App\Models\TenantProfile;
+use App\Models\User;
 use App\Panel\Earnings;
 use App\Payments\ApproveDuePayouts;
+use App\Payments\Checkout\ConsentDocuments;
 use App\Payments\Checkout\StartCheckout;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\PaymentGateway;
@@ -42,6 +45,9 @@ function ownFixture(): array
 
 function connectOwnAccount(Tenant $tenant): FakeGateway
 {
+    app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->updateOrCreate([], [
+        'headline' => $tenant->name, 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
+    ]));
     app(CurrentTenant::class)->run($tenant, fn () => TenantPaymentAccount::create([
         'provider' => 'iyzico', 'api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret', 'verified_at' => now(),
     ]));
@@ -63,6 +69,9 @@ function buyOwn(Tenant $tenant, Customer $customer, Offer $package, FakeGateway 
 it('saves own iyzico keys only after the provider accepts them', function () {
     [$tenant] = ownFixture();
     actAsEsnafFor($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->updateOrCreate([], [
+        'headline' => 'x', 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
+    ]));
 
     app(PaymentGateways::class)->own('wrong-key', 'wrong-secret')->failNext('verifyCredentials');
     livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'wrong-key', 'secret_key' => 'wrong-secret'])->call('save')
@@ -147,3 +156,30 @@ function paidFixtureWithPackage(): array
 
     return [$tenant, $customer, $package];
 }
+
+it('needs the seller contact details before the own account takes payments', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    actAsEsnafFor($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->delete());
+
+    livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret'])->call('save')
+        ->assertHasFormErrors(['api_key' => __('own_payment.errors.seller')]);
+    expect(TenantPaymentAccount::count())->toBe(0);
+
+    // Connected while the details were there, then removed: no sales until they are back.
+    connectOwnAccount($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->update(['address' => null]));
+    expect(app(CurrentTenant::class)->run($tenant, fn () => $package->fresh()->isPurchasable()))->toBeFalse();
+});
+
+it('names the seller in the contract when selling on the own account', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    connectOwnAccount($tenant);
+    $owner = User::factory()->create(['email' => 'sahip@example.test']);
+    $owner->tenants()->attach($tenant, ['role' => 'owner']);
+
+    $text = app(CurrentTenant::class)->run($tenant, fn () => app(ConsentDocuments::class)
+        ->render($tenant, $package->fresh(), null, $package->fresh()->amountDueNow()));
+
+    expect($text)->toContain('Moda Cd. 5, Kadıköy')->toContain('+905321110000')->toContain('sahip@example.test');
+});

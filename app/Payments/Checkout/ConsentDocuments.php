@@ -2,6 +2,7 @@
 
 namespace App\Payments\Checkout;
 
+use App\Enums\MembershipRole;
 use App\Models\Offer;
 use App\Models\PayoutProfile;
 use App\Models\Tenant;
@@ -31,7 +32,8 @@ final class ConsentDocuments
                 'name' => $payout?->legal_company_title ?: $this->sellerName($tenant->name, trim("{$payout?->contact_name} {$payout?->contact_surname}")),
                 'address' => $payout?->address ?? $profile?->address ?? '-',
                 'phone' => $profile?->whatsapp_phone ?? $payout?->gsm_number ?? '-',
-                'email' => $payout?->email ?? '-',
+                // No marketplace profile (own payment account): the owner's login e-mail.
+                'email' => $payout?->email ?? $tenant->users()->wherePivot('role', MembershipRole::Owner->value)->value('email') ?? '-',
             ],
             'service' => $offer->name,
             'when' => $local ? $local->translatedFormat('j F Y l').', '.$local->format('H.i') : null,

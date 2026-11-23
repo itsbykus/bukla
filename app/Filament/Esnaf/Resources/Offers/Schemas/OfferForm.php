@@ -50,6 +50,7 @@ class OfferForm
                     ->label(fn (Get $get) => match ($get('type')) {
                         OfferType::Package->value => __('offers.fields.name_package'),
                         OfferType::Digital->value => __('offers.fields.name_digital'),
+                        OfferType::Membership->value => __('offers.fields.name_membership'),
                         default => __('offers.fields.name'),
                     }),
                 TextInput::make('category')->label(__('offers.fields.category'))->maxLength(60),

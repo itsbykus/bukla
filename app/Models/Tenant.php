@@ -110,8 +110,10 @@ class Tenant extends Model
         }
 
         // Or its own provider account (Profesyonel, Faz 7).
+        // The contract then names the seller from Sayfam, so the address and phone must be there.
         return app(Entitlements::class)->can($this, Feature::OwnPaymentProvider)
-            && $this->paymentAccount()->whereNotNull('verified_at')->whereNull('removed_at')->exists();
+            && $this->paymentAccount()->whereNotNull('verified_at')->whereNull('removed_at')->exists()
+            && (bool) $this->profile()->first()?->hasSellerContact();
     }
 
     public function paymentAccount(): HasOne

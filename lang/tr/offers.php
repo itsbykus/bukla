@@ -21,6 +21,7 @@ return [
         'name' => 'Hizmet adı',
         'name_package' => 'Paket adı',
         'name_digital' => 'Dosya adı',
+        'name_membership' => 'Üyelik adı',
         'category' => 'Kategori',
         'description' => 'Açıklama',
         'image' => 'Görsel',

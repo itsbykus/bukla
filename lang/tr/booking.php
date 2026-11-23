@@ -42,6 +42,8 @@ return [
         'use' => 'Paketinden kullan (:left seans kaldı)',
         'pay_instead' => 'Paketi kullanmadan öde',
         'skip' => 'Paketi kullanmadan randevu al',
+        'pay_instead_membership' => 'Üyeliği kullanmadan öde',
+        'skip_membership' => 'Üyeliği kullanmadan randevu al',
     ],
     'consent' => [
         'title' => 'Mesafeli satış sözleşmesi ve ön bilgilendirme formu',

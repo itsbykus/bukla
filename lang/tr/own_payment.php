@@ -16,5 +16,6 @@ return [
     'remove_help' => 'Yeni ödemeler yeniden Bukla üzerinden alınır. Bu hesapla alınmış ödemelerin iadesi yine bu hesaptan yapılır.',
     'errors' => [
         'invalid' => 'Anahtarlar doğrulanamadı. iyzico panelindeki canlı anahtarları kopyaladığından emin ol.',
+        'seller' => 'Önce Sayfam\'da adresini ve telefonunu gir. Müşterinin onayladığı sözleşmede satıcı bilgisi olarak görünür.',
     ],
 ];

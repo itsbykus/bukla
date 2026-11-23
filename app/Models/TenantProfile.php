@@ -25,4 +25,10 @@ class TenantProfile extends Model
     {
         return ['socials' => 'array', 'links' => 'array', 'testimonials' => 'array'];
     }
+
+    /** The seller contact the distance sales contract needs when there is no marketplace profile (own payment account). */
+    public function hasSellerContact(): bool
+    {
+        return filled($this->address) && filled($this->whatsapp_phone);
+    }
 }

@@ -6,6 +6,7 @@ use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Models\Tenant;
 use App\Models\TenantPaymentAccount;
+use App\Models\TenantProfile;
 use App\Panel\Visibility;
 use App\Payments\PaymentGateways;
 use BackedEnum;
@@ -89,6 +90,11 @@ class OwnPaymentSettings extends Page
     public function save(PaymentGateways $gateways): void
     {
         ['api_key' => $apiKey, 'secret_key' => $secretKey] = $this->form->getState();
+
+        // The distance sales contract must name the seller; without a marketplace profile it reads Sayfam.
+        if (! TenantProfile::query()->first()?->hasSellerContact()) {
+            throw ValidationException::withMessages(['data.api_key' => __('own_payment.errors.seller')]);
+        }
 
         if (! $gateways->own(trim($apiKey), trim($secretKey))->verifyCredentials()) {
             throw ValidationException::withMessages(['data.api_key' => __('own_payment.errors.invalid')]);
