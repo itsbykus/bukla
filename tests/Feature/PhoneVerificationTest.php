@@ -147,3 +147,12 @@ it('reads the client ip and scheme from the proxy headers', function () {
     $this->get('/_proxy-probe', ['X-Forwarded-For' => '203.0.113.7', 'X-Forwarded-Proto' => 'https'])
         ->assertSeeText('203.0.113.7 https');
 });
+
+// Security review: a client on the public internet cannot fake its IP with forwarded headers.
+it('ignores forwarded headers from a public address', function () {
+    Route::get('/_proxy-probe', fn () => request()->ip());
+
+    $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.9'])
+        ->get('/_proxy-probe', ['X-Forwarded-For' => '203.0.113.7'])
+        ->assertSeeText('198.51.100.9');
+});
