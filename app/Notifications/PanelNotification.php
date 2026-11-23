@@ -45,6 +45,6 @@ abstract class PanelNotification extends Notification implements ShouldQueueAfte
 
         return FilamentNotification::make()->title($content['title'])->body($content['body'])
             ->actions([Action::make('view')->label(__('panel.notifications.view'))->url($content['url'])->markAsRead()])
-            ->getDatabaseMessage();
+            ->getDatabaseMessage() + ['tenant_id' => $this->tenantId]; // the bell shows one business at a time
     }
 }

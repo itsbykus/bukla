@@ -6,6 +6,7 @@ use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Filament\Esnaf\Pages\WhatsAppSettings;
 use App\Http\Middleware\SetLocale;
+use App\Livewire\TenantDatabaseNotifications;
 use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
 use App\Panel\Visibility;
@@ -41,7 +42,7 @@ class EsnafPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->renderHook(PanelsRenderHook::PAGE_START, fn () => self::whatsappBanner())
             // The bell (new bookings and sales) and, once VAPID keys are set, push to the phone.
-            ->databaseNotifications()
+            ->databaseNotifications(livewireComponent: TenantDatabaseNotifications::class)
             ->databaseNotificationsPollingInterval('30s')
             ->renderHook(PanelsRenderHook::BODY_END, fn () => self::pushEnabled() ? view('filament.esnaf.push-toggle') : null)
             ->userMenuItems([

@@ -4,6 +4,7 @@ use App\Booking\BookAppointment;
 use App\Booking\CustomerData;
 use App\Enums\LocationMode;
 use App\Filament\Esnaf\Resources\Appointments\AppointmentResource;
+use App\Livewire\TenantDatabaseNotifications;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\Offer;
@@ -194,4 +195,31 @@ it('writes VAPID keys to the env file without printing them, once', function () 
     // Keys already there: rotating them would cut every browser off, so it needs --force.
     $this->artisan('bukla:vapid')->assertFailed();
     expect(file_get_contents("{$dir}/.env"))->toBe($env);
+});
+
+it('shows only the current business in the bell', function () {
+    Carbon::setTestNow('2027-01-04 06:00:00');
+    [$a, , $offerA] = bookingFixture();
+    [$b, , $offerB] = bookingFixture();
+    $owner = memberOf($a, 'owner');
+    $owner->tenants()->attach($b, ['role' => 'owner']);
+    app(CurrentTenant::class)->run($a, fn () => $offerA->update(['name' => 'Saç kesimi A']));
+    app(CurrentTenant::class)->run($b, fn () => $offerB->update(['name' => 'Cilt bakımı B']));
+
+    bookAt($a, $offerA, '2027-01-05 08:00:00');
+    bookAt($b, $offerB, '2027-01-05 08:00:00');
+    bookAt($b, $offerB, '2027-01-05 09:00:00');
+    expect($owner->notifications()->count())->toBe(3);
+
+    $this->actingAs($owner);
+    Filament\Facades\Filament::setCurrentPanel('esnaf');
+    $bodies = function (Tenant $tenant) {
+        Filament\Facades\Filament::setTenant($tenant);
+        $bell = Livewire\Livewire::test(TenantDatabaseNotifications::class)->instance();
+
+        return [$bell->getUnreadNotificationsCount(), $bell->getNotificationsQuery()->get()->map(fn ($n) => trim(explode(',', $n->data['body'])[1]))->all()];
+    };
+
+    expect($bodies($a))->toBe([1, ['Saç kesimi A']])
+        ->and($bodies($b))->toBe([2, ['Cilt bakımı B', 'Cilt bakımı B']]);
 });
