@@ -9,6 +9,8 @@ return [
         'cancelled' => "Merhaba {{1}}, {{2}} randevun iptal edildi.\n{{3}} · {{4}}",
         'digital' => 'Merhaba {{1}}, {{2}} adlı satıcıdan aldığın {{3}} hazır. İndirme linkin: {{4}}',
         'payment_link' => 'Merhaba {{1}}, {{2}} sana {{3}} için ödeme linki gönderdi: {{4}}',
+        'membership_renewal' => 'Merhaba {{1}}, {{2}} üyeliğin {{3}} tarihinde bitiyor. Yenilemek için: {{4}}',
+        'package_balance' => 'Merhaba {{1}}, {{2}} paketinde {{3}} seans kaldı. Son gün: {{4}}.',
         'otp' => '{{1}} doğrulama kodun.',
     ],
     'subjects' => [
@@ -18,6 +20,8 @@ return [
         'cancelled' => 'Randevun iptal edildi',
         'digital' => 'Dosyan hazır',
         'payment_link' => 'Ödeme linkin',
+        'membership_renewal' => 'Üyeliğini yenile',
+        'package_balance' => 'Paket bakiyen',
     ],
     // Example values for the panel preview, in template parameter order.
     'samples' => [
@@ -27,6 +31,8 @@ return [
         'cancelled' => ['Zeynep', 'Kadir Berber', 'Saç kesimi', '25 Kasım Çarşamba 14.00'],
         'digital' => ['Zeynep', 'Kadir Berber', 'Beslenme Rehberi', 'bukla.app/indir/…'],
         'payment_link' => ['Zeynep', 'Kadir Berber', '4 Seans Paketi', 'bukla.app/kadirberber/ode/…'],
+        'membership_renewal' => ['Zeynep', 'Aylık sınırsız kesim', '10 Şubat', 'bukla.app/kadirberber/ode/…'],
+        'package_balance' => ['Zeynep', '4 Seans Paketi', '3', '4 Nisan 2027'],
     ],
     'title' => 'WhatsApp',
     'connected' => 'WhatsApp numaran bağlandı. Mesaj şablonların Meta onayına gönderildi.',

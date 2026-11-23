@@ -24,6 +24,7 @@ use App\Support\PhoneNumber;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
 use Carbon\CarbonImmutable;
+use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -174,14 +175,14 @@ class MyBookings extends Component
     {
         $appointment = $this->ownAppointment($appointmentId);
         $this->reset(['error', 'notice']);
-        if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || ! preg_match('/^\d{2}:\d{2}$/', $time)) {
+        if (self::localDate("{$date} {$time}", 'Y-m-d H:i', $this->tenant->timezone) === null) {
             $this->error = __('my_bookings.errors.taken');
 
             return;
         }
 
         try {
-            $reschedule->handle($appointment, CarbonImmutable::parse("{$date} {$time}", $this->tenant->timezone));
+            $reschedule->handle($appointment, self::localDate("{$date} {$time}", 'Y-m-d H:i', $this->tenant->timezone));
         } catch (CancellationNotAllowed $e) {
             $this->error = __("my_bookings.errors.{$e->reason}");
 
@@ -197,6 +198,26 @@ class MyBookings extends Component
     }
 
     /** Only the verified phone's own appointment in this tenant; anything else is a 404. */
+    /** A membership month of this customer: stop the renewal link (the month itself stays usable). */
+    public function stopRenewal(int $packageId): void
+    {
+        abort_unless($this->step === 'list' && $this->phoneVerified(), 403);
+        CustomerPackage::query()->whereIn('customer_id', $this->customerIds())->whereNotNull('starts_at')->findOrFail($packageId)
+            ->update(['renewal_stopped_at' => now()]);
+    }
+
+    /** A date typed (or sent) by the browser, in the tenant's zone; null unless it is a real date in exactly that format. */
+    private static function localDate(string $value, string $format, string $tz): ?CarbonImmutable
+    {
+        try {
+            $date = CarbonImmutable::createFromFormat("!{$format}", $value, $tz);
+        } catch (InvalidFormatException) {
+            return null;
+        }
+
+        return $date !== null && $date->format($format) === $value ? $date : null;
+    }
+
     private function ownAppointment(int $id): Appointment
     {
         abort_unless($this->step === 'list' && $this->phoneVerified(), 403);
@@ -234,7 +255,7 @@ class MyBookings extends Component
         return view('livewire.my-bookings', $data + [
             'tz' => $this->tenant->timezone,
             'dates' => $data['rescheduling'] ? $this->rescheduleDates($data['rescheduling']) : [],
-            'times' => $data['rescheduling'] && $this->rescheduleDate ? $this->rescheduleTimes($data['rescheduling']) : [],
+            'times' => $data['rescheduling'] && self::localDate((string) $this->rescheduleDate, 'Y-m-d', $this->tenant->timezone) ? $this->rescheduleTimes($data['rescheduling']) : [],
         ]);
     }
 

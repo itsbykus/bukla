@@ -2,6 +2,7 @@
 
 use App\Billing\EnforceSubscriptions;
 use App\Billing\SyncPlanPrices;
+use App\Memberships\SendRenewalReminders;
 use App\Messaging\SendDueReminders;
 use App\Payments\ApproveDuePayouts;
 use App\Payments\ReconcilePendingOrders;
@@ -24,6 +25,9 @@ Schedule::call(fn () => app(ApproveDuePayouts::class)->handle())
 Schedule::call(fn () => app(EnforceSubscriptions::class)->handle())
     ->name('enforce-subscriptions')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 
+// Memberships (Faz 7): one renewal link before a month ends.
+Schedule::call(fn () => app(SendRenewalReminders::class)->handle())
+    ->name('send-renewal-reminders')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 // WhatsApp (Faz 5): runs as often as its window is long, so every appointment is reminded once.
 Schedule::call(fn () => app(SendDueReminders::class)->handle())
     ->name('send-due-reminders')->everyTenMinutes()->withoutOverlapping();

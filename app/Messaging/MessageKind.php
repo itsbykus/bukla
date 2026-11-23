@@ -11,6 +11,8 @@ enum MessageKind: string
     case Cancelled = 'cancelled';
     case Digital = 'digital';
     case PaymentLink = 'payment_link';
+    case MembershipRenewal = 'membership_renewal';
+    case PackageBalance = 'package_balance';
 
     public function template(): string
     {

@@ -4,6 +4,7 @@ namespace App\Messaging;
 
 use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
+use App\Models\CustomerPackage;
 use App\Models\Tenant;
 use App\Panel\PanelNotifier;
 
@@ -33,10 +34,30 @@ final class AppointmentObserver
             $this->send(MessageKind::Rescheduled, $appointment, "rescheduled:{$appointment->id}:{$appointment->starts_at->getTimestamp()}");
         }
 
+        if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Completed && $appointment->customer_package_id !== null) {
+            self::sendBalance($appointment);
+        }
+
         if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Cancelled
             && in_array($appointment->cancellation_reason, self::TOLD_REASONS, true)) {
             $this->send(MessageKind::Cancelled, $appointment, "cancelled:{$appointment->id}", withLink: false);
         }
+    }
+
+    /** "N seans kaldı" after a session from a package (spec §9). Unlimited memberships have nothing to count. */
+    private static function sendBalance(Appointment $appointment): void
+    {
+        $balance = CustomerPackage::query()->with('offer')->find($appointment->customer_package_id);
+        if ($balance?->remaining() === null) {
+            return;
+        }
+        $tenant = Tenant::query()->find($appointment->tenant_id);
+        $customer = $appointment->customer;
+
+        CustomerMessenger::dispatch(MessageKind::PackageBalance, $customer, [
+            (string) $customer->name, $balance->offer->name, (string) $balance->remaining(),
+            $balance->expires_at->setTimezone($tenant->timezone)->locale($tenant->locale)->translatedFormat('j F Y'),
+        ], $appointment, null, "balance:{$appointment->id}");
     }
 
     /** Also used by the reminder job. */

@@ -18,6 +18,8 @@ return [
     'memberships' => 'Üyeliklerim',
     'unlimited' => 'Sınırsız',
     'membership_until' => 'Bu dönem :date tarihinde bitiyor',
+    'stop_renewal' => 'Yenileme hatırlatmasını durdur',
+    'renewal_stopped' => 'Yenileme hatırlatması kapalı. Üyeliğin bu dönemin sonuna kadar geçerli.',
     'valid_until' => ':date tarihine kadar geçerli',
     'download' => ':name dosyasını indir',
     'moved' => 'Randevun yeni saate taşındı.',

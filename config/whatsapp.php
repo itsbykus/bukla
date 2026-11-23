@@ -26,6 +26,8 @@ return [
         'cancelled' => ['name' => 'bukla_randevu_iptal', 'category' => 'UTILITY', 'params' => 4],
         'digital' => ['name' => 'bukla_dosya_teslim', 'category' => 'UTILITY', 'params' => 4],
         'payment_link' => ['name' => 'bukla_odeme_linki', 'category' => 'UTILITY', 'params' => 4],
+        'membership_renewal' => ['name' => 'bukla_uyelik_yenileme', 'category' => 'UTILITY', 'params' => 4],
+        'package_balance' => ['name' => 'bukla_paket_bakiyesi', 'category' => 'UTILITY', 'params' => 4],
         'otp' => ['name' => 'bukla_dogrulama_kodu', 'category' => 'AUTHENTICATION', 'params' => 1],
     ],
 ];

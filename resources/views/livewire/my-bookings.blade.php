@@ -96,6 +96,11 @@
                         <p class="body m-0 font-semibold">{{ $period->offer->name }}</p>
                         <p class="body m-0">{{ $period->remaining() === null ? __('my_bookings.unlimited') : __('my_bookings.sessions_left', ['left' => $period->remaining(), 'total' => $period->sessions_total]) }}</p>
                         <p class="small m-0 text-ink-muted">{{ __('my_bookings.membership_until', ['date' => $period->expires_at->setTimezone($tz)->locale(app()->getLocale())->translatedFormat('j F Y')]) }}</p>
+                        @if ($period->renewal_stopped_at)
+                            <p class="small m-0 text-ink-muted">{{ __('my_bookings.renewal_stopped') }}</p>
+                        @else
+                            <div class="mt-2"><x-bukla.button size="sm" variant="secondary" wire:click="stopRenewal({{ $period->id }})">{{ __('my_bookings.stop_renewal') }}</x-bukla.button></div>
+                        @endif
                     </div>
                 @endforeach
             </section>
