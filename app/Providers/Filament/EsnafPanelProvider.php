@@ -8,6 +8,7 @@ use App\Filament\Esnaf\Pages\WhatsAppSettings;
 use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
+use App\Panel\Visibility;
 use App\Tenancy\Middleware\ApplyTenantContext;
 use App\Tenancy\Middleware\RedirectToSetup;
 use Filament\Actions\Action;
@@ -84,11 +85,11 @@ class EsnafPanelProvider extends PanelProvider
         return filled(config('services.webpush.public_key'));
     }
 
-    /** The broken-number warning (spec §9). Not shown when the owner removed the number on purpose. */
+    /** The broken-number warning (spec §9), for the owner only. Not shown when the owner removed the number on purpose. */
     private static function whatsappBanner(): ?View
     {
         $tenant = Filament::getTenant();
-        $connection = $tenant instanceof Tenant ? WhatsAppConnection::query()->first() : null;
+        $connection = $tenant instanceof Tenant && Visibility::isOwner() ? WhatsAppConnection::query()->first() : null;
         if ($connection?->status !== 'disconnected' || $connection->last_error === 'tenant') {
             return null;
         }

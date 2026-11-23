@@ -108,7 +108,7 @@ class SetupWizard extends Page
                     Action::make('nextService')->label(__('panel.setup.next'))->visible($on(1))->submit('saveService'),
                     Action::make('nextHours')->label(__('panel.setup.next'))->visible($on(2))->submit('saveHours'),
                 ])]),
-            Html::make(fn () => '<p class="mb-4">'.e(__('panel.setup.help.live')).'</p>'.view('filament.esnaf.page-link', $this->linkData())->render())
+            Html::make(fn () => view('filament.esnaf.setup-live', $this->linkData())->render())
                 ->visible($on(3)),
             Actions::make([Action::make('finish')->label(__('panel.setup.finish'))->action('finish')])->visible($on(3)),
         ]);

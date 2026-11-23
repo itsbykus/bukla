@@ -12,6 +12,8 @@ return [
     ],
     'notes' => [
         'title' => 'Notlar',
+        'model' => 'Not',
+        'empty' => 'Henüz not yok.',
         'body' => 'Not',
         'author' => 'Yazan',
         'when' => 'Tarih',
@@ -19,6 +21,9 @@ return [
     ],
     'packages' => [
         'title' => 'Paketler',
+        'model' => 'Paket',
+        'empty' => 'Tanımlı paket yok.',
+        'grant_submit' => 'Tanımla',
         'name' => 'Paket',
         'left' => 'Kalan seans',
         'expires' => 'Son gün',
@@ -29,6 +34,8 @@ return [
     ],
     'messages' => [
         'title' => 'Mesajlar',
+        'model' => 'Mesaj',
+        'empty' => 'Henüz mesaj gitmedi.',
         'kind' => 'Mesaj',
         'channel' => 'Nereden gitti',
         'status' => 'Durum',

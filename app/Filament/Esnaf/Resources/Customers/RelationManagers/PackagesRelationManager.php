@@ -22,6 +22,11 @@ class PackagesRelationManager extends RelationManager
 {
     protected static string $relationship = 'packages';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('customers.packages.model');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('customers.packages.title');
@@ -32,6 +37,7 @@ class PackagesRelationManager extends RelationManager
         $tz = Filament::getTenant()->timezone;
 
         return $table
+            ->emptyStateHeading(__('customers.packages.empty'))->emptyStateDescription(null)
             ->defaultSort('expires_at', 'desc')
             ->columns([
                 TextColumn::make('offer.name')->label(__('customers.packages.name')),
@@ -45,6 +51,7 @@ class PackagesRelationManager extends RelationManager
             ->headerActions([
                 Action::make('grant')->label(__('customers.packages.grant'))
                     ->visible(fn () => Visibility::isOwner())
+                    ->modalSubmitActionLabel(__('customers.packages.grant_submit'))
                     ->schema([
                         Select::make('offer_id')->label(__('customers.packages.name'))->required()
                             ->options(fn () => Offer::query()->active()->where('type', OfferType::Package)->pluck('name', 'id')),

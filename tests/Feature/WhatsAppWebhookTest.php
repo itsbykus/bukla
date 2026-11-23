@@ -2,6 +2,7 @@
 
 use App\Filament\Admin\Resources\Tenants\Pages\ListTenants;
 use App\Filament\Esnaf\Pages\EditPage;
+use App\Filament\Esnaf\Pages\Today;
 use App\Models\CustomerMessage;
 use App\Models\Tenant;
 use App\Models\User;
@@ -100,6 +101,11 @@ it('shows the broken connection banner in the esnaf panel', function () {
     actAsEsnafFor($tenant);
 
     $this->get(EditPage::getUrl(tenant: $tenant))->assertOk()->assertSee(__('whatsapp.banner'), false);
+
+    // Staff cannot open the WhatsApp page, so they do not get the banner pointing there.
+    $staff = User::factory()->create();
+    $staff->tenants()->attach($tenant, ['role' => 'staff']);
+    $this->actingAs($staff)->get(Today::getUrl(tenant: $tenant))->assertOk()->assertDontSee(__('whatsapp.banner'), false);
 });
 
 it('lists broken connections for the superadmin', function () {

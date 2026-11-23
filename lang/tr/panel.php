@@ -46,8 +46,9 @@ return [
         'new_appointment' => 'Yeni randevu',
         'new_sale' => 'Yeni satış',
         'view' => 'Görüntüle',
-        'enable' => 'Bildirimleri aç',
-        'disable' => 'Bildirimleri kapat',
+        // Filament's bell is already called "Bildirimleri aç"; these are about push on this device.
+        'enable' => 'Bu cihazda bildirimleri aç',
+        'disable' => 'Bu cihazda bildirimleri kapat',
         'push' => [
             'enabled' => 'Bildirimler açık. Yeni randevu ve satışlar bu cihaza gelecek.',
             'disabled' => 'Bu cihazda bildirimler kapatıldı.',

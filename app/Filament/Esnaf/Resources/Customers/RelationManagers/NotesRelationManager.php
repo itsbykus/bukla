@@ -16,6 +16,11 @@ class NotesRelationManager extends RelationManager
 {
     protected static string $relationship = 'notes';
 
+    protected static function getModelLabel(): ?string
+    {
+        return __('customers.notes.model');
+    }
+
     public static function getTitle(Model $ownerRecord, string $pageClass): string
     {
         return __('customers.notes.title');
@@ -33,6 +38,7 @@ class NotesRelationManager extends RelationManager
         $tz = Filament::getTenant()->timezone;
 
         return $table
+            ->emptyStateHeading(__('customers.notes.empty'))->emptyStateDescription(null)
             ->defaultSort('created_at', 'desc')
             ->columns([
                 TextColumn::make('body')->label(__('customers.notes.body'))->wrap(),

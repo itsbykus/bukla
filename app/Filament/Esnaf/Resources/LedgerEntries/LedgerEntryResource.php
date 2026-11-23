@@ -43,6 +43,11 @@ class LedgerEntryResource extends Resource
         return __('accounting.entry');
     }
 
+    public static function getNavigationLabel(): string
+    {
+        return __('accounting.entries'); // Filament would title-case it to "Gelir Ve Gider"
+    }
+
     public static function getPluralModelLabel(): string
     {
         return __('accounting.entries');
