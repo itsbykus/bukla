@@ -22,6 +22,7 @@ class TenantFactory extends Factory
             'name' => $name,
             'slug' => Str::slug($name, '-', 'tr').'-'.Str::lower(Str::random(4)),
             'profession' => Profession::Berber,
+            'setup_completed_at' => now(), // pass null for a fresh sign-up (setup wizard)
         ];
     }
 }

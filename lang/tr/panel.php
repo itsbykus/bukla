@@ -29,4 +29,17 @@ return [
             'no_show' => 'Gelmeme oranı',
         ],
     ],
+    'setup' => [
+        'title' => 'Hoş geldin, sayfanı kuralım',
+        'steps' => ['service' => 'İlk hizmetin', 'hours' => 'Çalışma saatlerin'],
+        'help' => [
+            'service' => 'Müşterinin randevu alacağı ilk hizmeti yaz. Sonra istediğin kadar ekleyebilirsin.',
+            'hours' => 'Hangi günler ve saatlerde randevu alıyorsun?',
+            'live' => 'Sayfan yayında. Linkini paylaş, QR kodu dükkânına as.',
+        ],
+        'fields' => ['weekdays' => 'Günler', 'opens' => 'Açılış', 'closes' => 'Kapanış'],
+        'next' => 'Devam',
+        'back' => 'Geri',
+        'finish' => 'Panele git',
+    ],
 ];

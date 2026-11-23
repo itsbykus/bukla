@@ -306,15 +306,15 @@ config/accounting.php
   - Yönlendirme: `setup_completed_at` boşken owner'ın açtığı her panel sayfası sihirbaza yönlendirilir. Sihirbazın kendisi, çıkış ve profil sayfası hariçtir. Personel yönlendirilmez.
   - `RegisterTenant` kayıttan sonra doğrudan sihirbaza gider.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('takes a new tenant from registration to a live page in three steps')`: kayıt → sihirbaz → hizmet + saatler → `setup_completed_at` dolu, herkese açık sayfada hizmet "Randevu al" ile görünür
   - `it('resumes the wizard without duplicating the service')`
   - `it('sends the owner back to the wizard until it is finished')`
   - `it('does not stop existing tenants or staff')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/SetupWizardTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: 5 dakikalık ilk kurulum sihirbazı"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/SetupWizardTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: 5 dakikalık ilk kurulum sihirbazı"`
 
 ---
 

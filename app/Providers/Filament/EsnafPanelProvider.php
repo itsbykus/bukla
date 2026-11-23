@@ -9,6 +9,7 @@ use App\Http\Middleware\SetLocale;
 use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
 use App\Tenancy\Middleware\ApplyTenantContext;
+use App\Tenancy\Middleware\RedirectToSetup;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Filament\Http\Middleware\Authenticate;
@@ -45,6 +46,7 @@ class EsnafPanelProvider extends PanelProvider
             ->tenant(Tenant::class, slugAttribute: 'slug', ownershipRelationship: 'tenant')
             ->tenantRegistration(RegisterTenant::class)
             ->tenantMiddleware([ApplyTenantContext::class], isPersistent: true)
+            ->tenantMiddleware([RedirectToSetup::class]) // page loads only; Livewire calls are not redirected
             ->discoverResources(in: app_path('Filament/Esnaf/Resources'), for: 'App\Filament\Esnaf\Resources')
             ->discoverPages(in: app_path('Filament/Esnaf/Pages'), for: 'App\Filament\Esnaf\Pages')
             // "Bugün" (Pages/Today, discovered above) is the home page in place of Filament's dashboard.

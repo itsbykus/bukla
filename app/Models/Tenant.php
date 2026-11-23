@@ -57,6 +57,7 @@ class Tenant extends Model
             'cancel_notice_hours' => 'integer',
             'reschedule_max' => 'integer',
             'reminder_hours' => 'array',
+            'setup_completed_at' => 'immutable_datetime',
         ];
     }
 

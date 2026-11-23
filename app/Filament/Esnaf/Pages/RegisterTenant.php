@@ -77,6 +77,11 @@ class RegisterTenant extends BaseRegisterTenant
         ]);
     }
 
+    protected function getRedirectUrl(): ?string
+    {
+        return SetupWizard::getUrl(tenant: $this->tenant);
+    }
+
     protected function handleRegistration(array $data): Model
     {
         try {
