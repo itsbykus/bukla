@@ -4,13 +4,13 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 4: Müşteri akışı (henüz başlamadı)
-- **Faz durumu:** Faz 3 tamamlandı (faz-03-tamam). Faz 4 kullanıcı onayı bekliyor.
-- **Aktif plan dosyası:** yok (Faz 4 planı onaydan sonra writing-plans ile yazılacak)
+- **Aktif faz:** Faz 4: Müşteri akışı
+- **Faz durumu:** Faz 4 uygulanıyor (kullanıcı onayı 2026-11-23: "Faz 4'ü tamamlayana kadar durma").
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-04-musteri-akisi.md
 - **Son tamamlanan görev:** Faz 3 Task 11 (faz kapısı + inceleme düzeltmeleri)
-- **Sıradaki adım:** Kullanıcı "devam" derse Faz 4 ayrıntılı planını yaz. iyzico anahtarları gelince `php artisan bukla:iyzico-smoke` ile sandbox doğrulaması (Faz 3 açık iş).
+- **Sıradaki adım:** Faz 4 Task 1. iyzico anahtarları gelince `php artisan bukla:iyzico-smoke` ile sandbox doğrulaması (Faz 3 açık iş).
 - **Son commit:** 5a79c00
-- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-02-sayfa-randevu/progress.md
+- **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-04-musteri-akisi/progress.md
 
 ## Fazlar
 
@@ -19,7 +19,7 @@
 | 1 Temel | tamamlandı | faz-01-tamam |
 | 2 Esnaf sayfası + randevu motoru | tamamlandı | faz-02-tamam |
 | 3 Ödeme | tamamlandı (sandbox doğrulaması açık) | faz-03-tamam |
-| 4 Müşteri akışı | bekliyor | — |
+| 4 Müşteri akışı | uygulanıyor | — |
 | 5 WhatsApp | bekliyor | — |
 | 6 Esnaf paneli tamamı | bekliyor | — |
 | 7 Standart/Pro özellikleri | bekliyor | — |
