@@ -47,7 +47,7 @@ class Today extends Dashboard
         $earnings = app(Earnings::class);
         $overview = app(TodayOverview::class)->for($tenant);
         $money = fn (int $minor) => Money::of($minor, $tenant->currency)->format(app()->getLocale());
-        $link = route('public.bio', ['slug' => $tenant->slug]);
+        $link = $tenant->publicUrl();
         $rate = $earnings->noShowRate($tenant);
 
         return [

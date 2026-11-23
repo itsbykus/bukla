@@ -8,10 +8,31 @@ use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SubscriptionReturnController;
+use App\Http\Controllers\TlsAskController;
 use App\Http\Controllers\WhatsAppWebhookController;
+use App\Http\Middleware\ResolveCustomDomain;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Tenancy\SlugGenerator;
 use Illuminate\Support\Facades\Route;
+
+/*
+ * A tenant's own domain (Faz 7). Registered first: routes without a domain match every host.
+ * The pattern leaves out our own names (app and site domains with subdomains, the app host);
+ * a name with a letter TLD is required, so IPs and "localhost" never land here.
+ */
+$own = array_filter([config('bukla.app_domain'), config('bukla.site_domain'), parse_url((string) config('app.url'), PHP_URL_HOST)]);
+$ownPattern = implode('|', array_map(fn ($d) => preg_quote($d, '/'), $own));
+Route::domain('{customHost}')
+    ->where(['customHost' => "(?!(?:[a-z0-9-]+\.)*(?:{$ownPattern})$)(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]*"])
+    ->middleware(ResolveCustomDomain::class)
+    ->group(function () {
+        Route::get('/', [PublicPageController::class, 'bio'])->name('public.custom.bio');
+        Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.custom.store');
+        Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.custom.my');
+    });
+
+// Caddy on-demand TLS asks here before issuing a certificate (Faz 7).
+Route::get('/internal/tls-izni', TlsAskController::class)->name('tls.ask');
 
 Route::get('/', function () {
     return view('welcome');

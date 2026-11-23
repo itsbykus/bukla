@@ -7,6 +7,7 @@ use App\Enums\PayoutProfileStatus;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
 use App\Tenancy\CurrentTenant;
+use App\Tenancy\Rls;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 
 class Tenant extends Model
 {
@@ -115,6 +117,14 @@ class Tenant extends Model
     {
         $this->forceFill(['plan_code' => $code])->save();
         app(ApplyPlanLimits::class)->handle($this);
+    }
+
+    /** The page address to share: the verified own domain while the plan allows it, else bukla.app/{slug}. */
+    public function publicUrl(): string
+    {
+        $domain = Rls::bypass(fn () => DB::table('tenant_domains')->where('tenant_id', $this->id)->whereNotNull('verified_at')->value('domain'));
+
+        return $domain && TenantDomain::servedTenant($domain)?->is($this) ? "https://{$domain}" : route('public.bio', ['slug' => $this->slug]);
     }
 
     public function changeStatus(TenantStatus $status): void

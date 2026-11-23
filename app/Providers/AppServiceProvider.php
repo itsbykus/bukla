@@ -8,6 +8,8 @@ use App\Customers\Otp\LogOtpSender;
 use App\Customers\Otp\OtpSender;
 use App\Customers\Otp\WhatsAppOtpSender;
 use App\Customers\PhoneVerification;
+use App\Domains\DnsResolver;
+use App\Domains\SystemDnsResolver;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\Iyzico\IyzicoSubscriptions;
@@ -36,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(CurrentTenant::class);
+        $this->app->bind(DnsResolver::class, SystemDnsResolver::class);
         $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
             'subject' => config('services.webpush.subject'),
             'publicKey' => config('services.webpush.public_key'),

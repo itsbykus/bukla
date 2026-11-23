@@ -104,11 +104,11 @@ final class PublicPageController
         return is_string($id) && Str::isUlid($id) ? Order::query()->whereKey(strtolower($id))->value('id') : null;
     }
 
-    /** Same host the visitor used: path form (/{slug}) or subdomain form ({slug}.{app_domain}). */
+    /** Same host the visitor used: path form (/{slug}), or the host root on {slug}.{app_domain} and an own domain. */
     private function url(Request $request, Tenant $tenant, string $suffix): string
     {
-        $onSubdomain = $request->getHost() === "{$tenant->slug}.".config('bukla.app_domain');
+        $onOwnHost = $request->getHost() === "{$tenant->slug}.".config('bukla.app_domain') || $request->route('customHost') !== null;
 
-        return $onSubdomain ? ($suffix ?: '/') : "/{$tenant->slug}{$suffix}";
+        return $onOwnHost ? ($suffix ?: '/') : "/{$tenant->slug}{$suffix}";
     }
 }
