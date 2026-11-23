@@ -10,16 +10,20 @@ use App\Booking\SlotTaken;
 use App\Customers\PhoneVerification;
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
+use App\Enums\OfferType;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMode;
 use App\Livewire\Concerns\VerifiesPhone;
 use App\Models\Appointment;
+use App\Models\Customer;
+use App\Models\CustomerPackage;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Payments\Checkout\ConsentDocuments;
 use App\Payments\Checkout\StartCheckout;
+use App\Payments\Data\CheckoutSession;
 use App\Payments\PaymentProviderError;
 use App\Payments\ReleaseExpiredHolds;
 use App\Support\PhoneNumber;
@@ -108,8 +112,8 @@ class BookingSheet extends Component
         $this->tenantId = $tenantId;
         $this->boot();
 
-        $order = $orderId ? Order::query()->with('appointment.offer', 'appointment.staffMember')->find($orderId) : null;
-        if ($order?->appointment) {
+        $order = $orderId ? Order::query()->with('offer', 'appointment.offer', 'appointment.staffMember')->find($orderId) : null;
+        if ($order !== null) {
             $this->showResult($order);
         }
     }
@@ -129,7 +133,7 @@ class BookingSheet extends Component
         };
 
         if ($this->result === 'paid') {
-            $this->showDone($order->appointment);
+            $order->appointment ? $this->showDone($order->appointment) : $this->showPurchaseDone($order);
 
             return;
         }
@@ -145,6 +149,13 @@ class BookingSheet extends Component
         $this->open = true;
 
         $offer = Offer::query()->active()->find($offerId);
+        if ($offer !== null && $offer->type !== OfferType::Service && $offer->isPurchasable()) {
+            // A package or a file: no time to pick (Faz 4).
+            $this->offerId = $offer->id;
+            $this->step = 'details';
+
+            return;
+        }
         if ($offer === null || ! $offer->isBookableService()) {
             $this->error = __('booking.errors.unavailable');
 
@@ -248,22 +259,20 @@ class BookingSheet extends Component
         $this->validateDetails();
         $this->validate(['consent' => ['accepted']], ['consent.accepted' => __('booking.errors.consent')]);
 
-        $appointment = $this->attemptBooking($booking);
-        if ($appointment === null) {
-            return;
-        }
-
-        $offer = $appointment->offer;
-        $text = $documents->render($this->tenant, $offer, $appointment->starts_at, $offer->amountDueNow());
-
         try {
-            ['order' => $order, 'session' => $session] = $start->handle($appointment, $text, (string) request()->ip());
+            $started = $offer->type === OfferType::Service
+                ? $this->startBooking($booking, $start, $documents)
+                : $this->startPurchase($offer, $start, $documents);
         } catch (PaymentProviderError) {
             $this->error = __('booking.errors.payment_unavailable');
             $this->step = 'consent';
 
             return;
         }
+        if ($started === null) {
+            return;
+        }
+        ['order' => $order, 'session' => $session] = $started;
 
         $this->orderId = $order->id;
         $this->checkoutHtml = $session->formHtml;
@@ -271,15 +280,56 @@ class BookingSheet extends Component
         $this->step = 'pay';
     }
 
+    /** @return array{order: Order, session: CheckoutSession}|null */
+    private function startBooking(BookAppointment $booking, StartCheckout $start, ConsentDocuments $documents): ?array
+    {
+        $appointment = $this->attemptBooking($booking);
+        if ($appointment === null) {
+            return null;
+        }
+
+        $offer = $appointment->offer;
+        $text = $documents->render($this->tenant, $offer, $appointment->starts_at, $offer->amountDueNow());
+
+        return $start->handle($appointment, $text, (string) request()->ip());
+    }
+
+    /** A package or a file (Faz 4): same checks as a booking, minus the time. @return array{order: Order, session: CheckoutSession}|null */
+    private function startPurchase(Offer $offer, StartCheckout $start, ConsentDocuments $documents): ?array
+    {
+        if (! $this->phoneVerified()) {
+            $this->step = 'details';
+
+            return null;
+        }
+        if (! $offer->isPurchasable()) {
+            $this->failBack(__('booking.errors.unavailable'));
+
+            return null;
+        }
+        if (! $this->withinLimits(countOpenBookings: false)) {
+            $this->step = 'details';
+
+            return null;
+        }
+
+        $customer = Customer::remember($this->customerData());
+        $text = $documents->render($this->tenant, $offer, null, $offer->amountDueNow());
+
+        return $start->forPurchase($offer, $customer, $text, (string) request()->ip());
+    }
+
     public function cancelPayment(ReleaseExpiredHolds $holds): void
     {
         $order = $this->orderId ? Order::query()->with('appointment')->find($this->orderId) : null;
         if ($order?->appointment) {
             $holds->release($order->appointment);
+        } elseif ($order?->status === OrderStatus::Pending) {
+            $order->update(['status' => OrderStatus::Expired]);
         }
 
         $this->reset(['orderId', 'checkoutHtml', 'consent', 'time']);
-        $this->step = 'pick';
+        $this->step = $this->offer()?->type === OfferType::Service ? 'pick' : 'details';
     }
 
     private function validateDetails(): void
@@ -299,7 +349,7 @@ class BookingSheet extends Component
     }
 
     /** The tenant's abuse limits: attempts per visitor per hour, open bookings per phone. */
-    private function withinLimits(): bool
+    private function withinLimits(bool $countOpenBookings = true): bool
     {
         $throttle = "booking:{$this->tenant->id}:".request()->ip();
         if (RateLimiter::tooManyAttempts($throttle, $this->tenant->booking_attempts_per_hour)) {
@@ -308,6 +358,9 @@ class BookingSheet extends Component
             return false;
         }
         RateLimiter::hit($throttle, 3600);
+        if (! $countOpenBookings) {
+            return true;
+        }
 
         $phone = PhoneNumber::normalize($this->phone);
         $openForPhone = Appointment::query()
@@ -354,7 +407,7 @@ class BookingSheet extends Component
                 $offer,
                 $staff,
                 CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(),
-                new CustomerData(trim($this->name), PhoneNumber::normalize($this->phone), trim($this->email) ?: null, verified: true),
+                $this->customerData(),
                 LocationMode::from($this->location),
             );
         } catch (SlotTaken) {
@@ -364,6 +417,30 @@ class BookingSheet extends Component
         }
 
         return null;
+    }
+
+    /** Only after phoneVerified(): the typed details as a verified customer. */
+    private function customerData(): CustomerData
+    {
+        return new CustomerData(trim($this->name), (string) PhoneNumber::normalize($this->phone), trim($this->email) ?: null, verified: true);
+    }
+
+    /** A paid package or file: what the customer now has. */
+    private function showPurchaseDone(Order $order): void
+    {
+        $offer = $order->offer;
+        $note = null;
+        if ($offer->type === OfferType::Package) {
+            $balance = CustomerPackage::query()->where('order_id', $order->id)->first();
+            $note = $balance ? __('booking.result.package_ready', [
+                'sessions' => $balance->sessions_total,
+                'date' => $balance->expires_at->setTimezone($this->tenant->timezone)->locale(app()->getLocale())->translatedFormat('j F Y'),
+            ]) : null;
+        }
+
+        $this->summary = ['offer' => $offer->name, 'note' => $note];
+        $this->step = 'done';
+        $this->error = null;
     }
 
     private function showDone(Appointment $appointment): void
@@ -387,14 +464,13 @@ class BookingSheet extends Component
         return view('livewire.booking-sheet', [
             'offer' => $offer,
             'staffOptions' => $offer ? $offer->staffMembers()->where('staff_members.is_active', true)->orderBy('sort')->get(['staff_members.id', 'staff_members.name']) : collect(),
-            'dates' => $offer ? $this->dates() : [],
-            'times' => $offer && $this->date ? $this->slots($offer) : [],
+            'dates' => $offer?->type === OfferType::Service ? $this->dates() : [],
+            'times' => $offer?->type === OfferType::Service && $this->date ? $this->slots($offer) : [],
             'allowsBoth' => $offer?->location_mode === LocationMode::Both,
             'amountNow' => $offer?->amountDueNow(),
             'isDeposit' => $offer?->payment_mode === PaymentMode::Deposit,
-            'consentText' => $offer && $this->step === 'consent' && $this->date && $this->time
-                ? app(ConsentDocuments::class)->render($this->tenant, $offer, CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(), $offer->amountDueNow())
-                : null,
+            'consentText' => $offer && $this->step === 'consent' ? $this->consentText($offer) : null,
+            'isService' => $offer?->type === OfferType::Service,
         ]);
     }
 
@@ -402,7 +478,18 @@ class BookingSheet extends Component
     {
         $this->error = $message;
         $this->time = null;
-        $this->step = 'pick';
+        $this->step = $this->offer()?->type === OfferType::Service || $this->offerId === null ? 'pick' : 'details';
+    }
+
+    private function consentText(Offer $offer): ?string
+    {
+        if ($offer->type !== OfferType::Service) {
+            return app(ConsentDocuments::class)->render($this->tenant, $offer, null, $offer->amountDueNow());
+        }
+
+        return $this->date && $this->time
+            ? app(ConsentDocuments::class)->render($this->tenant, $offer, CarbonImmutable::parse("{$this->date} {$this->time}", $this->tenant->timezone)->utc(), $offer->amountDueNow())
+            : null;
     }
 
     private function chosenStaff(): ?StaffMember

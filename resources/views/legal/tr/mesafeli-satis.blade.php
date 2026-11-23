@@ -13,7 +13,12 @@ Aracı hizmet sağlayıcı: {!! $platform !!}. {!! $platform !!} hizmetin taraf�
 
 2. Hizmet
 Hizmet: {!! $service !!}
+@if ($when)
 Tarih ve saat: {!! $when !!}
+@endif
+@if ($kind === 'package')
+Kapsam: {!! $sessions !!} seans, satın alımdan itibaren {!! $validityDays !!} gün geçerli. Seanslar, hizmet verenin müsait saatlerinden randevu alınarak kullanılır.
+@endif
 Hizmetin toplam bedeli (KDV dahil): {!! $total !!}
 Şimdi ödenen tutar: {!! $amountNow !!}
 @if ($remainder)

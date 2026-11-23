@@ -2,7 +2,10 @@
 
 namespace App\Filament\Esnaf\Resources\Offers\Schemas;
 
+use App\Billing\Entitlements;
+use App\Enums\Feature;
 use App\Enums\LocationMode;
+use App\Enums\OfferType;
 use App\Enums\PaymentMode;
 use App\Models\Offer;
 use App\Models\StaffMember;
@@ -18,9 +21,13 @@ use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 
 class OfferForm
 {
+    /** What the esnaf can create (memberships come in Faz 7). */
+    public const TYPES = [OfferType::Service, OfferType::Package];
+
     public static function configure(Schema $schema): Schema
     {
         // Typed as TL ("350" / "350,50"), stored as kuruş.
@@ -32,8 +39,12 @@ class OfferForm
             ->formatStateUsing(fn ($state) => $state === null ? null : DecimalInput::money((int) $state))
             ->dehydrateStateUsing(fn ($state) => blank($state) ? null : DecimalInput::toHundredths((string) $state));
 
+        $service = fn (Get $get): bool => ($get('type') ?? OfferType::Service->value) === OfferType::Service->value;
+        $package = fn (Get $get): bool => $get('type') === OfferType::Package->value;
+
         return $schema->components([
             Section::make()->columns(2)->schema([
+                self::typeField(),
                 TextInput::make('name')->label(__('offers.fields.name'))->required()->maxLength(120),
                 TextInput::make('category')->label(__('offers.fields.category'))->maxLength(60),
                 Textarea::make('description')->label(__('offers.fields.description'))->rows(3)->maxLength(2000)->columnSpanFull(),
@@ -42,25 +53,59 @@ class OfferForm
             ]),
             Section::make(__('offers.sections.price_time'))->columns(2)->schema([
                 $money('price_minor', __('offers.fields.price'))->required()
-                    ->rule(fn (Get $get) => self::minChargeRule(fn () => $get('payment_mode') === PaymentMode::Full->value)),
+                    ->rule(fn (Get $get) => self::minChargeRule(fn () => ! $service($get) || $get('payment_mode') === PaymentMode::Full->value)),
                 $money('compare_at_price_minor', __('offers.fields.compare_at_price')),
                 TextInput::make('duration_minutes')->label(__('offers.fields.duration'))->suffix(__('offers.minutes'))
-                    ->required()->integer()->minValue(5)->maxValue(600),
+                    ->required()->integer()->minValue(5)->maxValue(600)->visible($service),
                 TextInput::make('buffer_minutes')->label(__('offers.fields.buffer'))->suffix(__('offers.minutes'))
-                    ->integer()->minValue(0)->maxValue(240)->default(0),
-                Select::make('location_mode')->label(__('offers.fields.location'))->required()->default(LocationMode::InPerson->value)
+                    ->integer()->minValue(0)->maxValue(240)->default(0)->visible($service),
+                Select::make('location_mode')->label(__('offers.fields.location'))->required()->default(LocationMode::InPerson->value)->visible($service)
                     ->options(collect(LocationMode::cases())->mapWithKeys(fn (LocationMode $m) => [$m->value => __("offers.locations.{$m->value}")])),
-                Select::make('staffMembers')->label(__('offers.fields.staff'))->multiple()->preload()
+                Select::make('staffMembers')->label(__('offers.fields.staff'))->multiple()->preload()->visible($service)
                     ->relationship('staffMembers', 'name')
                     // A new service is bookable right away: every active staff member offers it unless changed.
                     ->default(fn () => StaffMember::query()->where('is_active', true)->pluck('id')->all()),
             ]),
-            self::paymentSection(),
+            Section::make(__('offers.sections.package'))->columns(2)->visible($package)->schema([
+                TextInput::make('session_count')->label(__('offers.fields.session_count'))->required()->integer()->minValue(1)->maxValue(100),
+                TextInput::make('validity_days')->label(__('offers.fields.validity_days'))->suffix(__('page.days'))
+                    ->required()->integer()->minValue(1)->maxValue(730)->default(90),
+                Select::make('packageServices')->label(__('offers.fields.package_services'))->multiple()->preload()->required()->columnSpanFull()
+                    ->relationship('packageServices', 'name', fn (Builder $query) => $query->where('type', OfferType::Service->value)),
+            ]),
+            self::paymentSection()->visible($service),
             Section::make()->columns(2)->schema([
                 Toggle::make('is_active')->label(__('offers.fields.is_active'))->default(true),
                 TextInput::make('sort')->label(__('offers.fields.sort'))->integer()->minValue(0)->maxValue(999)->default(0),
             ]),
         ]);
+    }
+
+    /**
+     * Faz 4: services, session packages (and digital files, Task 5). Fixed once saved; packages
+     * and files are sold online only, so they need payments and the plan's feature.
+     */
+    private static function typeField(): Select
+    {
+        $sellable = function (string $type): bool {
+            $tenant = Filament::getTenant();
+            $feature = $type === OfferType::Package->value ? Feature::SessionPackages : Feature::DigitalProducts;
+
+            return $tenant !== null && $tenant->canAcceptPayments() && app(Entitlements::class)->can($tenant, $feature);
+        };
+
+        return Select::make('type')->label(__('offers.fields.type'))->required()->live()->columnSpanFull()
+            ->default(OfferType::Service->value)
+            ->options(collect(self::TYPES)->mapWithKeys(fn (OfferType $t) => [$t->value => __("offers.types.{$t->value}")]))
+            ->disabledOn('edit')
+            ->disableOptionWhen(fn (string $value) => $value !== OfferType::Service->value && ! $sellable($value))
+            ->helperText(fn (string $operation) => $operation === 'create' && ! $sellable(OfferType::Package->value) ? __('offers.help.enable_sales') : null)
+            // A disabled option can still be forced from the browser: check on the server too.
+            ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) use ($sellable) {
+                if ($value !== OfferType::Service->value && ! $sellable((string) $value)) {
+                    $fail(__('offers.help.enable_sales'));
+                }
+            });
     }
 
     /**
@@ -128,8 +173,17 @@ class OfferForm
      * Hidden fields are not saved, so a value from an earlier choice could linger: keep only the
      * deposit value that applies (the DB requires exactly one for deposits, none otherwise).
      */
-    public static function normalizePayment(array $data): array
+    public static function normalizePayment(array $data, ?OfferType $type = null): array
     {
+        $offerType = $type?->value ?? $data['type'] ?? OfferType::Service->value;
+        if ($offerType !== OfferType::Service->value) {
+            // Packages and files: always paid in full online, never booked themselves.
+            unset($data['deposit_type']);
+
+            return ['payment_mode' => PaymentMode::Full->value, 'deposit_minor' => null, 'deposit_bps' => null,
+                'duration_minutes' => null, 'buffer_minutes' => 0, 'location_mode' => null] + $data;
+        }
+
         $type = $data['deposit_type'] ?? null;
         unset($data['deposit_type']);
 

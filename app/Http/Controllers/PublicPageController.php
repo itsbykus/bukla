@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Billing\Entitlements;
 use App\Enums\Feature;
+use App\Enums\OfferType;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
 use App\Support\BrandTokens;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -32,7 +34,7 @@ final class PublicPageController
     {
         /** @var Tenant $tenant */
         $tenant = $request->attributes->get('tenant');
-        $offers = Offer::query()->active()->orderBy('sort')->orderBy('id')->get();
+        $offers = $this->sellable($tenant, Offer::query()->active()->orderBy('sort')->orderBy('id')->get());
         $profile = TenantProfile::query()->first() ?? new TenantProfile(['headline' => $tenant->name]);
         $themes = BrandTokens::tenantThemes();
         // An unknown id (e.g. an option removed from the list) falls back to the Bukla colour.
@@ -53,6 +55,25 @@ final class PublicPageController
             // After the payment form: only an order of this tenant (scoped), by its unguessable id.
             'paymentOrderId' => $this->paymentOrderId($request),
         ]);
+    }
+
+    /**
+     * Services always; packages and files only while they can be bought online (Faz 4).
+     * Checked once per page, not per card.
+     *
+     * @param  Collection<int, Offer>  $offers
+     * @return Collection<int, Offer>
+     */
+    private function sellable(Tenant $tenant, Collection $offers): Collection
+    {
+        $canSell = $offers->contains(fn (Offer $o) => $o->type !== OfferType::Service) && $tenant->canAcceptPayments();
+
+        return $offers->filter(fn (Offer $offer) => match ($offer->type) {
+            OfferType::Service => true,
+            OfferType::Package => $canSell && $this->entitlements->can($tenant, Feature::SessionPackages),
+            OfferType::Digital => $canSell && $this->entitlements->can($tenant, Feature::DigitalProducts),
+            default => false,
+        })->values();
     }
 
     private function paymentOrderId(Request $request): ?string

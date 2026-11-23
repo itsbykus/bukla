@@ -10,6 +10,7 @@ return [
     'reviews' => 'Yorumlar',
     'empty_search' => 'Aramana uyan bir şey yok.',
     'duration' => ':minutes dk',
+    'package_meta' => ':sessions seans · :days gün',
     'locations' => [
         'in_person' => 'Yüz yüze',
         'online' => 'Online',

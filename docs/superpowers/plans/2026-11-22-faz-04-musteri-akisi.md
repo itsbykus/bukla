@@ -207,7 +207,7 @@ lang/tr/{otp,my_bookings}.php
   - Mağaza kartında `type` teklif türünden gelir (`service` → `appointment`). Paket kartının meta satırı "5 seans · 90 gün" olur. Satın alınamayan paket ve dijital teklifler mağazada gösterilmez.
   - Pencere: `openFor` paket ya da dijital teklif için `details` adımından başlar. Akış `details → verify → consent → pay` olur. Dönüşte "tamam" ekranında "Paketin hazır: 5 seans, 21 Şubat'a kadar" yazar.
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/PackagePurchaseTest.php`, FakeGateway)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/PackagePurchaseTest.php`, FakeGateway)
   - `it('requires session count, validity and covered services for a package')`: form doğrulaması ve CHECK kısıtı (`package` ama `session_count` boş → `QueryException`)
   - `it('offers packages only to tenants who can take payments')`
   - `it('sells a package without an appointment and opens a balance')`: details → verify → consent → pay → `settle` → dönüş. Sonuçta sipariş `paid`, `appointment_id` boş, bir `customer_packages` satırı var (`sessions_total=5`, `expires_at = paid_at + 90 gün`).
@@ -215,10 +215,10 @@ lang/tr/{otp,my_bookings}.php
   - `it('marks a declined package payment failed without touching appointments')`
   - `it('approves a purchase payout a day after payment')`: 23 saatte onaylanmaz, 25 saatte onaylanır
   - `it('shows packages on the store with the buy button')`: `bukla.offer.cta.package` metni ve "5 seans" görünür
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/PackagePurchaseTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS (`RlsCoverageTest` dahil)
-- [ ] **Step 5: Commit** — `git commit -m "feat: seans paketi satışı ve randevusuz satın alma akışı"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/PackagePurchaseTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS (`RlsCoverageTest` dahil)
+- [x] **Step 5: Commit** — `git commit -m "feat: seans paketi satışı ve randevusuz satın alma akışı"`
 
 ---
 

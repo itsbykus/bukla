@@ -16,13 +16,14 @@ use Carbon\CarbonImmutable;
  */
 final class ConsentDocuments
 {
-    public function render(Tenant $tenant, Offer $offer, CarbonImmutable $startsAtUtc, Money $amountNow): string
+    /** $startsAtUtc is null for a package or a digital file (no appointment). */
+    public function render(Tenant $tenant, Offer $offer, ?CarbonImmutable $startsAtUtc, Money $amountNow): string
     {
         $payout = PayoutProfile::query()->first();
         $profile = TenantProfile::query()->first();
         $locale = 'tr';
         $total = Money::of($offer->price_minor, $offer->currency);
-        $local = $startsAtUtc->setTimezone($tenant->timezone)->locale($locale);
+        $local = $startsAtUtc?->setTimezone($tenant->timezone)->locale($locale);
 
         $data = [
             'platform' => config('bukla.name'),
@@ -33,7 +34,10 @@ final class ConsentDocuments
                 'email' => $payout?->email ?? '-',
             ],
             'service' => $offer->name,
-            'when' => $local->translatedFormat('j F Y l').', '.$local->format('H.i'),
+            'when' => $local ? $local->translatedFormat('j F Y l').', '.$local->format('H.i') : null,
+            'kind' => $offer->type->value,
+            'sessions' => $offer->session_count,
+            'validityDays' => $offer->validity_days,
             'total' => $total->format($locale),
             'amountNow' => $amountNow->format($locale),
             'remainder' => $amountNow->amount < $total->amount ? $total->subtract($amountNow)->format($locale) : null,

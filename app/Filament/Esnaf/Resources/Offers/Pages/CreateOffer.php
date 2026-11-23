@@ -13,7 +13,7 @@ class CreateOffer extends CreateRecord
 {
     protected static string $resource = OfferResource::class;
 
-    /** Faz 2: every offer is an unpaid service priced in the tenant's currency. */
+    /** Priced in the tenant's currency; packages and files are forced to full payment (normalizePayment). */
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         return OfferForm::normalizePayment($data) + [

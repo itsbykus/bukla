@@ -31,6 +31,7 @@ final class CompleteCheckout
     public function __construct(
         private readonly PaymentGateway $gateway,
         private readonly ReleaseExpiredHolds $holds,
+        private readonly FulfilPurchase $fulfil,
     ) {}
 
     public function handle(Order $order, bool $final = true): Order
@@ -49,7 +50,10 @@ final class CompleteCheckout
 
             if (! $result->paid) {
                 if ($final && $order->status === OrderStatus::Pending) {
-                    $this->holds->release($order->appointment, OrderStatus::Failed, mb_substr((string) $result->failureReason, 0, 250));
+                    $reason = mb_substr((string) $result->failureReason, 0, 250);
+                    $order->appointment
+                        ? $this->holds->release($order->appointment, OrderStatus::Failed, $reason)
+                        : $order->update(['status' => OrderStatus::Failed, 'failure_reason' => $reason]);
                 }
 
                 return $order->refresh();
@@ -70,6 +74,12 @@ final class CompleteCheckout
                 'payout_status' => PayoutStatus::Held,
                 'failure_reason' => null,
             ])->save();
+
+            if ($order->appointment === null) {
+                $this->fulfil->handle($order); // a package or a digital file (Faz 4)
+
+                return $order;
+            }
 
             if (! $this->confirmAppointment($order->appointment)) {
                 // The hold had expired and someone else took the time meanwhile.
@@ -136,7 +146,7 @@ final class CompleteCheckout
             'failure_reason' => $reason,
         ]);
 
-        if ($order->appointment->status === AppointmentStatus::PendingPayment) {
+        if ($order->appointment?->status === AppointmentStatus::PendingPayment) {
             $order->appointment->update(['status' => AppointmentStatus::Cancelled, 'cancellation_reason' => $reason, 'hold_expires_at' => null]);
         }
 

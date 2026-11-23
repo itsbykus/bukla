@@ -30,6 +30,8 @@ return [
         'refunded' => 'Ödemende bir sorun çıktı ve iade edildi. Kartına birkaç gün içinde yansır.',
         'refund_pending' => 'Ödemen alındı ama bu randevu kesinleşemedi. İaden işleniyor; kartına birkaç gün içinde yansır.',
         'slot_lost' => 'Bu saat sen öderken doldu. Ödemen iade edildi; kartına birkaç gün içinde yansır.',
+        'purchased' => 'Ödemen alındı.',
+        'package_ready' => 'Paketin hazır: :sessions seans, :date tarihine kadar kullanabilirsin.',
     ],
     'consent' => [
         'title' => 'Mesafeli satış sözleşmesi ve ön bilgilendirme formu',

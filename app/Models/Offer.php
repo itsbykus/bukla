@@ -2,18 +2,21 @@
 
 namespace App\Models;
 
+use App\Billing\Entitlements;
+use App\Enums\Feature;
 use App\Enums\LocationMode;
 use App\Enums\OfferType;
 use App\Enums\PaymentMode;
 use App\Support\Money;
 use App\Tenancy\BelongsToTenant;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Anything a tenant sells. Faz 2 uses only type=service. */
+/** Anything a tenant sells: services (Faz 2), session packages and digital files (Faz 4). Memberships come in Faz 7. */
 class Offer extends Model
 {
     use BelongsToTenant, HasFactory;
@@ -21,7 +24,7 @@ class Offer extends Model
     protected $fillable = [
         'type', 'name', 'description', 'category', 'image_path', 'price_minor', 'compare_at_price_minor',
         'currency', 'duration_minutes', 'buffer_minutes', 'location_mode', 'payment_mode', 'deposit_minor', 'deposit_bps',
-        'is_active', 'sort',
+        'is_active', 'sort', 'session_count', 'validity_days', 'file_path', 'file_name',
     ];
 
     protected $attributes = [
@@ -42,6 +45,8 @@ class Offer extends Model
             'deposit_bps' => 'integer',
             'is_active' => 'boolean',
             'sort' => 'integer',
+            'session_count' => 'integer',
+            'validity_days' => 'integer',
         ];
     }
 
@@ -53,6 +58,12 @@ class Offer extends Model
     public function staffMembers(): BelongsToMany
     {
         return $this->belongsToMany(StaffMember::class)->using(OfferStaffMember::class);
+    }
+
+    /** For a package: the services its sessions can be used for. */
+    public function packageServices(): BelongsToMany
+    {
+        return $this->belongsToMany(Offer::class, 'package_services', 'package_id', 'service_id')->using(PackageService::class);
     }
 
     public function scopeActive(Builder $query): void
@@ -72,6 +83,24 @@ class Offer extends Model
                 : $price->percentage((int) $this->deposit_bps),
             default => Money::of(0, $this->currency),
         };
+    }
+
+    /** Packages and digital files: sold online only, so only while payments work and the plan has the feature. */
+    public function isPurchasable(): bool
+    {
+        $feature = match ($this->type) {
+            OfferType::Package => Feature::SessionPackages,
+            OfferType::Digital => Feature::DigitalProducts,
+            default => null,
+        };
+
+        return $feature !== null && $this->is_active
+            && app(Entitlements::class)->can($this->tenant, $feature) && $this->tenant->canAcceptPayments();
+    }
+
+    public function validityEndsFrom(CarbonImmutable $paidAt): CarbonImmutable
+    {
+        return $paidAt->addDays((int) $this->validity_days);
     }
 
     public function isBookableService(): bool

@@ -14,7 +14,7 @@ class EditOffer extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        return OfferForm::normalizePayment($data);
+        return OfferForm::normalizePayment($data, $this->getRecord()->type);
     }
 
     protected function getHeaderActions(): array

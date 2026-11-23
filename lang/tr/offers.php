@@ -7,6 +7,13 @@ return [
     'sections' => [
         'price_time' => 'Fiyat ve süre',
         'payment' => 'Ödeme',
+        'package' => 'Paket',
+    ],
+    'types' => [
+        'service' => 'Randevulu hizmet',
+        'package' => 'Seans paketi',
+        'digital' => 'Dijital dosya',
+        'membership' => 'Üyelik',
     ],
     'fields' => [
         'name' => 'Hizmet adı',
@@ -25,6 +32,10 @@ return [
         'deposit_type' => 'Kapora',
         'deposit_amount' => 'Kapora tutarı',
         'deposit_percent' => 'Fiyatın yüzde kaçı',
+        'type' => 'Ne satıyorsun?',
+        'session_count' => 'Seans sayısı',
+        'validity_days' => 'Geçerlilik',
+        'package_services' => 'Hangi hizmetlerde kullanılır?',
     ],
     'payment_modes' => [
         'unpaid' => 'Salonda ödesin',
@@ -37,6 +48,7 @@ return [
     ],
     'help' => [
         'enable_payments' => 'Kapora ya da tam ödeme almak için önce Ayarlar → Ödeme alma bilgilerini gir.',
+        'enable_sales' => 'Paket ve dijital dosya online ödemeyle satılır. Önce Ayarlar → Ödeme alma bilgilerini gir.',
     ],
     'locations' => [
         'in_person' => 'Yüz yüze',

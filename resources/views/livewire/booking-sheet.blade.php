@@ -64,7 +64,11 @@
         @endif
 
         @if ($offer && $step === 'details')
-            <p class="body m-0">{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->translatedFormat('j F l') }}, {{ str_replace(':', '.', (string) $time) }}</p>
+            @if ($isService)
+                <p class="body m-0">{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->translatedFormat('j F l') }}, {{ str_replace(':', '.', (string) $time) }}</p>
+            @else
+                <p class="body m-0">{{ App\Support\Money::of($offer->price_minor, $offer->currency)->format(app()->getLocale()) }}</p>
+            @endif
             <label class="flex flex-col gap-1">
                 <span class="label">{{ __('booking.name') }}</span>
                 <input type="text" wire:model="name" autocomplete="name" class="body h-11 rounded-sm border border-line-strong bg-surface-raised px-3">
@@ -82,7 +86,9 @@
                 @error('email') <span class="small text-danger">{{ $message }}</span> @enderror
             </label>
             <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ $amountNow && ! $amountNow->isZero() ? __('booking.continue') : __('booking.confirm') }}</x-bukla.button>
-            <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+            @if ($isService)
+                <x-bukla.button variant="ghost" block wire:click="back">{{ __('booking.back') }}</x-bukla.button>
+            @endif
         @endif
 
         @if ($offer && $step === 'verify')
@@ -119,9 +125,17 @@
 
         @if ($step === 'done' && $summary)
             <div class="flex flex-col gap-2">
-                <p class="heading m-0">{{ $result === 'paid' ? __('booking.result.paid') : __('booking.done') }}</p>
-                <p class="body m-0">{{ $summary['offer'] }} · {{ $summary['when'] }}</p>
-                <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
+                @if (array_key_exists('note', $summary))
+                    <p class="heading m-0">{{ __('booking.result.purchased') }}</p>
+                    <p class="body m-0">{{ $summary['offer'] }}</p>
+                    @if ($summary['note'])
+                        <p class="body m-0">{{ $summary['note'] }}</p>
+                    @endif
+                @else
+                    <p class="heading m-0">{{ $result === 'paid' ? __('booking.result.paid') : __('booking.done') }}</p>
+                    <p class="body m-0">{{ $summary['offer'] }} · {{ $summary['when'] }}</p>
+                    <p class="small m-0 text-ink-muted">{{ $summary['staff'] }}@if ($summary['where']) · {{ $summary['where'] }}@endif</p>
+                @endif
                 <x-bukla.button block x-on:click="open = false">{{ __('booking.ok') }}</x-bukla.button>
             </div>
         @endif

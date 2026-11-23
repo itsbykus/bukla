@@ -15,7 +15,8 @@ use Throwable;
 
 /**
  * Releases the tenant's share from the provider pool once the service is behind us:
- * config('payments.approve_after_hours') after the appointment ends, unless it was cancelled
+ * config('payments.approve_after_hours') after the appointment ends (after payment for packages and
+ * digital files), unless it was cancelled
  * (a no-show keeps the deposit, so it is approved too). Failures stay "held" and retry next run.
  */
 final class ApproveDuePayouts
@@ -50,9 +51,12 @@ final class ApproveDuePayouts
             ->whereIn('status', [OrderStatus::Paid, OrderStatus::PartiallyRefunded])
             ->where('payout_status', PayoutStatus::Held)
             ->whereNotNull('provider_transaction_id')
-            ->whereHas('appointment', fn ($query) => $query
-                ->whereIn('status', [AppointmentStatus::Confirmed, AppointmentStatus::Completed, AppointmentStatus::NoShow])
-                ->where('ends_at', '<=', $due))
+            ->where(fn ($query) => $query
+                ->whereHas('appointment', fn ($query) => $query
+                    ->whereIn('status', [AppointmentStatus::Confirmed, AppointmentStatus::Completed, AppointmentStatus::NoShow])
+                    ->where('ends_at', '<=', $due))
+                // Packages and digital files (Faz 4): a day after payment.
+                ->orWhere(fn ($query) => $query->whereNull('appointment_id')->where('paid_at', '<=', $due)))
             ->lazyById()
             ->each(function (Order $order) use ($now, &$count) {
                 try {

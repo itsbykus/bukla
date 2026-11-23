@@ -26,11 +26,15 @@
             @php($offer = $card['offer'])
             <div x-show="(!q || @js($card['search']).includes(q.toLocaleLowerCase('tr'))) && (cat === null || cat === @js($card['category']))">
                 <x-bukla.offer-card
-                    type="appointment"
+                    :type="$offer->type === App\Enums\OfferType::Service ? 'appointment' : $offer->type->value"
                     :title="$offer->name"
                     :price="App\Support\Money::of($offer->price_minor, $offer->currency)->format(app()->getLocale())"
                     :old-price="$offer->compare_at_price_minor ? App\Support\Money::of($offer->compare_at_price_minor, $offer->currency)->format(app()->getLocale()) : null"
-                    :meta="__('public.duration', ['minutes' => $offer->duration_minutes]).' · '.__('public.locations.'.($offer->location_mode?->value ?? 'in_person'))"
+                    :meta="match ($offer->type) {
+                        App\Enums\OfferType::Package => __('public.package_meta', ['sessions' => $offer->session_count, 'days' => $offer->validity_days]),
+                        App\Enums\OfferType::Service => __('public.duration', ['minutes' => $offer->duration_minutes]).' · '.__('public.locations.'.($offer->location_mode?->value ?? 'in_person')),
+                        default => null,
+                    }"
                     :image="$offer->image_path ? Storage::disk('public')->url($offer->image_path) : null"
                     x-on:click="$dispatch('open-booking', { offerId: {{ $offer->id }} })"
                 />

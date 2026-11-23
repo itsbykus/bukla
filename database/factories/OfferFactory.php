@@ -27,4 +27,22 @@ class OfferFactory extends Factory
             'is_active' => true,
         ];
     }
+
+    /** A ₺1.500 package of 5 sessions valid for 90 days (attach its services). */
+    public function package(): static
+    {
+        return $this->state([
+            'type' => OfferType::Package, 'name' => '5 Seans Paketi', 'price_minor' => 150000, 'payment_mode' => PaymentMode::Full,
+            'session_count' => 5, 'validity_days' => 90, 'duration_minutes' => null, 'location_mode' => null,
+        ]);
+    }
+
+    /** A ₺250 PDF on the digital disk. */
+    public function digital(): static
+    {
+        return $this->state([
+            'type' => OfferType::Digital, 'name' => 'Beslenme Rehberi', 'price_minor' => 25000, 'payment_mode' => PaymentMode::Full,
+            'file_path' => 'digital/rehber.pdf', 'file_name' => 'Beslenme Rehberi.pdf', 'duration_minutes' => null, 'location_mode' => null,
+        ]);
+    }
 }
