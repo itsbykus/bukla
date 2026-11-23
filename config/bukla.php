@@ -16,7 +16,7 @@ return [
     // UI languages users and tenants may choose. First one is the default.
     'locales' => ['tr', 'en'],
 
-    // Customer phone verification (Faz 4). Drivers: log (local), array (tests); whatsapp in Faz 5.
+    // Customer phone verification (Faz 4). Drivers: log (local), array (tests), whatsapp (production, Faz 5).
     'otp' => [
         'driver' => env('OTP_DRIVER', 'log'),
         'length' => 6,

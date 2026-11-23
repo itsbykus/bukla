@@ -3,6 +3,7 @@
 namespace App\Customers;
 
 use App\Customers\Otp\OtpSender;
+use App\WhatsApp\WhatsAppError;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Log;
@@ -35,6 +36,7 @@ final class PhoneVerification
                 throw new OtpThrottled(RateLimiter::availableIn($key));
             }
         }
+        // Counted before sending, so parallel requests cannot slip past the limit together.
         foreach ($limits as $key => $limit) {
             RateLimiter::hit($key, $limit['decay_seconds']);
         }
@@ -47,7 +49,17 @@ final class PhoneVerification
         Cache::put($this->key($phone), ['hash' => $this->hash($code)], $ttl);
         Cache::put($this->key($phone).':tries', 0, $ttl);
 
-        $this->sender->send($phone, $code);
+        try {
+            $this->sender->send($phone, $code);
+        } catch (WhatsAppError $e) {
+            // Nothing reached the customer: drop the code and give the attempt back.
+            $this->forget($phone);
+            foreach ($limits as $key => $limit) {
+                RateLimiter::decrement($key, $limit['decay_seconds']);
+            }
+
+            throw $e;
+        }
     }
 
     public function verify(string $phone, string $code): bool

@@ -5,6 +5,7 @@ namespace App\Livewire\Concerns;
 use App\Customers\OtpThrottled;
 use App\Customers\PhoneVerification;
 use App\Support\PhoneNumber;
+use App\WhatsApp\WhatsAppError;
 use Livewire\Attributes\Locked;
 
 /**
@@ -34,6 +35,11 @@ trait VerifiesPhone
             $verification->send($phone, (string) request()->ip());
         } catch (OtpThrottled $e) {
             $this->error = __('otp.throttled', ['seconds' => $e->retryAfterSeconds]);
+
+            return false;
+        } catch (WhatsAppError $e) {
+            report($e);
+            $this->error = __('otp.unavailable');
 
             return false;
         }

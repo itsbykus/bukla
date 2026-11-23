@@ -6,6 +6,7 @@ use App\Auth\CaseInsensitiveUserProvider;
 use App\Customers\Otp\ArrayOtpSender;
 use App\Customers\Otp\LogOtpSender;
 use App\Customers\Otp\OtpSender;
+use App\Customers\Otp\WhatsAppOtpSender;
 use App\Customers\PhoneVerification;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
@@ -48,6 +49,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(OtpSender::class, fn () => match (self::otpDriver()) {
             'log' => new LogOtpSender,
             'array' => new ArrayOtpSender,
+            'whatsapp' => app(WhatsAppOtpSender::class),
         });
         $this->app->singleton(PhoneVerification::class);
 
@@ -83,12 +85,13 @@ class AppServiceProvider extends ServiceProvider
         };
     }
 
-    /** Same rule as payments: the log and array drivers never run in production. */
+    /** Same rule as payments: only the whatsapp driver runs in production; log and array never do. */
     private static function otpDriver(): string
     {
         $driver = config('bukla.otp.driver');
 
         return match (true) {
+            $driver === 'whatsapp' => 'whatsapp',
             ! in_array($driver, ['log', 'array'], true) => throw new InvalidArgumentException("Unknown OTP_DRIVER: {$driver}"),
             app()->isProduction() => throw new InvalidArgumentException("OTP_DRIVER={$driver} is not allowed in production."),
             default => $driver,

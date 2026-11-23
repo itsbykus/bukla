@@ -389,15 +389,15 @@ lang/tr/whatsapp.php
   - `WhatsAppError` gelirse `PhoneVerification::send` bunu müşteriye "Kod şu an gönderilemedi, biraz sonra tekrar dene." olarak gösterir. Gönderim sayılmaz: sınır sayacı gönderimden sonra artar.
   - `php artisan bukla:whatsapp-platform-templates`: `SyncTemplates::forPlatform()` çalışır ve şablon başına durumu yazar.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('sends the code with the copy code button from the platform number')`
   - `it('allows the whatsapp driver in production')`
   - `it('tells the customer when the code could not be sent and does not count it')`
   - `it('creates the platform templates including the authentication one')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppOtpTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: WhatsApp ile doğrulama kodu ve platform şablonları komutu"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppOtpTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: WhatsApp ile doğrulama kodu ve platform şablonları komutu"`
 
 ---
 
