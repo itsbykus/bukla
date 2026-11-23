@@ -28,6 +28,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * "Kazançlar" (spec §12): every order with what the tenant keeps, the transfer state, and the
@@ -115,17 +116,38 @@ class Earnings extends Page implements HasTable
                     ->visible(fn (Order $record) => self::refundable($record))
                     ->action(function (Order $record) {
                         try {
-                            app(RefundOrder::class)->handle($record, null, 'tenant', (string) request()->ip());
+                            $done = self::refundPackageOrder($record);
                         } catch (PaymentProviderError $e) {
                             Notification::make()->danger()->title(__('appointments.refund_failed', ['message' => $e->getMessage()]))->send();
 
                             return;
                         }
-                        // The balance closes; a file link stops working on its own (refunded order → 410).
-                        CustomerPackage::query()->where('order_id', $record->id)->update(['expires_at' => now()]);
-                        Notification::make()->success()->title(__('earnings.refunded'))->send();
+                        $done
+                            ? Notification::make()->success()->title(__('earnings.refunded'))->send()
+                            : Notification::make()->warning()->title(__('earnings.refund_used'))->send();
                     }),
             ]);
+    }
+
+    /**
+     * One transaction: lock the balance (the booking flow locks the same row before spending a
+     * session), check it is still unused, close it, then refund. A refused refund rolls the closing back.
+     *
+     * @return bool false when a session was used meanwhile (nothing refunded)
+     */
+    public static function refundPackageOrder(Order $order): bool
+    {
+        return DB::transaction(function () use ($order) {
+            $balance = CustomerPackage::query()->where('order_id', $order->id)->lockForUpdate()->first();
+            if ($balance !== null && $balance->sessions_used > 0) {
+                return false;
+            }
+            // The balance closes; a file link stops working on its own (refunded order → 410).
+            $balance?->update(['expires_at' => now()]);
+            app(RefundOrder::class)->handle($order, null, 'tenant', (string) request()->ip());
+
+            return true;
+        });
     }
 
     /** A package nobody used yet, or a file. Appointment payments are refunded by cancelling. */

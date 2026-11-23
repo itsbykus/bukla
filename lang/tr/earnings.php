@@ -6,6 +6,7 @@ return [
     'refund' => 'İade et',
     'refund_confirm' => 'Müşteriye :amount iade edilir. Paket bakiyesi kapanır, dosya linki çalışmaz.',
     'refunded' => 'İade yapıldı.',
+    'refund_used' => 'Bu paketten az önce seans kullanıldı, iade yapılmadı.',
     'figures' => [
         'month' => 'Bu ay kazanç',
         'awaiting' => 'Hesaba geçecek',

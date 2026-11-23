@@ -6,6 +6,7 @@ use App\Models\CustomerPackage;
 use App\Models\Order;
 use App\Models\User;
 use App\Panel\Earnings;
+use App\Payments\PaymentGateway;
 use App\Payments\RefundOrder;
 use App\Support\Money;
 use App\Tenancy\CurrentTenant;
@@ -77,4 +78,29 @@ it('is for owners only', function () {
 
     expect(EarningsPage::canAccess())->toBeFalse();
     $this->get(EarningsPage::getUrl(tenant: $tenant))->assertForbidden();
+});
+
+// Security review: check, close and refund in one locked transaction; a refused refund leaves the balance open.
+it('keeps the balance open when the refund fails', function () {
+    $fx = packageFixture();
+    $order = soldPackage($fx);
+    actAsEsnafFor($fx[0]);
+    $expires = CustomerPackage::query()->where('order_id', $order->id)->sole()->expires_at;
+    app(PaymentGateway::class)->failNext('refundItem');
+
+    livewire(EarningsPage::class)->callTableAction('refund', $order);
+
+    expect($order->fresh()->status)->toBe(OrderStatus::Paid)
+        ->and(CustomerPackage::query()->where('order_id', $order->id)->sole()->expires_at->equalTo($expires))->toBeTrue();
+});
+
+it('refuses the refund when a session was used meanwhile', function () {
+    $fx = packageFixture();
+    $order = soldPackage($fx);
+    actAsEsnafFor($fx[0]);
+    $page = livewire(EarningsPage::class);
+    CustomerPackage::query()->where('order_id', $order->id)->update(['sessions_used' => 1]); // a booking slipped in
+
+    expect(EarningsPage::refundPackageOrder($order->fresh()))->toBeFalse()
+        ->and($order->fresh()->status)->toBe(OrderStatus::Paid);
 });
