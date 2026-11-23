@@ -359,14 +359,14 @@ config/accounting.php
 **Files:**
 - Modify: `docs/superpowers/PROGRESS.md`, `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md`
 
-- [ ] **Step 1: Tarayıcı denemesi** (yerel, 390 px ve masaüstü, kuyruk işçisi açık). Denenecek akışlar:
+- [x] **Step 1: Tarayıcı denemesi** (yerel, 390 px ve masaüstü, kuyruk işçisi açık). Denenecek akışlar:
   1. Yeni esnaf kaydı → sihirbaz → sayfa yayında; süre ölçülür (hedef 5 dakikanın altı).
   2. Bugün ekranı: göstergeler, QR, kopyala.
   3. Takvim: gün değiştirme; personel hesabıyla yalnızca kendi sütununun görünmesi.
   4. Müşteri detayı: not ekleme, elle paket tanımlama.
   5. Kazançlar ve aylık rapor: Excel'i indir ve aç, yazdırma önizlemesi.
   6. Bildirim izni, randevu alınınca zil ve push bildirimi.
-- [ ] **Step 2:** Run: `npm run build && php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
-- [ ] **Step 3:** Dalın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
-- [ ] **Step 4:** Kutular `[x]` yapılır. `git tag faz-06-tamam`, `PROGRESS.md` güncellenir (Faz 6 tamamlandı, Faz 7 onay bekliyor).
-- [ ] **Step 5: Commit** — `git commit -m "docs: faz 6 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.
+- [x] **Step 2:** Run: `npm run build && php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
+- [x] **Step 3:** Dalın tamamı incelenir (kullanıcı istemedikçe ajan açılmadan kendi incelemesi). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
+- [x] **Step 4:** Kutular `[x]` yapılır. `git tag faz-06-tamam`, `PROGRESS.md` güncellenir (Faz 6 tamamlandı, Faz 7 onay bekliyor).
+- [x] **Step 5: Commit** — `git commit -m "docs: faz 6 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.

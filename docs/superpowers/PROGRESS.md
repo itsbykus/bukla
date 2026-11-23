@@ -4,12 +4,12 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 6: Esnaf paneli tamamı
-- **Faz durumu:** Faz 6 uygulanıyor (kullanıcı onayı 2026-11-23: "devam").
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-06-esnaf-paneli.md
-- **Son tamamlanan görev:** Faz 6 Task 7 (ilk kurulum sihirbazı)
-- **Sıradaki adım:** Faz 6 Task 8
-- **Son commit:** 14cb5a9
+- **Aktif faz:** Faz 7: Standart/Pro özellikleri (onay bekliyor)
+- **Faz durumu:** Faz 6 tamamlandı (2026-11-23, etiket faz-06-tamam). Faz 7 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
+- **Aktif plan dosyası:** yok (Faz 7 planı yazılacak)
+- **Son tamamlanan görev:** Faz 6 Task 9 (faz kapısı)
+- **Sıradaki adım:** Kullanıcı onayı → Faz 7 planı
+- **Son commit:** `git log -1` (faz-06-tamam)
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
 
 ## Fazlar
@@ -21,8 +21,8 @@
 | 3 Ödeme | tamamlandı (sandbox doğrulaması açık) | faz-03-tamam |
 | 4 Müşteri akışı | tamamlandı | faz-04-tamam |
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
-| 6 Esnaf paneli tamamı | uygulanıyor | — |
-| 7 Standart/Pro özellikleri | bekliyor | — |
+| 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
+| 7 Standart/Pro özellikleri | onay bekliyor | — |
 | 8 KVKK, yasal, güvenlik | bekliyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
 
@@ -46,6 +46,10 @@
 - OTP sürücüsü yerelde `log` (kod `storage/logs/laravel.log`'da); canlıda `OTP_DRIVER=whatsapp`. WhatsApp sürücüsü yerelde `fake` (panelde "Deneme bağlantısı kur").
 - Faz 5 açık iş: Meta doğrulaması yapılmadı (uygulama yok). Doğrulanacaklar `bukla:whatsapp-smoke` çıktısında listeli: coexistence olayında phone_number_id, güncel Graph sürümü, şablon gövdesinde URL, "şablon zaten var" hata kodu, bağlantıyı koparan hata kodları, account_update olay adları.
 - Faz 5 ertelenen küçükler: ledger'daki "Final: minor (deferred)" satırları (hatırlatma penceresinde alınan randevuya hemen hatırlatma, EN şablon metinleri yok, webhook istek sınırı, superadmin sütunu satır başına sorgu).
+
+- Faz 6 açık iş: push bildiriminin ekranda görünmesi otomasyon tarayıcısında denenemedi (headless Chromium FCM almıyor). Sunucu tarafı denendi: abonelik kaydı, FCM'e gönderim, süresi dolmuş aboneliğin silinmesi. Gerçek telefonda denenecek (Faz 9).
+- Faz 6 yerel not: Windows PHP'de `OPENSSL_CONF` tanımlı değil; VAPID ve push şifrelemesi için testler bu değişkenle çalışır (CLAUDE.md'de). Yerelde VAPID anahtarları üretildi (`.env`).
+- Faz 6 yerel not: deneme verisine personel hesabı eklendi: `mehmet@example.test` / `deneme-1234` (kadirberber, personel). Yeni deneme işletmeleri: `ayse-guzellik`, `deneme-studyo` (giriş `ayse@example.test` / `deneme-1234-x`).
 
 - Faz 2 sonrası ekler (kullanıcı kararı 2026-11-22): randevu kötüye kullanım sınırları işletme ayarı oldu (59a6203); esnaf tema rengi listesi Claude tarafından belirlendi (tokens.json color.tenantThemes, 8 renk) ve Sayfam'a eklendi.
 - Superadmin hesabı açılmıştı; yerel veritabanı sıfırlandığı için yeniden açılmalı (yukarıya bak). İlk girişte MFA kurulacak.

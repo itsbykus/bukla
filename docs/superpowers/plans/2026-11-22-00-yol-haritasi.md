@@ -84,6 +84,11 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Faz 9:** `WHATSAPP_DRIVER=cloud`, `OTP_DRIVER=whatsapp`; Meta webhook adresi ve imza sırrı; kuyruk işçisi ve zamanlayıcı (hatırlatmalar 10 dakikada bir).
 - **Faz 10:** EN şablon metinleri (`lang/en/whatsapp.php`) ve dil bazlı şablon oluşturma.
 
+## Faz 6'dan sonraki fazlara devredilenler
+
+- **Faz 7:** Esnafın elle gönderdiği ödeme linki (ödeme linki sayfasıyla, üyelik tahsilatıyla birlikte). Paket bakiyesi mesajı (WhatsApp, §9). Zil, kişinin tüm işletmelerinin bildirimlerini birlikte gösteriyor; birden çok işletmesi olan owner için işletmeye göre süz.
+- **Faz 9:** Sunucuda `php artisan bukla:vapid` bir kez çalıştırılır (`--force` olmadan), `VAPID_SUBJECT` sitenin https adresi ya da bir `mailto:` olur. Push bildiriminin ekranda göründüğü gerçek bir telefonda (Android Chrome ve "Ana Ekrana Ekle" ile kurulmuş iPhone) denenir. CI'da testlerden önce `npm run build` çalışır.
+
 ## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
 
 - Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.

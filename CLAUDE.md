@@ -21,5 +21,7 @@
 - PostgreSQL 17 kümesi: `~/.pgdata/17` (Windows servisi değil). Bilgisayar yeniden başlarsa önce başlat:
   `"/c/Program Files/PostgreSQL/17/bin/pg_ctl.exe" -D "$HOME/.pgdata/17" -l "$HOME/.pgdata/17.log" -o "-p 5432 -c listen_addresses=localhost" start` (arka planda çalıştır)
   Kontrol: `"/c/Program Files/PostgreSQL/17/bin/pg_isready.exe" -h localhost`
+- Windows PHP OpenSSL ayar dosyasını bulamaz; VAPID/Web Push (EC anahtarları) için testlerden ve `bukla:vapid`'den önce:
+  `export OPENSSL_CONF="$(dirname "$(php -r 'echo PHP_BINARY;')")/extras/ssl/openssl.cnf"` (Linux sunucuda gerekmez)
 - Parolalar: `.local/pg-superuser.txt`, `.local/pg-app.txt` (git dışı, içerik yazdırılmaz). Uygulama rolü `platform` (superuser değil).
 - Görev kayıt defteri (ledger): `.superpowers/sdd/<plan-adı>/progress.md`
