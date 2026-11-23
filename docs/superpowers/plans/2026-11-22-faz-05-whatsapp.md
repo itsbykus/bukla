@@ -156,17 +156,17 @@ lang/tr/whatsapp.php
     - `subjects.{kind}`: e-posta konuları
     - Panel metinleri
 
-- [ ] **Step 1: Write the failing tests** (`tests/Feature/WhatsAppSchemaTest.php`)
+- [x] **Step 1: Write the failing tests** (`tests/Feature/WhatsAppSchemaTest.php`)
   - `it('keeps one connection per tenant and encrypts the token')`
   - `it('refuses the same dedupe key twice in a tenant')`: `UniqueConstraintViolationException`
   - `it('binds the fake gateway by default and refuses it in production')`
   - `it('knows when a template is ready to use')`: `whatsappReady` bağlantı yokken, `disconnected` iken ve şablon `PENDING` iken `false`, hepsi tamamken `true`
   - `it('has a body for every template kind in Turkish')`: `MessageKind::cases()` için `lang('whatsapp.templates.{kind}')` var ve `{{n}}` sayısı config'deki parametre sayısına eşit
   - `RlsCoverageTest` yeşil kalır.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppSchemaTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: WhatsApp veri modeli, sağlayıcıdan bağımsız arayüz ve sahte sürücü"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/WhatsAppSchemaTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: WhatsApp veri modeli, sağlayıcıdan bağımsız arayüz ve sahte sürücü"`
 
 ---
 

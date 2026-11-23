@@ -21,6 +21,7 @@
         <env name="APP_ENV" value="testing"/>
         <env name="PAYMENT_DRIVER" value="fake"/>
         <env name="OTP_DRIVER" value="array"/>
+        <env name="WHATSAPP_DRIVER" value="fake"/>
         <env name="APP_LOCALE" value="tr"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 5: WhatsApp
 - **Faz durumu:** Faz 5 uygulanıyor (kullanıcı onayı 2026-11-23: "devam").
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-05-whatsapp.md
-- **Son tamamlanan görev:** Faz 4 Task 8 (faz kapısı + son inceleme düzeltmesi)
-- **Sıradaki adım:** Faz 5 Task 1.
-- **Son commit:** faz-04-tamam etiketi
+- **Son tamamlanan görev:** Faz 5 Task 1 (WhatsApp veri modeli)
+- **Sıradaki adım:** Faz 5 Task 2
+- **Son commit:** fc59b54
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-05-whatsapp/progress.md
 
 ## Fazlar

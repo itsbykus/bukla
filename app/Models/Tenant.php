@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PayoutProfileStatus;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
+use App\Tenancy\CurrentTenant;
 use Database\Factories\TenantFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ class Tenant extends Model
     protected $fillable = [
         'name', 'slug', 'profession', 'locale', 'currency', 'timezone', 'country', 'plan_code', 'status',
         'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
-        'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max',
+        'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max', 'reminder_hours',
     ];
 
     protected $attributes = [
@@ -39,6 +40,7 @@ class Tenant extends Model
         'booking_max_open_per_phone' => 3,
         'cancel_notice_hours' => 24,
         'reschedule_max' => 1,
+        'reminder_hours' => '[24,2]',
     ];
 
     protected function casts(): array
@@ -53,6 +55,7 @@ class Tenant extends Model
             'booking_max_open_per_phone' => 'integer',
             'cancel_notice_hours' => 'integer',
             'reschedule_max' => 'integer',
+            'reminder_hours' => 'array',
         ];
     }
 
@@ -102,6 +105,19 @@ class Tenant extends Model
     public function payoutProfile(): HasOne
     {
         return $this->hasOne(PayoutProfile::class);
+    }
+
+    public function whatsapp(): HasOne
+    {
+        return $this->hasOne(WhatsAppConnection::class);
+    }
+
+    /** The tenant's own number can send this template now (connected, template approved by Meta). */
+    public function whatsappReady(string $template): bool
+    {
+        $connection = app(CurrentTenant::class)->run($this, fn () => $this->whatsapp()->first());
+
+        return $connection?->isConnected() === true && ($connection->templates[$template] ?? null) === 'APPROVED';
     }
 
     public function profile(): HasOne

@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Messaging;
+
+/** Messages sent to a tenant's customer (spec §9). The OTP is the platform's own and is not here. */
+enum MessageKind: string
+{
+    case Confirmation = 'confirmation';
+    case Reminder = 'reminder';
+    case Rescheduled = 'rescheduled';
+    case Cancelled = 'cancelled';
+    case Digital = 'digital';
+
+    public function template(): string
+    {
+        return config("whatsapp.templates.{$this->value}.name");
+    }
+}

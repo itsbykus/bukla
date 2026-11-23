@@ -13,6 +13,9 @@ use App\Payments\Iyzico\IyzicoSubscriptions;
 use App\Payments\PaymentGateway;
 use App\Payments\SubscriptionGateway;
 use App\Tenancy\CurrentTenant;
+use App\WhatsApp\CloudApiGateway;
+use App\WhatsApp\FakeWhatsApp;
+use App\WhatsApp\WhatsAppGateway;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
@@ -47,6 +50,15 @@ class AppServiceProvider extends ServiceProvider
             'array' => new ArrayOtpSender,
         });
         $this->app->singleton(PhoneVerification::class);
+
+        // Same fail-closed rule as payments: the fake driver never runs in production.
+        $this->app->singleton(WhatsAppGateway::class, fn () => match (config('whatsapp.driver')) {
+            'cloud' => CloudApiGateway::fromConfig(),
+            'fake' => app()->isProduction()
+                ? throw new InvalidArgumentException('WHATSAPP_DRIVER=fake is not allowed in production.')
+                : new FakeWhatsApp,
+            default => throw new InvalidArgumentException('Unknown WHATSAPP_DRIVER: '.config('whatsapp.driver')),
+        });
     }
 
     /**
