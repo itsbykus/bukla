@@ -27,6 +27,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Crypt;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -45,7 +46,12 @@ class MyBookings extends Component
     #[Locked]
     public string $tenantId;
 
+    /** The typed phone, or the proven one once verified. Never a link's phone before the code. */
     public string $phone = '';
+
+    /** A signed link's phone, encrypted: the page state must not reveal it to whoever holds the link. */
+    #[Locked]
+    public ?string $linkedPhone = null;
 
     /** phone → verify → list */
     public string $step = 'phone';
@@ -79,19 +85,25 @@ class MyBookings extends Component
         $this->tenantId = $tenantId;
         $this->boot();
 
-        $this->phone = $prefillPhone ?? (app(PhoneVerification::class)->lastRemembered() ?? '');
-        if ($this->phone !== '' && $this->phoneVerified()) {
+        $verification = app(PhoneVerification::class);
+        $phone = $prefillPhone ?? $verification->lastRemembered();
+        if ($phone !== null && $verification->isVerified($phone)) {
+            $this->phone = $phone; // this device already proved it
             $this->step = 'list';
+        } elseif ($prefillPhone !== null) {
+            $this->linkedPhone = Crypt::encryptString($prefillPhone);
         }
     }
 
     public function requestCode(PhoneVerification $verification): void
     {
-        $this->validate(['phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
-            if (PhoneNumber::normalize((string) $value) === null) {
-                $fail(__('booking.errors.phone'));
-            }
-        }]], ['phone.*' => __('booking.errors.phone')]);
+        if ($this->linkedPhone === null) {
+            $this->validate(['phone' => ['required', 'string', 'max:30', function (string $attribute, mixed $value, \Closure $fail) {
+                if (PhoneNumber::normalize((string) $value) === null) {
+                    $fail(__('booking.errors.phone'));
+                }
+            }]], ['phone.*' => __('booking.errors.phone')]);
+        }
 
         if ($this->phoneVerified()) {
             $this->step = 'list';
@@ -107,13 +119,20 @@ class MyBookings extends Component
     public function verify(PhoneVerification $verification): void
     {
         if ($this->step === 'verify' && $this->confirmCode($verification)) {
+            $this->phone = $this->verificationPhone(); // proven: safe to keep from now on
+            $this->linkedPhone = null;
             $this->step = 'list';
         }
     }
 
+    protected function verificationPhone(): string
+    {
+        return $this->phone === '' && $this->linkedPhone !== null ? Crypt::decryptString($this->linkedPhone) : $this->phone;
+    }
+
     public function changePhone(): void
     {
-        $this->reset(['code', 'codeSentAt', 'error', 'notice', 'rescheduleId', 'rescheduleDate']);
+        $this->reset(['code', 'codeSentAt', 'error', 'notice', 'rescheduleId', 'rescheduleDate', 'linkedPhone']);
         $this->phone = '';
         $this->step = 'phone';
     }

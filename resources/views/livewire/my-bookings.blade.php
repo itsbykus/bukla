@@ -10,7 +10,7 @@
         <p class="body m-0">{{ __('my_bookings.intro') }}</p>
         <label class="flex flex-col gap-1">
             <span class="label">{{ __('booking.phone') }}</span>
-            @if ($phone !== '' && str_starts_with($phone, '+'))
+            @if ($linkedPhone)
                 {{-- From a signed link: shown masked, never read out in full. --}}
                 <span class="body">{{ $this->maskedPhone() }}</span>
             @else
@@ -20,7 +20,7 @@
             @error('phone') <span class="small text-danger">{{ $message }}</span> @enderror
         </label>
         <x-bukla.button block wire:click="requestCode" wire:loading.attr="disabled">{{ __('my_bookings.send_code') }}</x-bukla.button>
-        @if ($phone !== '' && str_starts_with($phone, '+'))
+        @if ($linkedPhone)
             <x-bukla.button variant="ghost" block wire:click="changePhone">{{ __('otp.change_phone') }}</x-bukla.button>
         @endif
     @endif

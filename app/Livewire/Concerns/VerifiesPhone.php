@@ -22,7 +22,7 @@ trait VerifiesPhone
     /** Sends (or resends) the code; at most once a minute from this screen. */
     public function sendCode(PhoneVerification $verification): bool
     {
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = PhoneNumber::normalize($this->verificationPhone());
         if ($phone === null) {
             return false;
         }
@@ -47,7 +47,7 @@ trait VerifiesPhone
 
     protected function confirmCode(PhoneVerification $verification): bool
     {
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = PhoneNumber::normalize($this->verificationPhone());
         $ok = $phone !== null && preg_match('/^\d{4,8}$/', $this->code) === 1 && $verification->verify($phone, $this->code);
         $this->code = '';
         $this->error = $ok ? null : __('otp.wrong');
@@ -57,7 +57,7 @@ trait VerifiesPhone
 
     protected function phoneVerified(): bool
     {
-        $phone = PhoneNumber::normalize($this->phone);
+        $phone = PhoneNumber::normalize($this->verificationPhone());
 
         return $phone !== null && app(PhoneVerification::class)->isVerified($phone);
     }
@@ -65,7 +65,7 @@ trait VerifiesPhone
     /** "+90 5•• ••• •• 67": enough to recognise, not to read off the screen. */
     public function maskedPhone(): string
     {
-        $phone = (string) PhoneNumber::normalize($this->phone);
+        $phone = (string) PhoneNumber::normalize($this->verificationPhone());
 
         return $phone === '' ? '' : substr($phone, 0, 3).' '.substr($phone, 3, 1).'•• ••• •• '.substr($phone, -2);
     }
@@ -73,5 +73,11 @@ trait VerifiesPhone
     protected function resendSeconds(): int
     {
         return 60;
+    }
+
+    /** The phone being proven. A component may keep it out of its public state (Randevularım links). */
+    protected function verificationPhone(): string
+    {
+        return $this->phone;
     }
 }

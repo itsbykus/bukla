@@ -69,10 +69,14 @@ it('prefills the phone from a signed link and asks only for the code', function 
     $url = app(CurrentTenant::class)->run($fx[0], fn () => $order->customer->myBookingsUrl($fx[0]));
     app(CurrentTenant::class)->clear();
 
-    $this->get($url)->assertOk()->assertSee('+90 5•• ••• •• 67');
+    // Security review: a forwarded link must not reveal the number, not even in the page state.
+    $this->get($url)->assertOk()->assertSee('+90 5•• ••• •• 67')
+        ->assertDontSee('5321234567')->assertDontSee('532 123 45 67');
 
-    myPage($fx[0], '+905321234567')->assertSet('step', 'phone')->assertSet('phone', '+905321234567')
-        ->call('requestCode')->assertSet('step', 'verify');
+    myPage($fx[0], '+905321234567')->assertSet('step', 'phone')->assertSet('phone', '')
+        ->call('requestCode')->assertSet('step', 'verify')->assertSet('phone', '')
+        ->set('code', app(OtpSender::class)->lastCodeFor('+905321234567'))->call('verify')
+        ->assertSet('step', 'list')->assertSee('5 Seans Paketi');
 });
 
 it('opens straight away on a remembered device', function () {
