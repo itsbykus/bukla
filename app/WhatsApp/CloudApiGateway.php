@@ -95,8 +95,9 @@ final class CloudApiGateway implements WhatsAppGateway
     {
         try {
             $response = $request();
-        } catch (ConnectionException $e) {
-            throw new WhatsAppError($e->getMessage());
+        } catch (ConnectionException) {
+            // Never the transport text: it can hold the request URL with the app secret.
+            throw new WhatsAppError('Meta connection failed');
         }
 
         $json = (array) $response->json();

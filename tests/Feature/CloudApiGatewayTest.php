@@ -104,3 +104,16 @@ it('checks the webhook signature over the raw body', function () {
         ->and(WebhookSignature::valid($body, null, 'secret-1'))->toBeFalse()
         ->and(WebhookSignature::valid($body, $good, ''))->toBeFalse();
 });
+
+// Security review: a transport error must not carry the app secret from the query string.
+it('never puts the transport error text, with the app secret, into the error', function () {
+    Http::fake(fn () => throw new Illuminate\Http\Client\ConnectionException(
+        'cURL error 28: timeout for https://graph.facebook.com/v23.0/oauth/access_token?client_secret=secret-1&code=c'));
+
+    try {
+        graph()->exchangeCode('c');
+        $this->fail('expected an error');
+    } catch (WhatsAppError $e) {
+        expect($e->getMessage())->not->toContain('secret-1')->and($e->metaCode)->toBe(0);
+    }
+});
