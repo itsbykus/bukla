@@ -4,7 +4,7 @@
     The popup posts a WA_EMBEDDED_SIGNUP message with the WABA and number ids; FB.login returns
     the code. Both go to complete(), which checks on the server that the token owns those ids.
 --}}
-<div class="flex flex-col gap-4">
+<div style="display: flex; flex-direction: column; gap: 1rem">
     @unless ($connected)
         @if ($fake)
             <div>
@@ -54,17 +54,10 @@
         @endif
     @endunless
 
-    <x-filament::section :heading="__('whatsapp.sections.templates')">
-        <ul class="flex flex-col gap-3">
-            @foreach ($templates as $template)
-                <li class="flex flex-col gap-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-medium">{{ $template['name'] }}</span>
-                        <span class="text-sm text-gray-500">{{ $template['status'] }}</span>
-                    </div>
-                    <p class="whitespace-pre-line text-sm text-gray-600">{{ $template['text'] }}</p>
-                </li>
-            @endforeach
-        </ul>
-    </x-filament::section>
+    {{-- Filament's own components only: custom Tailwind classes are not in the panel's CSS. --}}
+    @foreach ($templates as $template)
+        <x-filament::section compact :heading="$template['name']" :description="$template['status']">
+            <p style="white-space: pre-line; margin: 0">{{ $template['text'] }}</p>
+        </x-filament::section>
+    @endforeach
 </div>

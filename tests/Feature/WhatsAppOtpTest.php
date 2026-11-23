@@ -2,6 +2,7 @@
 
 use App\Customers\Otp\OtpSender;
 use App\Customers\Otp\WhatsAppOtpSender;
+use App\Customers\OtpThrottled;
 use App\Customers\PhoneVerification;
 use App\Livewire\BookingSheet;
 use App\Tenancy\CurrentTenant;
@@ -38,22 +39,21 @@ it('allows the whatsapp driver in production', function () {
     expect(app(OtpSender::class))->toBeInstanceOf(WhatsAppOtpSender::class);
 });
 
-it('tells the customer when the code could not be sent and does not count it', function () {
+it('tells the customer when the code could not be sent and keeps it counted', function () {
     [$tenant, , $offer] = bookingFixture();
     Carbon::setTestNow('2027-01-04 06:00:00');
     app(WhatsAppGateway::class)->failNext('sendTemplate', 131026);
     app(CurrentTenant::class)->clear();
 
-    $sheet = Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
+    Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
         ->call('openFor', $offer->id)->set('time', '10:00')->call('next')
         ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')
         ->assertSet('step', 'details')->assertSee(__('otp.unavailable'));
 
-    // Not counted: three more sends still go through (the per-phone limit is three).
-    foreach (range(1, 3) as $i) {
-        app(PhoneVerification::class)->send('+905321234567', "10.0.0.{$i}");
-    }
-    expect(app(WhatsAppGateway::class)->callsTo('sendTemplate'))->toHaveCount(3);
+    // Security review: a failed send still counts, so failures stay bounded (per-phone limit is three).
+    app(PhoneVerification::class)->send('+905321234567', '10.0.0.1');
+    app(PhoneVerification::class)->send('+905321234567', '10.0.0.2');
+    expect(fn () => app(PhoneVerification::class)->send('+905321234567', '10.0.0.3'))->toThrow(OtpThrottled::class);
 });
 
 it('creates the platform templates including the authentication one', function () {

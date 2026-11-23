@@ -1,5 +1,6 @@
-{{-- Shown on every esnaf panel page while the WhatsApp number is broken (not when the owner removed it). --}}
-<div role="alert" class="mx-4 mt-4 rounded-lg border border-danger-300 bg-danger-50 px-4 py-3 text-sm text-danger-800 dark:border-danger-700 dark:bg-danger-950 dark:text-danger-200">
+{{-- Shown on every esnaf panel page while the WhatsApp number is broken (not when the owner removed it).
+     Brand tokens inline: custom Tailwind classes are not in the panel's CSS. --}}
+<div role="alert" style="margin: 1rem 1rem 0; padding: 0.75rem 1rem; border-radius: var(--radius-md); background: var(--lokum); border: 1px solid var(--danger); font-size: 0.875rem">
     {{ __('whatsapp.banner') }} {{ $rule }}
-    <a href="{{ $url }}" class="font-semibold underline">{{ __('whatsapp.banner_link') }}</a>
+    <a href="{{ $url }}" style="font-weight: 600; text-decoration: underline; color: inherit">{{ __('whatsapp.banner_link') }}</a>
 </div>

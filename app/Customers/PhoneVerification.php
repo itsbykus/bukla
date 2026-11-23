@@ -52,11 +52,9 @@ final class PhoneVerification
         try {
             $this->sender->send($phone, $code);
         } catch (WhatsAppError $e) {
-            // Nothing reached the customer: drop the code and give the attempt back.
+            // Drop the code; the attempt stays counted (a timeout may still have delivered it,
+            // and numbers that are not on WhatsApp must not buy unlimited tries).
             $this->forget($phone);
-            foreach ($limits as $key => $limit) {
-                RateLimiter::decrement($key, $limit['decay_seconds']);
-            }
 
             throw $e;
         }
