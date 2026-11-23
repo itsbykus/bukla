@@ -59,16 +59,16 @@ it('refuses ids that the exchanged token does not own', function () {
     expect(WhatsAppConnection::count())->toBe(0)->and(wa()->callsTo('subscribeApp'))->toBe([]);
 });
 
-it('creates the five templates in the tenant language and stores their status', function () {
+it('creates every customer template in the tenant language and stores their status', function () {
     app(CurrentTenant::class)->run($this->tenant, fn () => WhatsAppConnection::factory()->create(['templates' => []]));
 
     app(SyncTemplates::class)->forTenant($this->tenant);
 
     $created = wa()->callsTo('createTemplate');
-    expect(array_column($created, 'name'))->toBe(['bukla_randevu_onay', 'bukla_randevu_hatirlatma', 'bukla_randevu_erteleme', 'bukla_randevu_iptal', 'bukla_dosya_teslim'])
+    expect(array_column($created, 'name'))->toBe(['bukla_randevu_onay', 'bukla_randevu_hatirlatma', 'bukla_randevu_erteleme', 'bukla_randevu_iptal', 'bukla_dosya_teslim', 'bukla_odeme_linki'])
         ->and(array_unique(array_column($created, 'locale')))->toBe(['tr'])
         ->and($created[0]['body'])->toContain('{{5}}')->and($created[0]['paramCount'])->toBe(5)
-        ->and(WhatsAppConnection::sole()->templates)->toHaveCount(5)->each->toBe('APPROVED');
+        ->and(WhatsAppConnection::sole()->templates)->toHaveCount(6)->each->toBe('APPROVED');
 });
 
 it('saves reminder hours and rejects out of range values', function () {
