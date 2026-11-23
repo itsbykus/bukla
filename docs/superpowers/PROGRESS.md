@@ -9,7 +9,7 @@
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-06-esnaf-paneli.md
 - **Son tamamlanan görev:** Faz 6 Task 7 (ilk kurulum sihirbazı)
 - **Sıradaki adım:** Faz 6 Task 8
-- **Son commit:** (Task 7 commit'i, `git log -1`)
+- **Son commit:** 14cb5a9
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
 
 ## Fazlar
