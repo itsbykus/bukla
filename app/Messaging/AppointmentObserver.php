@@ -1,0 +1,57 @@
+<?php
+
+namespace App\Messaging;
+
+use App\Enums\AppointmentStatus;
+use App\Models\Appointment;
+use App\Models\Tenant;
+
+/**
+ * The one place appointment messages come from (spec §9): the booking sheet, the payment
+ * return, the panel and "Randevularım" all just change the appointment. A payment hold that
+ * expires (or a lost or mismatched payment) is not a booking the customer has, so it stays silent.
+ */
+final class AppointmentObserver
+{
+    private const TOLD_REASONS = ['tenant', 'customer'];
+
+    public function created(Appointment $appointment): void
+    {
+        if ($appointment->status === AppointmentStatus::Confirmed) {
+            $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
+        }
+    }
+
+    public function updated(Appointment $appointment): void
+    {
+        if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Confirmed) {
+            $this->send(MessageKind::Confirmation, $appointment, "confirmation:{$appointment->id}");
+        } elseif ($appointment->status === AppointmentStatus::Confirmed && $appointment->wasChanged('starts_at')) {
+            $this->send(MessageKind::Rescheduled, $appointment, "rescheduled:{$appointment->id}:{$appointment->starts_at->getTimestamp()}");
+        }
+
+        if ($appointment->wasChanged('status') && $appointment->status === AppointmentStatus::Cancelled
+            && in_array($appointment->cancellation_reason, self::TOLD_REASONS, true)) {
+            $this->send(MessageKind::Cancelled, $appointment, "cancelled:{$appointment->id}", withLink: false);
+        }
+    }
+
+    /** Also used by the reminder job. */
+    public static function send(MessageKind $kind, Appointment $appointment, string $dedupeKey, bool $withLink = true): void
+    {
+        $tenant = Tenant::query()->find($appointment->tenant_id);
+        $customer = $appointment->customer;
+        $local = $appointment->starts_at->setTimezone($tenant->timezone)->locale($tenant->locale);
+        $params = [
+            (string) ($appointment->booked_name ?: $customer->name),
+            $tenant->name,
+            $appointment->offer->name,
+            $local->translatedFormat('j F l').' '.$local->format('H.i'),
+        ];
+        if ($withLink) {
+            $params[] = $customer->myBookingsUrl($tenant);
+        }
+
+        CustomerMessenger::dispatch($kind, $customer, $params, $appointment, null, $dedupeKey);
+    }
+}

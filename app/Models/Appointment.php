@@ -4,14 +4,17 @@ namespace App\Models;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\LocationMode;
+use App\Messaging\AppointmentObserver;
 use App\Tenancy\BelongsToTenant;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** Times are UTC; blocked_until = ends_at + buffer (what the overlap constraint uses). */
+#[ObservedBy([AppointmentObserver::class])]
 class Appointment extends Model
 {
     use BelongsToTenant, HasFactory;

@@ -141,3 +141,13 @@ it('runs the queued job inside the tenant', function () {
 
     expect(app(CurrentTenant::class)->run($tenant, fn () => CustomerMessage::sole()->channel))->toBe('tenant');
 });
+
+// Security review: names typed by people must not become links or HTML in the e-mail (plain text shows them as typed).
+it('sends the e-mail fallback as plain text', function () {
+    $mail = new CustomerMessageMail('Randevun onaylandı', "Merhaba [tıkla](https://evil.example) <b>x</b>\nikinci satır", 'Kadir Berber');
+
+    $rendered = $mail->render();
+
+    expect($rendered)->not->toContain('<a ')->not->toContain('href')->toContain('<b>x</b>')
+        ->toContain('[tıkla](https://evil.example)')->toContain('Kadir Berber');
+});

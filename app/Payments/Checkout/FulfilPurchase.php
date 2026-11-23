@@ -4,6 +4,8 @@ namespace App\Payments\Checkout;
 
 use App\Enums\OfferType;
 use App\Mail\DigitalDelivery;
+use App\Messaging\CustomerMessenger;
+use App\Messaging\MessageKind;
 use App\Models\CustomerPackage;
 use App\Models\Order;
 use Carbon\CarbonImmutable;
@@ -29,9 +31,14 @@ final class FulfilPurchase
             ]);
         }
 
-        if ($offer->type === OfferType::Digital && filled($order->customer->email)) {
-            // Queued after commit: a rolled-back payment never sends a link.
-            Mail::to($order->customer->email)->queue(new DigitalDelivery($order, $offer->tenant));
+        if ($offer->type === OfferType::Digital) {
+            // Both queued after commit: a rolled-back payment never sends a link.
+            CustomerMessenger::dispatch(MessageKind::Digital, $order->customer, [
+                (string) $order->customer->name, $offer->tenant->name, $offer->name, $order->downloadUrl(),
+            ], order: $order, dedupeKey: "digital:{$order->id}");
+            if (filled($order->customer->email)) {
+                Mail::to($order->customer->email)->queue(new DigitalDelivery($order, $offer->tenant));
+            }
         }
     }
 }

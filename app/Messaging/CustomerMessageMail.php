@@ -18,6 +18,7 @@ final class CustomerMessageMail extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.customer-message', with: ['text' => $this->text, 'seller' => $this->seller]);
+        // Plain text only: names typed by people can never turn into links or HTML.
+        return new Content(text: 'mail.customer-message-text', with: ['text' => $this->text, 'seller' => $this->seller]);
     }
 }

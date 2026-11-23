@@ -322,7 +322,7 @@ lang/tr/whatsapp.php
     - Gönderilen sayıyı döner.
   - `FulfilPurchase`: dijital siparişte `digital` mesajı gönderilir, anahtar `"digital:{order_id}"`, parametre `downloadUrl()`. E-posta varsa var olan `DigitalDelivery` e-postası ayrıca gider (spec §7: WhatsApp ve e-posta). Kanal kuralı e-postaya düşerse ikinci bir e-posta gitmez: `CustomerMessenger` `digital` türünde `email` kanalını `none` sayar.
 
-- [ ] **Step 1: Write the failing tests** (`FakeWhatsApp` bağlı ve onaylı esnafla, `Queue` sync)
+- [x] **Step 1: Write the failing tests** (`FakeWhatsApp` bağlı ve onaylı esnafla, `Queue` sync)
   - `it('confirms a booking from the sheet, a paid return and the panel once each')`
   - `it('tells the customer about a reschedule and a cancellation')`
   - `it('stays silent when a payment hold just expires')`
@@ -330,10 +330,10 @@ lang/tr/whatsapp.php
   - `it('skips reminders for cancelled appointments and tenants without reminders')`
   - `it('sends the file link on WhatsApp and the e-mail once')`
   - `it('keeps going when one tenant fails')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/MessageTriggersTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS (mevcut testlerde `WHATSAPP_DRIVER=fake` ve bağlantısız esnaf için mesajlar `email`/`none` kaydı üretir; testler etkilenmez)
-- [ ] **Step 5: Commit** — `git commit -m "feat: randevu onay/erteleme/iptal, hatırlatma ve dijital teslim mesajları"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/MessageTriggersTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS (mevcut testlerde `WHATSAPP_DRIVER=fake` ve bağlantısız esnaf için mesajlar `email`/`none` kaydı üretir; testler etkilenmez)
+- [x] **Step 5: Commit** — `git commit -m "feat: randevu onay/erteleme/iptal, hatırlatma ve dijital teslim mesajları"`
 
 ---
 
