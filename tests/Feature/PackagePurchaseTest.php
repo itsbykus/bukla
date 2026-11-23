@@ -4,6 +4,7 @@ use App\Enums\OfferType;
 use App\Enums\OrderStatus;
 use App\Enums\PayoutStatus;
 use App\Filament\Esnaf\Resources\Offers\Pages\CreateOffer;
+use App\Filament\Esnaf\Resources\Offers\Pages\EditOffer;
 use App\Livewire\BookingSheet;
 use App\Models\CustomerPackage;
 use App\Models\Offer;
@@ -164,4 +165,14 @@ it('talks about no time when buying a package', function () {
     $sheet->set('consent', true)->call('pay')->assertSet('step', 'pay')
         ->assertDontSee(__('booking.paying', ['minutes' => 10]))->assertSee(__('booking.paying_purchase'))
         ->call('cancelPayment')->assertSet('step', 'details');
+});
+
+// Final review: a sold package keeps its orders and balances, so it cannot be deleted (no 500).
+it('keeps a sold package from being deleted', function () {
+    $fx = packageFixture();
+    ownedPackage($fx);
+    actAsEsnafFor($fx[0]);
+
+    livewire(EditOffer::class, ['record' => $fx[4]->getRouteKey()])
+        ->assertActionHidden('delete');
 });

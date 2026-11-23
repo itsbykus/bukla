@@ -388,13 +388,13 @@ lang/tr/{otp,my_bookings}.php
 **Files:**
 - Modify: `docs/superpowers/PROGRESS.md`, `docs/superpowers/plans/2026-11-22-00-yol-haritasi.md` (devredilenler)
 
-- [ ] **Step 1: Tarayıcı denemesi** (`php artisan serve` + Playwright, `OTP_DRIVER=log`, `PAYMENT_DRIVER=fake`). Kod `storage/logs/laravel.log`'dan okunur. Denenecek akışlar:
+- [x] **Step 1: Tarayıcı denemesi** (`php artisan serve` + Playwright, `OTP_DRIVER=log`, `PAYMENT_DRIVER=fake`). Kod `storage/logs/laravel.log`'dan okunur. Denenecek akışlar:
   1. Ödemesiz randevu: kod istenir → tamam → Randevularım linki
   2. Paket satın alma → aynı numarayla paketten randevu
   3. Dijital dosya satın alma → indirme
   4. Randevularım: geç ve zamanında iptal, erteleme
   5. Telefon genişliğinde (390 px) görünüm
-- [ ] **Step 2:** Run: `php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
-- [ ] **Step 3:** Bütün dal tek bir inceleyiciyle incelenir (`superpowers:requesting-code-review`). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
-- [ ] **Step 4:** Kutular `[x]` yapılır. `git tag faz-04-tamam`, `PROGRESS.md` güncellenir (Faz 4 tamamlandı, Faz 5 onay bekliyor).
-- [ ] **Step 5: Commit** — `git commit -m "docs: faz 4 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.
+- [x] **Step 2:** Run: `php artisan test` → Expected: tüm testler PASS. Run: `vendor/bin/pint --test` → Expected: temiz.
+- [x] **Step 3:** Bütün dal tek bir inceleyiciyle incelenir (`superpowers:requesting-code-review`). Bulgular düzeltilir, ertelenen küçükler ledger'a yazılır.
+- [x] **Step 4:** Kutular `[x]` yapılır. `git tag faz-04-tamam`, `PROGRESS.md` güncellenir (Faz 4 tamamlandı, Faz 5 onay bekliyor).
+- [x] **Step 5: Commit** — `git commit -m "docs: faz 4 tamamlandı"`. Ardından **DUR**: kullanıcıya özet verilir ve "devam" beklenir.

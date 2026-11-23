@@ -4,12 +4,12 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 4: Müşteri akışı
-- **Faz durumu:** Faz 4 uygulanıyor (kullanıcı onayı 2026-11-23: "Faz 4'ü tamamlayana kadar durma").
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-04-musteri-akisi.md
-- **Son tamamlanan görev:** Faz 4 Task 7 (Randevularım)
-- **Sıradaki adım:** Faz 4 Task 8 (faz kapısı)
-- **Son commit:** 95720e2
+- **Aktif faz:** Faz 5: WhatsApp (henüz başlamadı)
+- **Faz durumu:** Faz 4 tamamlandı (faz-04-tamam). Faz 5 kullanıcı onayı bekliyor.
+- **Aktif plan dosyası:** yok (Faz 5 planı onaydan sonra writing-plans ile yazılacak)
+- **Son tamamlanan görev:** Faz 4 Task 8 (faz kapısı + son inceleme düzeltmesi)
+- **Sıradaki adım:** Kullanıcı "devam" derse Faz 5 (WhatsApp) ayrıntılı planını yaz. iyzico anahtarları gelince `php artisan bukla:iyzico-smoke` (Faz 3 açık iş).
+- **Son commit:** faz-04-tamam etiketi
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-04-musteri-akisi/progress.md
 
 ## Fazlar
@@ -19,7 +19,7 @@
 | 1 Temel | tamamlandı | faz-01-tamam |
 | 2 Esnaf sayfası + randevu motoru | tamamlandı | faz-02-tamam |
 | 3 Ödeme | tamamlandı (sandbox doğrulaması açık) | faz-03-tamam |
-| 4 Müşteri akışı | uygulanıyor | — |
+| 4 Müşteri akışı | tamamlandı | faz-04-tamam |
 | 5 WhatsApp | bekliyor | — |
 | 6 Esnaf paneli tamamı | bekliyor | — |
 | 7 Standart/Pro özellikleri | bekliyor | — |
@@ -39,6 +39,9 @@
 - Faz 3 açık iş: iyzico sandbox doğrulaması yapılmadı (anahtar yok). Doğrulanacaklar: form sonucunda paymentTransactionId, reddedilen kartın yanıt biçimi, onaylanmış kalemin iadesi, iyziCommissionFee birimi, abonelik eklentisi + fiyat planı fiyat biçimi + abonelik yanıt biçimi, aynı üründe paket değiştirme, yeniden denemenin aynı orderReferenceCode'u kullanması, iyzico form JS'inin pencere içinde çalışması.
 - Faz 3 ertelenen küçükler: ledger'daki "minor (deferred)" satırları (M1, M2, M4, M5, M7, M8, M10).
 - Karar bekleyen: küçük kaporalarda Profesyonel paketin %3 kesintisi iyzico ücretinin (~%2,99 + ₺0,25) altında kalabilir.
+- Faz 4 ertelenen küçükler: ledger'daki "Final: minor (deferred)" satırları (erteleme kendi saatiyle çakışan saati reddediyor, bozuk tarih 500, sonuç sayfasında paket bilgisi, formda "Hizmet adı" etiketi).
+- **Yerel veritabanı sıfırlandı (2026-11-23, Faz 4 Task 3):** `migrate:fresh --env=testing` `.env.testing` olmadığı için geliştirme veritabanında çalıştı. Superadmin hesabı ve Faz 3 deneme verisi gitti. Yeniden açmak için: `php artisan bukla:make-superadmin`. Yerelde şimdi planlar ve deneme esnafı var: `kadirberber`, giriş `kadir@example.test` / `deneme-1234` (yalnızca yerel). Kural: test veritabanı için `--env=testing` kullanma; testler phpunit.xml ile `platform_test`'e gider.
+- OTP sürücüsü şimdilik `log` (kod `storage/logs/laravel.log`'da). WhatsApp sürücüsü Faz 5'te.
 
 - Faz 2 sonrası ekler (kullanıcı kararı 2026-11-22): randevu kötüye kullanım sınırları işletme ayarı oldu (59a6203); esnaf tema rengi listesi Claude tarafından belirlendi (tokens.json color.tenantThemes, 8 renk) ve Sayfam'a eklendi.
-- Superadmin hesabı açıldı (superadmin@example.com); ilk girişte MFA kurulacak.
+- Superadmin hesabı açılmıştı; yerel veritabanı sıfırlandığı için yeniden açılmalı (yukarıya bak). İlk girişte MFA kurulacak.

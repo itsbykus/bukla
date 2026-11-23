@@ -70,6 +70,13 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Faz 8:** `audit_logs`'u veritabanı seviyesinde salt-ekleme yap (M12). Transaction rollback sonrası tenant GUC ile PHP durumunu eşitle (M2).
 - **Faz 9 (dağıtım değişmezi):** PHP-FPM, kalıcı (persistent) PDO bağlantısı yok, pgbouncer transaction pooling yok. Bunlardan biri değişirse istek sonunda tenant ve bypass ayarlarını sıfırlayan bir adım ekle (M1).
 
+## Faz 4'ten sonraki fazlara devredilenler
+
+- **Faz 5:** OTP için `OtpSender` WhatsApp sürücüsü (Meta authentication şablonu, platform numarası). Üretimde `log`/`array` sürücüleri reddedilir. Randevu onayı ve dijital teslim mesajı WhatsApp'tan gider, içinde "Randevularım" linki (`Customer::myBookingsUrl`) bulunur.
+- **Faz 6:** Esnafın elle paket tanımlaması ve paket iadesi, müşteri detayında paket bakiyesi. Teklif formunda tür bazlı etiketler ("Hizmet adı" yerine "Ad").
+- **Faz 8:** Randevularım üzerinden KVKK silme/erişim talebi. Dijital içerikte cayma hakkı metni avukata.
+- **Kuyruk kuralı (Faz 4'te öğrenildi):** Kiracı verisi taşıyan kuyruk işleri model değil id saklar ve işi `CurrentTenant::run()` içinde yapar. `SerializesModels`, kiracı bağlamı olmadan modeli bulamaz.
+
 ## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
 
 - Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.
