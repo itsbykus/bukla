@@ -273,7 +273,7 @@ config/accounting.php
     - `GET /panel/{tenant}/rapor/{yil}-{ay}.xlsx` → `XlsxExport::stream(...)`. Dosya adı `bukla-{slug}-{yil}-{ay}.xlsx`.
     - `GET /panel/{tenant}/rapor/{yil}-{ay}/yazdir` → yazdırma stilli HTML: işletme adı, dönem, özet, kategori tablosu ve kayıt listesi. `@media print` ile düğmeler gizlenir.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('records sales and the platform fee when an order is paid, once')`: dönüş + webhook → bir gelir ₺450, bir gider ₺36
   - `it('writes minus entries for a refund')`: ₺225 iade → gelir −₺225, gider −₺18; ay neti ₺207
   - `it('counts by the tenant\'s day and month, not UTC')`
@@ -281,10 +281,10 @@ config/accounting.php
   - `it('exports the month as xlsx with totals')`: openspout `Reader` ile okunur, satır sayısı ve toplam satırı doğrulanır
   - `it('prints the month summary')`: sayfa işletme adını, dönemi ve neti gösterir
   - `it('keeps reports to owners of this tenant')`: personel 403, başka kiracının owner'ı 404
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/AccountingTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: ön muhasebe (otomatik satış/kesinti kayıtları, elle gelir-gider, aylık Excel ve PDF rapor)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/AccountingTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: ön muhasebe (otomatik satış/kesinti kayıtları, elle gelir-gider, aylık Excel ve PDF rapor)"`
 
 ---
 

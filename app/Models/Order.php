@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Accounting\RecordOrderEntries;
 use App\Enums\OrderStatus;
 use App\Enums\PayoutStatus;
 use App\Support\Money;
@@ -18,6 +19,16 @@ use Illuminate\Support\Facades\URL;
 class Order extends Model
 {
     use BelongsToTenant, HasFactory, HasUlids;
+
+    protected static function booted(): void
+    {
+        // Every path that pays an order (return, webhook, reconcile) books it once (Faz 6 ön muhasebe).
+        static::updated(function (Order $order) {
+            if ($order->wasChanged('status') && $order->status === OrderStatus::Paid && $order->getOriginal('status') !== OrderStatus::PartiallyRefunded) {
+                app(RecordOrderEntries::class)->paid($order);
+            }
+        });
+    }
 
     protected $fillable = [
         'offer_id', 'appointment_id', 'customer_id', 'status', 'amount_minor', 'total_minor', 'currency',
