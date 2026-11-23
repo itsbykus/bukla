@@ -14,7 +14,7 @@ class CustomerPackage extends Model
 {
     use BelongsToTenant, HasFactory;
 
-    protected $fillable = ['customer_id', 'offer_id', 'order_id', 'sessions_total', 'sessions_used', 'expires_at'];
+    protected $fillable = ['customer_id', 'offer_id', 'order_id', 'sessions_total', 'sessions_used', 'expires_at', 'granted_by'];
 
     protected function casts(): array
     {

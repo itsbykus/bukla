@@ -21,6 +21,21 @@ class Customer extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function notes(): HasMany
+    {
+        return $this->hasMany(CustomerNote::class);
+    }
+
+    public function packages(): HasMany
+    {
+        return $this->hasMany(CustomerPackage::class);
+    }
+
+    public function messages(): HasMany
+    {
+        return $this->hasMany(CustomerMessage::class);
+    }
+
     /**
      * The "Randevularım" link (spec §7 step 7). Signed without expiry: it only fills in the
      * phone, the page itself still asks for the code (or a device that already proved it).

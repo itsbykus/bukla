@@ -210,17 +210,17 @@ config/accounting.php
   - Müşteri listesine "Gelmedi" sayısı sütunu eklenir.
   - Personel kapsamı (Task 3'teki `Visibility::customers`) notları da kapsar: personel yalnızca kendi müşterisinin notlarını görür ve ekler.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('stores notes encrypted and shows them newest first with their author')`: ham sütun düz metni içermez
   - `it('hides other customers and their notes from staff')`: personel başka müşterinin düzenleme sayfasında 404 alır
   - `it('lists the customer\'s packages and messages')`
   - `it('grants a package paid outside the platform')`: `order_id` boş, kalan 5, sonraki randevuda kullanılabilir (`usableFor`)
   - `it('counts no-shows per customer')`
   - `RlsCoverageTest` yeşil kalır.
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/CustomerDetailTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: müşteri detayı (şifreli notlar, paketler, mesajlar, elle paket tanımlama, gelmedi sayısı)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/CustomerDetailTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: müşteri detayı (şifreli notlar, paketler, mesajlar, elle paket tanımlama, gelmedi sayısı)"`
 
 ---
 

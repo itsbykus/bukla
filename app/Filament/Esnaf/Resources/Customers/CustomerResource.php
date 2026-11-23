@@ -5,6 +5,9 @@ namespace App\Filament\Esnaf\Resources\Customers;
 use App\Filament\Esnaf\Resources\Customers\Pages\EditCustomer;
 use App\Filament\Esnaf\Resources\Customers\Pages\ListCustomers;
 use App\Filament\Esnaf\Resources\Customers\RelationManagers\AppointmentsRelationManager;
+use App\Filament\Esnaf\Resources\Customers\RelationManagers\MessagesRelationManager;
+use App\Filament\Esnaf\Resources\Customers\RelationManagers\NotesRelationManager;
+use App\Filament\Esnaf\Resources\Customers\RelationManagers\PackagesRelationManager;
 use App\Filament\Esnaf\Resources\Customers\Schemas\CustomerForm;
 use App\Filament\Esnaf\Resources\Customers\Tables\CustomersTable;
 use App\Models\Customer;
@@ -49,7 +52,7 @@ class CustomerResource extends Resource
 
     public static function getRelations(): array
     {
-        return [AppointmentsRelationManager::class];
+        return [AppointmentsRelationManager::class, NotesRelationManager::class, PackagesRelationManager::class, MessagesRelationManager::class];
     }
 
     public static function getPages(): array

@@ -7,9 +7,9 @@
 - **Aktif faz:** Faz 6: Esnaf paneli tamamı
 - **Faz durumu:** Faz 6 uygulanıyor (kullanıcı onayı 2026-11-23: "devam").
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-22-faz-06-esnaf-paneli.md
-- **Son tamamlanan görev:** Faz 6 Task 3 (takvim, personel görünürlüğü)
-- **Sıradaki adım:** Faz 6 Task 4
-- **Son commit:** 319068f
+- **Son tamamlanan görev:** Faz 6 Task 4 (müşteri detayı)
+- **Sıradaki adım:** Faz 6 Task 5
+- **Son commit:** 7163fc7
 - **Uygulama yöntemi:** Native, ledger: .superpowers/sdd/2026-11-22-faz-06-esnaf-paneli/progress.md
 
 ## Fazlar
