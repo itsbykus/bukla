@@ -137,17 +137,17 @@ config/accounting.php
     - Son satışlar: son 5 ödenmiş sipariş (yalnızca owner).
     - WhatsApp durumu: bağlı / bağlı değil / koptu ve WhatsApp sayfasına link (yalnızca owner).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `it('shows today\'s count, this month\'s earnings, awaiting payout and no-show rate')`: ₺450 tam ödeme (%8 → ₺414) + salonda tamamlanmış ₺200 randevu → bu ay kazanç ₺614; ödenmiş ama onaylanmamış ₺414 hesaba geçecek; 1 gelmedi + 3 tamamlandı → %25
   - `it('counts by the tenant\'s day and month, not UTC')`: 31 Ocak 21.30 UTC (1 Şubat 00.30 İstanbul) ödenen sipariş Şubat'a sayılır
   - `it('shows "—" for the no-show rate without history')`
   - `it('shows the page link with a QR code')`: sayfada `/{slug}` ve `<svg` var
   - `it('hides money from staff')`
   - `it('lists today\'s appointments in time order and the last five sales')`
-- [ ] **Step 2:** Run: `php artisan test tests/Feature/TodayTest.php` → Expected: FAIL
-- [ ] **Step 3: Implement**
-- [ ] **Step 4:** Run: `php artisan test` → Expected: PASS
-- [ ] **Step 5: Commit** — `git commit -m "feat: Bugün ekranı (link + QR, göstergeler, günün akışı, son satışlar, WhatsApp durumu)"`
+- [x] **Step 2:** Run: `php artisan test tests/Feature/TodayTest.php` → Expected: FAIL
+- [x] **Step 3: Implement**
+- [x] **Step 4:** Run: `php artisan test` → Expected: PASS
+- [x] **Step 5: Commit** — `git commit -m "feat: Bugün ekranı (link + QR, göstergeler, günün akışı, son satışlar, WhatsApp durumu)"`
 
 ---
 

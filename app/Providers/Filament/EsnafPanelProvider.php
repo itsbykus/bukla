@@ -15,11 +15,9 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\View\PanelsRenderHook;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -49,13 +47,7 @@ class EsnafPanelProvider extends PanelProvider
             ->tenantMiddleware([ApplyTenantContext::class], isPersistent: true)
             ->discoverResources(in: app_path('Filament/Esnaf/Resources'), for: 'App\Filament\Esnaf\Resources')
             ->discoverPages(in: app_path('Filament/Esnaf/Pages'), for: 'App\Filament\Esnaf\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->discoverWidgets(in: app_path('Filament/Esnaf/Widgets'), for: 'App\Filament\Esnaf\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
+            // "Bugün" (Pages/Today, discovered above) is the home page in place of Filament's dashboard.
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
