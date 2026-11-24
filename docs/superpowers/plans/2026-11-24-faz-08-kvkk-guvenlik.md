@@ -102,19 +102,19 @@
   - `LegalDocuments::tenantData(Tenant $tenant): array` — esnaf adına metinlerin ortak verisi (`seller` dizisi, `platform`, `slug`). `ConsentDocuments`'taki satıcı bilgisi buraya taşınır, `ConsentDocuments` bunu kullanır.
   - Rotalar: `legal.show` (`/yasal/{key}`, yalnızca platform anahtarları), `public.kvkk` (`/{slug}/kvkk`), `public.sub.kvkk`, `public.custom.kvkk`.
 
-- [ ] **Step 1: Testleri yaz** (`LegalPagesTest`)
+- [x] **Step 1: Testleri yaz** (`LegalPagesTest`)
   - `shows every platform document with its version`: her platform anahtarı için `get(route('legal.show', $key))` 200, başlık ve `config('legal.documents.{key}.version')` görünür; `legal.show` esnaf anahtarına (`mesafeli-satis`) 404.
   - `fills the customer notice with the tenant's details`: `/{slug}/kvkk` 200, esnafın adı ve "veri sorumlusu" geçer; askıdaki kiracıda 404.
   - `marks drafts`: `config(['legal.draft' => true])` iken metin `__('legal.draft_banner')` ile başlar, `false` iken başlamaz.
   - `falls back to TR/tr`: `render('aydinlatma', [], 'DE', 'de')` `render('aydinlatma', [])` ile aynı.
   - `links the notices from public pages`: bio sayfası ve Randevularım altbilgisinde `public.kvkk` ve `legal.show cerez` linkleri; randevu penceresinin bilgi adımında `public.kvkk` linki (ödemesiz randevuda da).
   - `sets only allowed cookies on public pages`: bio, mağaza, Randevularım (telefon doğrulamasıyla) yanıtlarındaki `Set-Cookie` adları `config('legal.cookies')` içinde.
-- [ ] **Step 2: Kırmızı gör** — `php artisan test --filter=LegalPagesTest`
-- [ ] **Step 3: `config/legal.php` + `LegalDocuments`** — `documents` her anahtar için `version`, `scope` (`platform` | `tenant`). Görünüm yolu `legal.{strtolower(country)}.{locale}.{key}`, `view()->exists` ile düşüş. Başlıklar `lang/tr/legal.php`'de.
-- [ ] **Step 4: Metinleri yaz** — Mevcut iki metin gibi düz metin, `{!! !!}` ile (açıklaması dosya başında; çıktı her zaman `{{ }}` ile kaçışlı gösterilir). İçerik: aydınlatma metinlerinde veri sorumlusu, işlenen veriler (ad, telefon, e-posta, randevu ve ödeme kayıtları, danışan notları), amaç, hukuki sebep, aktarım (iyzico, Meta WhatsApp, Hetzner yurt dışı sunucu, Google Takvim bağlıysa), saklama süreleri (`config('legal')`'dan), KVKK m.11 hakları ve başvuru yolu ("Randevularım" ya da esnafla iletişim). `veri-isleme`'de esnaf veri sorumlusu, platform veri işleyen. `kullanim-sartlari`'nda satıcının vergi sorumluluğu (spec §3). `cerez`'de `config('legal.cookies')` listesi ve süreleri.
-- [ ] **Step 5: Rotalar ve görünüm** — `legal.page` görünümü marka bileşenleriyle, metin `whitespace-pre-wrap` ve `{{ }}`. Altbilgi linkleri ve bilgi adımındaki tek satır (`__('booking.privacy_note', ['link' => …])`).
-- [ ] **Step 6: Yeşil gör, tüm takım** — `php artisan test`
-- [ ] **Step 7: Commit** — `feat: yasal metin kayıt defteri, aydınlatma ve çerez sayfaları`
+- [x] **Step 2: Kırmızı gör** — `php artisan test --filter=LegalPagesTest`
+- [x] **Step 3: `config/legal.php` + `LegalDocuments`** — `documents` her anahtar için `version`, `scope` (`platform` | `tenant`). Görünüm yolu `legal.{strtolower(country)}.{locale}.{key}`, `view()->exists` ile düşüş. Başlıklar `lang/tr/legal.php`'de.
+- [x] **Step 4: Metinleri yaz** — Mevcut iki metin gibi düz metin, `{!! !!}` ile (açıklaması dosya başında; çıktı her zaman `{{ }}` ile kaçışlı gösterilir). İçerik: aydınlatma metinlerinde veri sorumlusu, işlenen veriler (ad, telefon, e-posta, randevu ve ödeme kayıtları, danışan notları), amaç, hukuki sebep, aktarım (iyzico, Meta WhatsApp, Hetzner yurt dışı sunucu, Google Takvim bağlıysa), saklama süreleri (`config('legal')`'dan), KVKK m.11 hakları ve başvuru yolu ("Randevularım" ya da esnafla iletişim). `veri-isleme`'de esnaf veri sorumlusu, platform veri işleyen. `kullanim-sartlari`'nda satıcının vergi sorumluluğu (spec §3). `cerez`'de `config('legal.cookies')` listesi ve süreleri.
+- [x] **Step 5: Rotalar ve görünüm** — `legal.page` görünümü marka bileşenleriyle, metin `whitespace-pre-wrap` ve `{{ }}`. Altbilgi linkleri ve bilgi adımındaki tek satır (`__('booking.privacy_note', ['link' => …])`).
+- [x] **Step 6: Yeşil gör, tüm takım** — `php artisan test`
+- [x] **Step 7: Commit** — `feat: yasal metin kayıt defteri, aydınlatma ve çerez sayfaları`
 
 ### Task 3: Onaylar — esnaf kaydı, satış metinleri, üyelik iadesi
 
