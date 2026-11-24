@@ -30,6 +30,8 @@ final class AnonymizeCustomer
             Appointment::query()->where('customer_id', $customer->id)->update(['booked_name' => null, 'notes' => null]);
             $customer->notes()->delete();
             $customer->messages()->delete();
+            // The panel bell names the customer ("Zeynep Kaya, Saç kesimi…"). notifications has no RLS: match the tenant too.
+            DB::table('notifications')->where('data->tenant_id', $customer->tenant_id)->where('data->customer_id', $customer->id)->delete();
 
             DataRequest::query()->where('customer_id', $customer->id)->where('status', 'open')
                 ->update(['status' => 'done', 'resolved_at' => now(), 'resolved_by' => $by?->id]);

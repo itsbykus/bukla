@@ -38,7 +38,7 @@
 | Silme talebi: Randevularım'dan, müşteri başına tek açık talep, sahibe bildirim | §14 | kodda | `MyBookingsTest::asks for erasure once` |
 | Esnaf talebi 30 gün içinde siler (anonimleştirir) ya da sebeple reddeder; müşteri detayından doğrudan silme | §14 | kodda | `DataRequestPanelTest`, `CustomerDetailTest::erases a customer from the detail page` |
 | Gelecek randevu ya da kalan seans varken silme yapılmaz, sebebi söylenir | §14 | kodda | `CustomerPrivacyTest::refuses…`, `DataRequestPanelTest::explains why erasure is refused` |
-| Anonimleştirmede tutarlar, siparişler, muhasebe ve onay IP'si kalır | §14 | kodda | `CustomerPrivacyTest::anonymizes only this tenant's customer…` |
+| Anonimleştirmede tutarlar, siparişler, muhasebe ve onay IP'si kalır (metinlerde yazıyor); müşteriyi adıyla anan panel bildirimleri silinir | §14 | kodda | `CustomerPrivacyTest::anonymizes only this tenant's customer…`, `…deletes panel notifications that name the erased customer` |
 | 30 günü geçen talepler superadmin'de | §14 | kodda | `DataRequestPanelTest::shows overdue requests to the superadmin` |
 | Veri indirme ve silme talebinde istek sınırı (telefon başına saatte 5) | §13 | kodda | `MyBookingsTest::limits privacy actions per phone` |
 | Danışan notlarının metni indirmede yok, yalnızca sayısı ("esnafa başvur") | §14 | kullanıcı işi | Avukata sorulacak: erişim hakkı için yeterli mi |
@@ -55,6 +55,8 @@
 | VERBİS kaydı (platform ve gerekiyorsa esnaflar için bilgilendirme) | §14 | kullanıcı işi | Avukat |
 | ETBİS ve aracı hizmet sağlayıcı yükümlülükleri | §17 | kullanıcı işi | Avukat |
 | Alt işleyenlerle sözleşmeler (iyzico, Meta, Google, Hetzner, e-posta sağlayıcısı) | §14 | kullanıcı işi | Şirket kurulunca |
+| Esnaf hesabının kapatılması: panelde düğme yok, destek talebiyle elle yapılır (metinlerde böyle yazıyor) | §14 | bilinen sınır | Kapatma adımları (verilerin silinmesi/anonimleştirilmesi) Faz 9'da yazılacak |
+| Şartlar değişince hesap sahibine bildirim ya da yeniden onay | §14 | bilinen sınır | Sürüm kullanıcıda saklanıyor; bildirim sonra |
 
 ## Güvenlik
 
@@ -67,7 +69,7 @@
 | Esnaf sahibinde 2FA: ödeme bilgisi girmeden önce ve ondan sonra her girişte zorunlu; personel ve yeni sahip için değil | §13 | kodda | `OwnerMfaTest` |
 | İstek sınırları: giriş, kayıt, parola sıfırlama (Filament), OTP, ödeme dönüşleri, webhook'lar, KVKK eylemleri, destek talebi; yazma yapan her kendi rotamızda throttle | §13 | kodda | `RateLimitCoverageTest`, `PhoneVerificationTest`, `SupportTest::limits ticket creation` |
 | İşlem geçmişi veritabanında salt-ekleme (M12) | §12 | kodda | `HardeningTest::blocks updating or deleting audit rows…` |
-| Esnafın gözünden görüntüleme: yalnızca superadmin, başlangıç/bitiş/değişen her kayıt (alan adlarıyla, değersiz) işlem geçmişinde, şerit ve "Çık" | §12 | kodda | `ImpersonationTest` |
+| Esnafın gözünden görüntüleme: yalnızca superadmin, başlangıç/bitiş/değişen her Eloquent kaydı (alan adlarıyla, değersiz) işlem geçmişinde, şerit ve "Çık"; menüdeki "Çıkış" da yalnızca görüntülemeyi bitirir; sahibin kendi cihazlarındaki oturumu bozulmaz | §12 | kodda | `ImpersonationTest` (toplu sorgu güncellemeleri kaydedilmez: bilinen sınır) |
 | Gözünden görüntülemede push aboneliği kaydedilmez, 2FA sorulmaz | §12 | kodda | `ImpersonationTest`, `OwnerMfaTest` |
 | Superadmin ekranları: siparişler, iadeler, aktarımlar, abonelikler, WhatsApp bağlantıları, işlem geçmişi, destek, KVKK talepleri, yasal metinler | §12 | kodda | `AdminPaymentsTest`, `AdminLogsTest`, `SupportTest`, `DataRequestPanelTest` |
 | Superadmin sipariş listesinde müşteri iletişim bilgisi yok | §14 | kodda | `AdminPaymentsTest::hides customer contact details` |

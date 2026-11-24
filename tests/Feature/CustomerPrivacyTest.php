@@ -15,6 +15,7 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\NewAppointment;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
 use App\Tenancy\TenantScope;
@@ -171,4 +172,19 @@ it('prunes old messages and notifications', function () {
             ->and(CustomerMessage::query()->whereKey($recent->id)->exists())->toBeTrue();
     });
     expect(DB::table('notifications')->pluck('data')->map(fn ($d) => json_decode($d, true)['tag'])->all())->toBe(['new']);
+});
+
+// Final review I-4: the owner's bell keeps "Zeynep Kaya, …" for 12 months unless erasure removes it.
+it('deletes panel notifications that name the erased customer', function () {
+    [$tenant, $customer, $appointment] = privacyFixture();
+    [$other, $otherCustomer, $otherAppointment] = privacyFixture();
+    $owner = User::factory()->create();
+    $owner->notify(new NewAppointment($appointment->id, $tenant->id));
+    $owner->notify(new NewAppointment($otherAppointment->id, $other->id));
+    expect($owner->notifications()->count())->toBe(2);
+
+    inPrivacyTenant($tenant, fn () => app(AnonymizeCustomer::class)->handle($customer, null));
+
+    expect($owner->notifications()->count())->toBe(1)
+        ->and($owner->notifications()->sole()->data['tenant_id'])->toBe($other->id);
 });

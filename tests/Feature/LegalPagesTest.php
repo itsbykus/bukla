@@ -85,3 +85,15 @@ it('sets only allowed cookies on public pages', function () {
 it('reserves the legal path', function () {
     expect(SlugGenerator::isReserved('yasal'))->toBeTrue();
 });
+
+// Final review I-5, M-5, I-4: the texts state only what the product does.
+it('describes what the product really does', function () {
+    $terms = LegalDocuments::render('kullanim-sartlari');
+    expect($terms)->toContain('kendiliğinden yenilenir')->not->toContain('Abonelik dönemi sonunda yenilenmez')
+        ->toContain('destek talebi');
+
+    expect(LegalDocuments::render('veri-isleme'))->not->toContain('yedekleme');
+    $notice = LegalDocuments::render('musteri-aydinlatma', ['seller' => ['name' => 'X', 'address' => '-', 'phone' => '-', 'email' => '-'], 'slug' => 'x']);
+    expect($notice)->toContain('E-posta sağlayıcısı')->toContain('onay verdiğin andaki IP adresi')->toContain('Google Takvim');
+    expect(__('kvkk.erase_confirm'))->toContain('IP');
+});

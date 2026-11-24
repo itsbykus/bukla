@@ -30,7 +30,13 @@ class EditCustomer extends EditRecord
             Action::make('erase')->label(__('kvkk.panel.erase_customer'))->icon('heroicon-o-user-minus')->color('danger')
                 ->visible(fn () => Visibility::isOwner())
                 ->requiresConfirmation()->modalDescription(__('kvkk.panel.erase_confirm'))
-                ->action(fn (Customer $record) => DataRequestResource::erase($record)),
+                ->action(function (Customer $record) {
+                    if (DataRequestResource::erase($record)) {
+                        // The form still holds the old name and e-mail; a later "Kaydet" must not write them back.
+                        $record->refresh();
+                        $this->refreshFormData(['name', 'email', 'phone']);
+                    }
+                }),
             // Appointments keep their history: a record they reference cannot be deleted.
             DeleteAction::make()->hidden(fn (Customer $record): bool => $record->appointments()->exists()),
         ];

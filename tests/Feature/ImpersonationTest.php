@@ -13,6 +13,7 @@ use App\Tenancy\CurrentTenant;
 use Database\Seeders\PlanSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 use function Pest\Livewire\livewire;
@@ -101,4 +102,48 @@ it('does not open a tenant without an owner', function () {
     $empty = Tenant::factory()->create();
 
     expect(fn () => Impersonation::start($this->admin, $empty))->toThrow(ModelNotFoundException::class);
+});
+
+// Final review I-2: leaving the view must not sign the owner out of their own devices.
+it('keeps the owner\'s remember-me token when the view ends', function () {
+    $this->owner->forceFill(['remember_token' => 'owner-phone-token'])->save();
+    viewAsOwner();
+
+    Impersonation::stop();
+
+    expect($this->owner->fresh()->remember_token)->toBe('owner-phone-token');
+});
+
+// Final review I-3: a second view ends the first; a stale key never credits someone else.
+it('ends the previous view when a new one starts', function () {
+    viewAsOwner();
+    Impersonation::start($this->admin, $this->tenant);
+
+    expect(AuditLog::query()->where('action', 'impersonation.started')->count())->toBe(2)
+        ->and(AuditLog::query()->where('action', 'impersonation.ended')->count())->toBe(1);
+});
+
+it('does not trust an impersonation key without the superadmin signed in', function () {
+    session()->put(Impersonation::KEY, $this->admin->id);
+    $this->actingAs($this->owner);
+
+    expect(Impersonation::active())->toBeFalse();
+});
+
+it('drops the impersonation key when someone signs in on the esnaf panel', function () {
+    viewAsOwner();
+
+    event(new Login('web', $this->owner, false));
+
+    expect(session()->has(Impersonation::KEY))->toBeFalse();
+});
+
+it('turns the user menu logout into leaving the view', function () {
+    viewAsOwner();
+    Filament::setCurrentPanel('esnaf');
+    Filament::setTenant($this->tenant);
+
+    $logout = collect(Filament::getPanel('esnaf')->getUserMenuItems())->get('logout');
+
+    expect($logout->getUrl())->toBe(route('impersonation.stop'));
 });

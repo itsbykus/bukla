@@ -27,6 +27,7 @@ Verilerin yalnızca bu amaçlar için ve gerektiği kadar şunlara aktarılır:
 - iyzico (ödeme kuruluşu): ödeme ve iade.
 - Meta Platforms (WhatsApp): onay, hatırlatma ve doğrulama mesajları.
 - Google (hizmet veren takvimini bağladıysa): randevunun takvime yazılması.
+- E-posta sağlayıcısı: e-posta adresini verdiysen bilgilendirme ve dosya teslim e-postaları.
 - Sunucular Almanya ve Finlandiya'dadır (Hetzner). Yurt dışına aktarım KVKK m.9 uyarınca standart sözleşmeyle yapılır.
 
 5. Saklama süreleri
@@ -38,4 +39,4 @@ Verilerin yalnızca bu amaçlar için ve gerektiği kadar şunlara aktarılır:
 Verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme, aktarıldığı kişileri öğrenme ve itiraz etme hakkın vardır.
 - "Randevularım" sayfasından verilerini indirebilir ve silinmesini isteyebilirsin.
 - Hizmet verene yukarıdaki iletişim bilgilerinden de başvurabilirsin.
-Başvurun en geç {!! $requestDays !!} gün içinde yanıtlanır. Silme talebinde ödeme ve muhasebe kayıtların yasal süre boyunca, seni tanıtan bilgiler çıkarılarak saklanır.
+Başvurun en geç {!! $requestDays !!} gün içinde yanıtlanır. Silme talebinde adın, telefonun, e-postan, notlar ve mesaj kayıtları silinir. Ödeme ve muhasebe kayıtların (tutarlar ve sözleşme onayın: metnin kopyası, onay zamanı ve onay verdiğin andaki IP adresi) yasal süre boyunca saklanır. Hizmet verenin kendi takviminde (ör. Google Takvim) duran eski randevu kayıtlarını hizmet veren ayrıca siler.

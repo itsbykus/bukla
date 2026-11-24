@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
@@ -26,8 +27,11 @@ final class Impersonation
             throw new AuthorizationException;
         }
         $owner = $tenant->users()->wherePivot('role', MembershipRole::Owner->value)->orderBy('memberships.id')->firstOrFail();
+        if (self::active()) {
+            self::stop(); // a view still open on another business ends (and is logged) first
+        }
 
-        Auth::guard('web')->login($owner);
+        Auth::guard('web')->login($owner); // fires Login, which drops any stale key; set it after
         session()->put(self::KEY, $admin->id);
         app(AuditLogger::class)->log('impersonation.started', $tenant, ['owner_id' => $owner->id]);
 
@@ -44,13 +48,24 @@ final class Impersonation
         if ($owner instanceof User) {
             app(AuditLogger::class)->log('impersonation.ended', $owner);
         }
-        session()->forget(self::KEY); // first: logout() rewrites the owner's remember token, which is not a support change
-        Auth::guard('web')->logout();
+        session()->forget(self::KEY);
+        // This browser only: logout() would cycle the owner's remember token and sign them out of their own phone.
+        Auth::guard('web')->logoutCurrentDevice();
     }
 
+    /** The key alone is not trusted: the superadmin it names must still be signed in on the admin guard. */
     public static function active(): bool
     {
-        return session()->has(self::KEY) && Auth::guard('web')->check();
+        return session()->has(self::KEY) && Auth::guard('web')->check()
+            && Auth::guard('admin')->id() === (int) session(self::KEY);
+    }
+
+    /** Listener for the web guard's Login: a real sign-in in this browser is never an impersonation. */
+    public static function forgetOnLogin(Login $event): void
+    {
+        if ($event->guard === 'web') {
+            session()->forget(self::KEY);
+        }
     }
 
     public static function impersonatorId(): ?int

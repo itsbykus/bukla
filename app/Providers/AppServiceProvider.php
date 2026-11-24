@@ -25,6 +25,7 @@ use App\WhatsApp\CloudApiGateway;
 use App\WhatsApp\FakeWhatsApp;
 use App\WhatsApp\WhatsAppGateway;
 use GuzzleHttp\Client as GuzzleClient;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
@@ -98,6 +99,7 @@ class AppServiceProvider extends ServiceProvider
 
         // "Gözünden görüntüleme" (Faz 8): every record changed while a superadmin views a panel is logged.
         Event::listen(['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'], Impersonation::recordChange(...));
+        Event::listen(Login::class, Impersonation::forgetOnLogin(...));
     }
 
     private static function paymentDriver(): string

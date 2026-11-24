@@ -14,10 +14,10 @@ Veri işleyen, veri sorumlusunun müşterilerine ait kişisel verileri yalnızca
 
 3. Veri işleyenin yükümlülükleri
 - Verileri talimat dışında, kendi amaçları için işlemez, satmaz, pazarlamada kullanmaz.
-- KVKK m.12 uyarınca teknik ve idari tedbirleri alır: işletmeler arası veri ayrımı (satır seviyesinde güvenlik), şifreli notlar ve anahtarlar, iki aşamalı doğrulama, işlem kayıtları, yedekleme.
+- KVKK m.12 uyarınca teknik ve idari tedbirleri alır: işletmeler arası veri ayrımı (satır seviyesinde güvenlik), şifreli notlar ve anahtarlar, iki aşamalı doğrulama, işlem kayıtları.
 - Destek amacıyla işletmenin panelini görüntülediğinde bunu işlem geçmişine kaydeder.
 - Bir veri ihlalini öğrenince veri sorumlusuna gecikmeden bildirir.
 - Alt işleyenler: iyzico (ödeme), Meta Platforms (WhatsApp), Google (takvim, işletme bağlarsa), Hetzner (sunucu, Almanya ve Finlandiya), e-posta sağlayıcısı. Yurt dışı aktarım KVKK m.9 uyarınca standart sözleşmeyle yapılır.
 
 4. Süre ve sona erme
-Sözleşme hesap açık kaldıkça sürer. Hesap kapanınca veriler, yasal saklama süresi olanlar ({!! $retention['accounting_years'] !!} yıl) dışında silinir ya da anonimleştirilir.
+Sözleşme hesap açık kaldıkça sürer. Hesap, veri sorumlusunun destek talebiyle kapatılır. Hesap kapanınca veriler, yasal saklama süresi olanlar ({!! $retention['accounting_years'] !!} yıl) dışında silinir ya da anonimleştirilir.

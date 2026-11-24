@@ -117,7 +117,9 @@ it('erases a customer from the detail page', function () {
     actAsEsnafFor($tenant);
     $customer = Customer::factory()->create(['name' => 'Zeynep Kaya']);
 
-    livewire(EditCustomer::class, ['record' => $customer->getRouteKey()])->callAction('erase')->assertHasNoActionErrors();
+    // Final review I-1: saving the form afterwards must not write the old name back.
+    livewire(EditCustomer::class, ['record' => $customer->getRouteKey()])->callAction('erase')->assertHasNoActionErrors()
+        ->call('save');
 
-    expect($customer->fresh()->name)->toBe(__('kvkk.erased_name'));
+    expect($customer->fresh()->name)->toBe(__('kvkk.erased_name'))->and($customer->fresh()->email)->toBeNull();
 });

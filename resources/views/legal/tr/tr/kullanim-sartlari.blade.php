@@ -22,5 +22,8 @@ Fiziksel ürün satışı, yasa dışı ya da yanıltıcı içerik, başkasını
 6. Kişisel veriler
 İşletme, müşterilerinin verileri için veri sorumlusudur; {!! $platform !!} veri işleyendir. Ayrıntılar Veri İşleme Sözleşmesi'nde ve Aydınlatma Metni'nde yazar.
 
-7. Değişiklik ve sona erme
-Şartlar değişirse hesap sahibine bildirilir. Hesap sahibi hesabını istediği zaman kapatabilir. Abonelik dönemi sonunda yenilenmez.
+7. Abonelik
+Ücretli paketler seçilen dönem (aylık ya da yıllık) sonunda kayıtlı karttan kendiliğinden yenilenir. Hesap sahibi aboneliği "Paketim" sayfasından istediği zaman iptal edebilir; paket, ödenmiş dönemin sonuna kadar açık kalır, sonra ücretsiz pakete geçilir ve veriler silinmez.
+
+8. Değişiklik ve sona erme
+Şartlar değişirse hesap sahibine bildirilir. Hesap sahibi hesabının kapatılmasını panelden destek talebi açarak isteyebilir.

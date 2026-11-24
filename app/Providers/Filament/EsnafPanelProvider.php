@@ -50,6 +50,8 @@ class EsnafPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::BODY_END, fn () => self::pushEnabled() ? view('filament.esnaf.push-toggle') : null)
             ->renderHook(PanelsRenderHook::BODY_START, fn () => Impersonation::active() ? view('filament.esnaf.impersonation-banner') : null)
             ->userMenuItems([
+                // While a superadmin views the panel, "Çıkış" leaves the view only; Filament's logout would end the admin session too.
+                'logout' => fn (Action $action) => $action->url(fn () => Impersonation::active() ? route('impersonation.stop') : Filament::getLogoutUrl()),
                 Action::make('push-on')->label(fn () => __('panel.notifications.enable'))->icon(Heroicon::OutlinedBellAlert)
                     ->alpineClickHandler('buklaPush.enable()')->visible(fn () => self::pushEnabled()),
                 Action::make('push-off')->label(fn () => __('panel.notifications.disable'))->icon(Heroicon::OutlinedBellSlash)

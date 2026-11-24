@@ -27,6 +27,7 @@ class NewAppointment extends PanelNotification
                 $local->translatedFormat('j F').' '.$local->format('H.i'),
             ]),
             'url' => AppointmentResource::getUrl('index', panel: 'esnaf', tenant: $tenant),
+            'customer_id' => $appointment->customer_id,
         ];
     }
 }

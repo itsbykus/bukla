@@ -96,8 +96,8 @@ class DataRequestResource extends Resource
             ]);
     }
 
-    /** Also used from the customer page ("Müşteriyi sil"). */
-    public static function erase(DataRequest|Customer $subject): void
+    /** Also used from the customer page ("Müşteriyi sil"). @return bool false when refused (the reasons are shown) */
+    public static function erase(DataRequest|Customer $subject): bool
     {
         $customer = $subject instanceof DataRequest ? $subject->customer : $subject;
         try {
@@ -107,9 +107,11 @@ class DataRequestResource extends Resource
                 Notification::make()->danger()->title(__("kvkk.open_items.{$reason}"))->send();
             }
 
-            return;
+            return false;
         }
         Notification::make()->success()->title(__('kvkk.panel.erased'))->send();
+
+        return true;
     }
 
     public static function getPages(): array

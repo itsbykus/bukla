@@ -22,6 +22,7 @@ class NewDataRequest extends PanelNotification
             'title' => __('kvkk.panel.notification_title', [], $tenant->locale),
             'body' => __('kvkk.panel.notification_body', ['name' => $request->customer->name, 'days' => config('legal.request_days')], $tenant->locale),
             'url' => DataRequestResource::getUrl(panel: 'esnaf', tenant: $tenant),
+            'customer_id' => $request->customer_id,
         ];
     }
 }

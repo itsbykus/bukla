@@ -6,7 +6,7 @@ return [
     'section' => 'Verilerin',
     'download' => 'Verilerimi indir',
     'erase' => 'Verilerimin silinmesini iste',
-    'erase_confirm' => 'Talebin :name işletmesine iletilir ve en geç :days gün içinde yanıtlanır. Silinince randevu geçmişin ve bu sayfadaki kayıtların görünmez. Ödeme kayıtları yasal süre boyunca, seni tanıtan bilgiler çıkarılarak saklanır.',
+    'erase_confirm' => 'Talebin :name işletmesine iletilir ve en geç :days gün içinde yanıtlanır. Silinince randevu geçmişin ve bu sayfadaki kayıtların görünmez. Ödeme kayıtların ve sözleşme onayın (onay zamanı ve IP adresi) yasal süre boyunca saklanır.',
     'erase_requested' => 'Silme talebin alındı. İşletme en geç :days gün içinde yanıtlayacak.',
     'throttled' => 'Çok fazla deneme yaptın. Bir saat sonra tekrar dene.',
     'statuses' => [
