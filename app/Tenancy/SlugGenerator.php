@@ -23,7 +23,7 @@ final class SlugGenerator
         'filament', 'up',
         // Filament panel segments
         'new', 'logout', 'profile', 'password-reset', 'email-verification', 'email-change-verification',
-        'multi-factor-authentication', 'push', 'google',
+        'multi-factor-authentication', 'push', 'google', 'gozunden-cik',
         // static files and infrastructure subdomains
         'static', 'cdn', 'css', 'js', 'fonts', 'build', 'vendor', 'images', 'img', 'mail', 'smtp',
         'imap', 'pop', 'ftp', 'ns1', 'ns2', 'status', 'docs',

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Auth\CaseInsensitiveUserProvider;
+use App\Auth\Impersonation;
 use App\Customers\Otp\ArrayOtpSender;
 use App\Customers\Otp\LogOtpSender;
 use App\Customers\Otp\OtpSender;
@@ -94,6 +95,9 @@ class AppServiceProvider extends ServiceProvider
         $this->isolateTenantContextPerJob();
 
         Auth::provider('eloquent-ci', fn ($app, array $config) => new CaseInsensitiveUserProvider($app['hash'], $config['model']));
+
+        // "Gözünden görüntüleme" (Faz 8): every record changed while a superadmin views a panel is logged.
+        Event::listen(['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'], Impersonation::recordChange(...));
     }
 
     private static function paymentDriver(): string

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\Impersonation;
 use App\Models\PushSubscription;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -28,6 +29,11 @@ final class PushSubscriptionController
             'keys.p256dh' => ['required', 'string', 'max:255'],
             'keys.auth' => ['required', 'string', 'max:255'],
         ]);
+
+        // A superadmin viewing the panel as the owner must not get the owner's notifications.
+        if (Impersonation::active()) {
+            return response()->noContent();
+        }
 
         // One row per browser: signing in as someone else on it moves the subscription to them.
         PushSubscription::query()->updateOrCreate(['endpoint' => $data['endpoint']], [

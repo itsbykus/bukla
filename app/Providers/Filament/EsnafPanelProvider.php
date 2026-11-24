@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Auth\Impersonation;
 use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Filament\Esnaf\Pages\WhatsAppSettings;
@@ -45,6 +46,7 @@ class EsnafPanelProvider extends PanelProvider
             ->databaseNotifications(livewireComponent: TenantDatabaseNotifications::class)
             ->databaseNotificationsPollingInterval('30s')
             ->renderHook(PanelsRenderHook::BODY_END, fn () => self::pushEnabled() ? view('filament.esnaf.push-toggle') : null)
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => Impersonation::active() ? view('filament.esnaf.impersonation-banner') : null)
             ->userMenuItems([
                 Action::make('push-on')->label(fn () => __('panel.notifications.enable'))->icon(Heroicon::OutlinedBellAlert)
                     ->alpineClickHandler('buklaPush.enable()')->visible(fn () => self::pushEnabled()),

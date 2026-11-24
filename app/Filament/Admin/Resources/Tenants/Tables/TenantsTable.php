@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Tenants\Tables;
 
 use App\Audit\AuditLogger;
+use App\Auth\Impersonation;
 use App\Enums\Profession;
 use App\Enums\TenantStatus;
 use App\Models\Plan;
@@ -10,6 +11,7 @@ use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
 use App\Tenancy\TenantScope;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -53,6 +55,14 @@ class TenantsTable
                         ->where('status', 'disconnected')->where('last_error', '!=', 'tenant')->select('tenant_id'))),
             ])
             ->recordActions([
+                // Spec §12: support sees the esnaf panel as its owner; logged (Impersonation).
+                Action::make('impersonate')->label(__('admin.tenants.actions.impersonate'))->icon('heroicon-o-eye')->color('gray')
+                    ->requiresConfirmation()->modalDescription(__('admin.tenants.impersonate_confirm'))
+                    ->visible(fn (Tenant $record) => $record->status === TenantStatus::Active)
+                    ->action(function (Tenant $record, Action $action) {
+                        Impersonation::start(auth('admin')->user(), $record);
+                        $action->redirect(Filament::getPanel('esnaf')->getUrl($record));
+                    }),
                 self::statusAction('suspend', TenantStatus::Suspended, 'danger', 'tenant.suspended'),
                 self::statusAction('activate', TenantStatus::Active, 'success', 'tenant.activated'),
             ]);

@@ -1,5 +1,7 @@
 <?php
 
+use App\Auth\Impersonation;
+use App\Filament\Admin\Resources\Tenants\TenantResource;
 use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\GoogleOAuthController;
 use App\Http\Controllers\IyzicoWebhookController;
@@ -56,6 +58,12 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
     Route::get('/panel/google/donus', [GoogleOAuthController::class, 'callback'])->name('google.callback');
     Route::post('/panel/push', [PushSubscriptionController::class, 'store'])->name('push.store');
     Route::delete('/panel/push', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
+    // A superadmin leaves "esnafın gözünden görüntüleme" (Faz 8); the admin session stays.
+    Route::post('/panel/gozunden-cik', function () {
+        Impersonation::stop();
+
+        return redirect(TenantResource::getUrl('index', panel: 'admin'));
+    })->name('impersonation.stop');
 });
 
 // iyzico posts the customer's browser back here after the payment form (Faz 3).
