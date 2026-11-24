@@ -288,14 +288,14 @@
 - Consumes: `Impersonation::active()` (Task 6).
 - Produces: `RequireOwnerMfa extends EnsureMultiFactorAuthenticationIsEnabled` (`handle` geçer: 2FA kuruluysa, görüntülemedeyse ya da `RequireOwnerMfa::needs(User $user): bool` yanlışsa). `needs`: kullanıcı sahibi olduğu bir kiracıda `payout_profiles` ya da `tenant_payment_accounts` kaydına sahip. Esnaf paneli: `->multiFactorAuthentication([...], isRequired: true)` + `->multiFactorAuthenticationRequiredMiddlewareName(RequireOwnerMfa::class)`.
 
-- [ ] **Step 1: Testleri yaz**
+- [x] **Step 1: Testleri yaz**
   - `OwnerMfaTest`: `requires 2FA for an owner with payout details but not for staff or a new owner` (ödeme bilgili sahip → kurulum sayfasına yönlenir; aynı kiracının personeli ve ödeme bilgisi olmayan yeni sahip → panel 200; 2FA kurulu sahip → 200; görüntüleme sırasında → 200). `asks for 2FA before payout details are entered` (2FA'sız sahip "Ödeme alma" ve "Kendi ödeme hesabın" sayfalarını açınca kurulum sayfasına yönlenir; bu sayfalarda bir not: "Ödeme bilgilerini korumak için önce iki aşamalı doğrulamayı kur."). `still lets the owner finish setup in five minutes` (kayıt → işletme → sihirbaz → Bugün akışı 2FA sorulmadan biter; mevcut `SetupWizardTest` akışını kullan).
   - `RateLimitCoverageTest`: `throttles every write route outside Filament and Livewire` — `Route::getRoutes()` içinde yöntemi `GET`/`HEAD` olmayan, adı `filament.` ya da `livewire.` ile başlamayan her rotanın ara katmanlarında `throttle:` ile başlayan bir öğe var. Bulunamayanlar test mesajında listelenir.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Ara katman ve panel ayarı** — Ödeme sayfalarının `mount()` başında: sahip 2FA'sızsa `redirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl())` ve oturuma not (`session()->flash`). Kurulum sayfasındaki not `PanelsRenderHook` ile gösterilir.
-- [ ] **Step 4: Eksik sınırlar** — Koruma testinin bulduğu rotalara `throttle` ekle.
-- [ ] **Step 5: Yeşil gör, tüm takım**
-- [ ] **Step 6: Commit** — `feat: ödeme bilgisi olan sahip için zorunlu 2FA, istek sınırı koruma testi`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Ara katman ve panel ayarı** — Ödeme sayfalarının `mount()` başında: sahip 2FA'sızsa `redirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl())` ve oturuma not (`session()->flash`). Kurulum sayfasındaki not `PanelsRenderHook` ile gösterilir.
+- [x] **Step 4: Eksik sınırlar** — Koruma testinin bulduğu rotalara `throttle` ekle.
+- [x] **Step 5: Yeşil gör, tüm takım**
+- [x] **Step 6: Commit** — `feat: ödeme bilgisi olan sahip için zorunlu 2FA, istek sınırı koruma testi`
 
 ### Task 11: Faz kapısı
 
