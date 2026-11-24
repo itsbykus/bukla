@@ -14,5 +14,6 @@
         <main class="flex flex-1 flex-col gap-5 px-4 pb-6 pt-4">
             <livewire:my-bookings :tenant-id="$tenant->id" :prefill-phone="$prefillPhone" />
         </main>
+        @include('public.partials.legal-footer')
     </div>
 </x-public.layout>

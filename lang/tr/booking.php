@@ -51,6 +51,8 @@ return [
         'accept' => 'Mesafeli satış sözleşmesini ve ön bilgilendirme formunu okudum, onaylıyorum.',
         'accept_digital' => 'Sözleşmeyi okudum. Dosyanın hemen teslim edilmesini ve cayma hakkımın kalkmasını onaylıyorum.',
     ],
+    'privacy_note' => 'Bilgilerin, randevun ve ödemen için :name tarafından işlenir.',
+    'privacy_link' => 'Aydınlatma metni',
     'download' => 'Dosyanı indir',
     'my_bookings' => 'Randevularımı gör',
     'download_elsewhere' => 'İndirme linkini e-postanda ve Randevularım sayfasında bulabilirsin.',

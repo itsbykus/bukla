@@ -19,7 +19,7 @@ final class SlugGenerator
         // our own routes
         'admin', 'panel', 'api', 'app', 'www', 'magaza', 'randevularim', 'login', 'giris',
         'register', 'kayit', 'destek', 'yardim', 'blog', 'fiyatlar', 'hakkimizda', 'iletisim',
-        'kvkk', 'gizlilik', 'sozlesme', 'odeme', 'webhook', 'storage', 'assets', 'livewire',
+        'kvkk', 'yasal', 'gizlilik', 'sozlesme', 'odeme', 'webhook', 'storage', 'assets', 'livewire',
         'filament', 'up',
         // Filament panel segments
         'new', 'logout', 'profile', 'password-reset', 'email-verification', 'email-change-verification',

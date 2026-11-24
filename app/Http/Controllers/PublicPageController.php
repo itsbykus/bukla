@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Enums\OfferType;
+use App\Legal\LegalDocuments;
 use App\Models\Customer;
 use App\Models\Offer;
 use App\Models\Order;
@@ -47,6 +48,21 @@ final class PublicPageController
             'tenant' => $tenant,
             'prefillPhone' => $prefill,
             'bioUrl' => $this->url($request, $tenant, ''),
+            'kvkkUrl' => $this->url($request, $tenant, '/kvkk'),
+        ]);
+    }
+
+    /** The customer notice made in the tenant's name (spec §14): the tenant is the data controller. */
+    public function privacy(Request $request): View
+    {
+        /** @var Tenant $tenant */
+        $tenant = $request->attributes->get('tenant');
+
+        return view('legal.page', [
+            'title' => LegalDocuments::title('musteri-aydinlatma'),
+            'version' => LegalDocuments::version('musteri-aydinlatma'),
+            'text' => LegalDocuments::render('musteri-aydinlatma', LegalDocuments::tenantData($tenant), $tenant->country, $tenant->locale),
+            'back' => ['name' => $tenant->name, 'url' => $this->url($request, $tenant, '')],
         ]);
     }
 
@@ -77,6 +93,7 @@ final class PublicPageController
             'bioUrl' => $this->url($request, $tenant, ''),
             'storeUrl' => $this->url($request, $tenant, '/magaza'),
             'myUrl' => $this->url($request, $tenant, '/randevularim'),
+            'kvkkUrl' => $this->url($request, $tenant, '/kvkk'),
             // After the payment form: only an order of this tenant (scoped), by its unguessable id.
             'paymentOrderId' => $this->paymentOrderId($request),
         ]);

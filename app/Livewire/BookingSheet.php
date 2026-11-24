@@ -548,6 +548,8 @@ class BookingSheet extends Component
             'isDeposit' => $offer?->payment_mode === PaymentMode::Deposit,
             'consentText' => $offer && $this->step === 'consent' ? $this->consentText($offer) : null,
             'isService' => $offer?->type === OfferType::Service,
+            'tenantName' => $this->tenant?->name,
+            'tenantSlug' => $this->tenant?->slug,
             'offeredPackage' => $this->step === 'use_package' && $this->packageId ? CustomerPackage::query()->with('offer')->find($this->packageId) : null,
         ]);
     }

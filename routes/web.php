@@ -3,6 +3,7 @@
 use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\GoogleOAuthController;
 use App\Http\Controllers\IyzicoWebhookController;
+use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentLinkController;
 use App\Http\Controllers\PaymentReturnController;
@@ -30,6 +31,7 @@ Route::domain('{customHost}')
         Route::get('/', [PublicPageController::class, 'bio'])->name('public.custom.bio');
         Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.custom.store');
         Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.custom.my');
+        Route::get('/kvkk', [PublicPageController::class, 'privacy'])->name('public.custom.kvkk');
     });
 
 // Caddy on-demand TLS asks here before issuing a certificate (Faz 7).
@@ -38,6 +40,9 @@ Route::get('/internal/tls-izni', TlsAskController::class)->name('tls.ask');
 Route::get('/', function () {
     return view('welcome');
 });
+
+// The platform's legal texts (Faz 8). "yasal" is a reserved slug.
+Route::get('/yasal/{key}', LegalPageController::class)->name('legal.show');
 
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
 
@@ -87,6 +92,7 @@ Route::domain('{slug}.'.config('bukla.app_domain'))
         Route::get('/', [PublicPageController::class, 'bio'])->name('public.sub.bio');
         Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.sub.store');
         Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.sub.my');
+        Route::get('/kvkk', [PublicPageController::class, 'privacy'])->name('public.sub.kvkk');
     });
 
 Route::middleware(ResolvePublicTenant::class)
@@ -95,5 +101,6 @@ Route::middleware(ResolvePublicTenant::class)
         Route::get('/{slug}', [PublicPageController::class, 'bio'])->name('public.bio');
         Route::get('/{slug}/magaza', [PublicPageController::class, 'store'])->name('public.store');
         Route::get('/{slug}/randevularim', [PublicPageController::class, 'myBookings'])->name('public.my');
+        Route::get('/{slug}/kvkk', [PublicPageController::class, 'privacy'])->name('public.kvkk');
         Route::get('/{slug}/ode/{offer}', PaymentLinkController::class)->whereNumber('offer')->middleware(['signed', 'throttle:30,1'])->name('public.pay');
     });
