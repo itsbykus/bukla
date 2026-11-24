@@ -24,6 +24,7 @@ use App\WhatsApp\CloudApiGateway;
 use App\WhatsApp\FakeWhatsApp;
 use App\WhatsApp\WhatsAppGateway;
 use GuzzleHttp\Client as GuzzleClient;
+use Illuminate\Database\Events\TransactionRolledBack;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
@@ -129,5 +130,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(JobProcessing::class, fn () => app(CurrentTenant::class)->suspend());
         Event::listen([JobProcessed::class, JobExceptionOccurred::class], fn () => app(CurrentTenant::class)->resume());
         Event::listen(Looping::class, fn () => app(CurrentTenant::class)->reset());
+        // A rollback also rewinds set_config(); put RLS back in line with the PHP side (Faz 1 M2).
+        Event::listen(TransactionRolledBack::class, fn () => app(CurrentTenant::class)->resync());
     }
 }

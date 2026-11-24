@@ -83,6 +83,19 @@ final class CurrentTenant
         Rls::setBypass(false);
     }
 
+    /**
+     * Rewrite app.tenant_id from the PHP side, after a rollback (to a savepoint too) undid a
+     * set() made inside it. The bypass flag needs nothing: it lives only in the database.
+     */
+    public function resync(): void
+    {
+        try {
+            $this->writeSetting($this->id() ?? '');
+        } catch (\Throwable) {
+            // A dead connection: the next one starts with no tenant at all, which fails closed.
+        }
+    }
+
     private function writeSetting(string $value): void
     {
         DB::select("select set_config('app.tenant_id', ?, false)", [$value]);

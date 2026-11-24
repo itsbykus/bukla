@@ -1,8 +1,10 @@
 <?php
 
+use App\Audit\AuditLogger;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Tenancy\CurrentTenant;
 use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -50,4 +52,41 @@ it('reports a slug taken between validation and insert as a form error', functio
 
     // Our registration did not go through (the simulated rival lives in our savepoint, so it is rolled back too).
     expect(Tenant::where('name', 'Kadir')->exists())->toBeFalse();
+});
+
+it('blocks updating or deleting audit rows but still lets a user be deleted', function () {
+    $user = User::factory()->create();
+    $tenant = Tenant::factory()->create();
+    $this->actingAs($user);
+    $log = app(AuditLogger::class)->log('test.action', $tenant);
+
+    expect(fn () => DB::transaction(fn () => DB::table('audit_logs')->where('id', $log->id)->update(['action' => 'x'])))
+        ->toThrow(QueryException::class, 'audit_logs_append_only');
+    expect(fn () => DB::transaction(fn () => DB::table('audit_logs')->where('id', $log->id)->delete()))
+        ->toThrow(QueryException::class, 'audit_logs_append_only');
+
+    $user->delete();
+
+    $row = DB::table('audit_logs')->where('id', $log->id)->first();
+    expect($row)->not->toBeNull()
+        ->and($row->actor_id)->toBeNull()
+        ->and($row->action)->toBe('test.action');
+});
+
+it('restores the tenant setting after a rolled back transaction', function () {
+    $current = app(CurrentTenant::class);
+    [$a, $b] = [Tenant::factory()->create(), Tenant::factory()->create()];
+    $current->set($a);
+
+    try {
+        DB::transaction(function () use ($current, $b) {
+            $current->set($b);
+            throw new RuntimeException('boom');
+        });
+    } catch (RuntimeException) {
+    }
+
+    expect(DB::selectOne("select current_setting('app.tenant_id') as v")->v)->toBe($current->id())
+        ->and($current->id())->toBe($b->id);
+    $current->clear();
 });
