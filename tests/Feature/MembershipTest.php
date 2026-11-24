@@ -4,6 +4,8 @@ use App\Booking\BookAppointment;
 use App\Booking\CustomerData;
 use App\Customers\Otp\OtpSender;
 use App\Enums\LocationMode;
+use App\Enums\OrderStatus;
+use App\Filament\Esnaf\Pages\Earnings as EarningsPage;
 use App\Filament\Esnaf\Resources\Offers\Pages\CreateOffer;
 use App\Livewire\BookingSheet;
 use App\Livewire\MyBookings;
@@ -12,8 +14,10 @@ use App\Models\CustomerPackage;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
+use App\Payments\Checkout\ConsentDocuments;
 use App\Payments\Checkout\FulfilPurchase;
 use App\Payments\PaymentGateway;
+use App\Support\Money;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
@@ -180,4 +184,35 @@ it('lists active memberships on Randevularım', function () {
         ->assertSee('Aylık sınırsız kesim')
         ->assertSee(__('my_bookings.unlimited'))
         ->assertSee('4 Şubat 2027');
+});
+
+it('describes membership renewal and package scope in the agreement', function () {
+    [$tenant, , $service, , $membership] = membershipFixture();
+    $documents = app(ConsentDocuments::class);
+
+    $text = app(CurrentTenant::class)->run($tenant, fn () => $documents->render($tenant, $membership, null, Money::of(150000, 'TRY')));
+    expect($text)->toContain('Üyelik bir takvim ayı geçerlidir ve kendiliğinden yenilenmez.')
+        ->toContain('yenileme linki')
+        ->toContain('Henüz başlamamış')
+        ->not->toContain('Randevu, ödeme onaylanınca kesinleşir.');
+
+    $package = app(CurrentTenant::class)->run($tenant, fn () => Offer::factory()->package()->create(['session_count' => 5, 'validity_days' => 90]));
+    $text = app(CurrentTenant::class)->run($tenant, fn () => $documents->render($tenant, $package, null, Money::of(150000, 'TRY')));
+    expect($text)->toContain('5 seans')->toContain('90 gün');
+});
+
+it('refunds a membership period that has not started', function () {
+    [$tenant, , $service, $customer, $membership] = membershipFixture();
+    $current = payMembership($tenant, $membership, $customer, '2027-01-04 06:00:00');
+    $next = payMembership($tenant, $membership, $customer, '2027-01-05 06:00:00'); // starts when the current one ends
+    actAsEsnafFor($tenant);
+    $order = fn (CustomerPackage $p) => app(CurrentTenant::class)->run($tenant, fn () => Order::query()->findOrFail($p->order_id));
+    app(CurrentTenant::class)->run($tenant, fn () => $order($next)->forceFill(['provider_transaction_id' => 'trx-next'])->save());
+
+    livewire(EarningsPage::class)->assertTableActionHidden('refund', $order($current))
+        ->callTableAction('refund', $order($next))->assertHasNoTableActionErrors();
+
+    expect($order($next)->fresh()->status)->toBe(OrderStatus::Refunded)
+        ->and(usable($tenant, $service, '2027-02-10 08:00:00'))->toBeNull()
+        ->and(usable($tenant, $service, '2027-01-20 08:00:00')?->id)->toBe($current->id);
 });

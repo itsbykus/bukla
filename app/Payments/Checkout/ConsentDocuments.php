@@ -29,11 +29,19 @@ final class ConsentDocuments
             'kind' => $offer->type->value,
             'sessions' => $offer->session_count,
             'validityDays' => $offer->validity_days,
+            'renewalNoticeDays' => config('memberships.renewal_notice_days'),
             'total' => $total->format($locale),
             'amountNow' => $amountNow->format($locale),
             'remainder' => $amountNow->amount < $total->amount ? $total->subtract($amountNow)->format($locale) : null,
         ];
 
-        return trim(view('legal.tr.tr.mesafeli-satis', $data)->render())."\n\n".trim(view('legal.tr.tr.on-bilgilendirme', $data)->render());
+        return LegalDocuments::render('mesafeli-satis', $data, $tenant->country, $locale)."\n\n"
+            .LegalDocuments::render('on-bilgilendirme', $data, $tenant->country, $locale);
+    }
+
+    /** Stored on the order next to the copy of the text. */
+    public function version(): string
+    {
+        return LegalDocuments::version('mesafeli-satis').'+'.LegalDocuments::version('on-bilgilendirme');
     }
 }

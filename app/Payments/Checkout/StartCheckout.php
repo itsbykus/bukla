@@ -29,6 +29,7 @@ final class StartCheckout
         private readonly PaymentGateways $gateways,
         private readonly Entitlements $entitlements,
         private readonly ReleaseExpiredHolds $releaseHolds,
+        private readonly ConsentDocuments $documents,
     ) {}
 
     /** @return array{order: Order, session: CheckoutSession} */
@@ -75,7 +76,7 @@ final class StartCheckout
             'to_tenant_minor' => $split->toTenant->amount,
             'provider' => (string) config('payments.driver'),
             'provider_account' => $account,
-            'consent_version' => (string) config('payments.consent_version'),
+            'consent_version' => $this->documents->version(),
             'consent_text' => $consentText,
             'consented_at' => now(),
             'consent_ip' => $ip,

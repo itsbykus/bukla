@@ -2,6 +2,10 @@
 
 // Esnaf panel screens (Faz 6). Voice: "sen", short.
 return [
+    'register' => [
+        'terms' => ':terms ve :dpa metinlerini okudum, kabul ediyorum. :notice metnini okudum.',
+        'terms_required' => 'Devam etmek için kullanım şartlarını ve veri işleme sözleşmesini kabul et.',
+    ],
     'calendar' => [
         'title' => 'Takvim',
         'previous' => 'Önceki gün',

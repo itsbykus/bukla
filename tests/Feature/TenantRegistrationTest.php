@@ -2,7 +2,9 @@
 
 use App\Enums\MembershipRole;
 use App\Enums\TenantStatus;
+use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
+use App\Legal\LegalDocuments;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\SlugGenerator;
@@ -137,4 +139,20 @@ it('keeps the counter suffix within 40 characters', function () {
 
 it('skips reserved words when generating', function () {
     expect(app(SlugGenerator::class)->unique('Mağaza'))->toBe('magaza-2');
+});
+
+it('requires accepting the terms to register', function () {
+    $form = ['name' => 'Ayşe', 'email' => 'ayse@example.com', 'password' => 'gizli-parola-123', 'passwordConfirmation' => 'gizli-parola-123'];
+
+    livewire(Register::class)->fillForm($form)->call('register')->assertHasFormErrors(['terms']);
+    expect(User::query()->where('email', 'ayse@example.com')->exists())->toBeFalse();
+
+    livewire(Register::class)->assertSee(route('legal.show', 'kullanim-sartlari'))->assertSee(route('legal.show', 'veri-isleme'))
+        ->assertSee(route('legal.show', 'aydinlatma'))
+        ->fillForm($form + ['terms' => true])->call('register')->assertHasNoFormErrors();
+
+    $user = User::query()->where('email', 'ayse@example.com')->sole();
+    expect($user->terms_version)->toBe(LegalDocuments::version('kullanim-sartlari').'+'.LegalDocuments::version('veri-isleme'))
+        ->and($user->terms_accepted_at)->not->toBeNull()
+        ->and($user->terms_ip)->toBe('127.0.0.1');
 });

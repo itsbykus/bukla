@@ -2,10 +2,13 @@
 
 use App\Enums\AppointmentStatus;
 use App\Enums\OrderStatus;
+use App\Legal\LegalDocuments;
 use App\Livewire\BookingSheet;
 use App\Models\Appointment;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\TenantProfile;
+use App\Payments\Checkout\ConsentDocuments;
 use App\Payments\PaymentGateway;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Support\Carbon;
@@ -56,7 +59,8 @@ it('creates a pending order with the commission and a copy of the agreement', fu
             ->and($order->commission_minor)->toBe(3600)
             ->and($order->to_tenant_minor)->toBe(41400)
             ->and($order->provider_token)->toStartWith('fake-')
-            ->and($order->consent_version)->toBe(config('payments.consent_version'))
+            ->and($order->consent_version)->toBe(app(ConsentDocuments::class)->version())
+            ->and($order->consent_version)->toBe(LegalDocuments::version('mesafeli-satis').'+'.LegalDocuments::version('on-bilgilendirme'))
             ->and($order->consent_text)->toContain('Ayşe Kuaför')->toContain('₺450')->toContain($offer->name)
             ->and($order->consent_ip)->toBe('127.0.0.1')
             ->and($order->appointment->status)->toBe(AppointmentStatus::PendingPayment);
@@ -180,4 +184,18 @@ it('refuses pay() for a service that takes no payment', function () {
     $sheet->call('pay');
 
     expect(inTenant($tenant, fn () => Appointment::count()))->toBe(0);
+});
+
+it('keeps the consent text stored on an old order after the version changes', function () {
+    [$tenant, , $offer] = paidFixture(['name' => 'Ayşe Kuaför']);
+    paidSheet($tenant, $offer)->set('consent', true)->call('pay')->assertSet('step', 'pay');
+    [$text, $version] = inTenant($tenant, fn () => [Order::sole()->consent_text, Order::sole()->consent_version]);
+
+    config(['legal.documents.mesafeli-satis.version' => '2099-01-01']);
+    inTenant($tenant, fn () => Offer::query()->whereKey($offer->id)->update(['name' => 'Yeni ad']));
+
+    inTenant($tenant, function () use ($text, $version) {
+        expect(Order::sole()->consent_text)->toBe($text)->and(Order::sole()->consent_version)->toBe($version);
+    });
+    expect(app(ConsentDocuments::class)->version())->toStartWith('2099-01-01+');
 });

@@ -139,7 +139,8 @@ class Earnings extends Page implements HasTable
     {
         return DB::transaction(function () use ($order) {
             $balance = CustomerPackage::query()->where('order_id', $order->id)->lockForUpdate()->first();
-            if ($balance !== null && $balance->sessions_used > 0) {
+            // Checked again under the lock: a used package, or a membership month that has started meanwhile.
+            if ($balance !== null && ($balance->sessions_used > 0 || ($balance->isMembership() && $balance->starts_at->lte(now())))) {
                 return false;
             }
             // The balance closes; a file link stops working on its own (refunded order → 410).
@@ -150,7 +151,7 @@ class Earnings extends Page implements HasTable
         });
     }
 
-    /** A package nobody used yet, or a file. Appointment payments are refunded by cancelling. */
+    /** A package nobody used yet, a membership month not started yet, or a file. Appointment payments are refunded by cancelling. */
     private static function refundable(Order $order): bool
     {
         if ($order->appointment_id !== null || $order->status !== OrderStatus::Paid) {
@@ -160,6 +161,8 @@ class Earnings extends Page implements HasTable
         return match ($order->offer->type) {
             OfferType::Digital => true,
             OfferType::Package => CustomerPackage::query()->where('order_id', $order->id)->where('sessions_used', 0)->exists(),
+            // A membership month only before it starts (Faz 8): a started month is not refunded.
+            OfferType::Membership => CustomerPackage::query()->where('order_id', $order->id)->where('sessions_used', 0)->where('starts_at', '>', now())->exists(),
             default => false,
         };
     }

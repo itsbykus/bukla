@@ -31,9 +31,6 @@ return [
     // Smallest amount we charge (₺1).
     'min_charge_minor' => 100,
 
-    // Version of the distance sales texts the customer accepts (copied onto each order).
-    'consent_version' => '2026-11-taslak',
-
     'subscription' => [
         'grace_days' => 7,
         'retry_every_hours' => 24,
