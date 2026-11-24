@@ -96,6 +96,12 @@ Bunlar uzun sürebildiği için Faz 1 ile birlikte başlatılmalı. Durumları `
 - **Sonra (küçük):** Randevu başka personele taşınınca Google etkinliği eski personelin takviminde kalıyor. Paneldeki "Görüşme" sütunu bağlantı gibi görünmüyor.
 - **iyzico'ya sorulacak:** Pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı tekrarlı çekim. Olursa üyelik yenilemesi linkten otomatik çekime geçer.
 
+## Faz 8'den sonraki fazlara devredilenler
+
+- **Faz 9:** `.env`'de `LEGAL_COMPANY_NAME`, `LEGAL_COMPANY_ADDRESS`, `LEGAL_COMPANY_EMAIL` doldurulur; avukat onayından sonra `LEGAL_DRAFT=false` ve değişen metinlerin sürümü artırılır. Yayında taslak ya da yer tutucu kalırsa açılışta hata veren bir kontrol eklenir (taslakken alınan siparişin sözleşme kopyasında "TASLAK" kalıcı olur). `bukla:prune` zamanlayıcıyla her gün çalışır. Esnaf hesabını kapatma adımları (destek talebiyle, elle) yazılır. Yedekleme ve geri yükleme denemesi.
+- **Sonra (küçük, Faz 8 son inceleme):** Toplu sorgu güncellemeleri gözünden görüntülemede kaydedilmiyor (ör. kendi ödeme hesabını kaldırma). Randevu penceresindeki aydınlatma linki kendi alan adında `/{slug}/kvkk` yoluna gidiyor. `RequireOwnerMfa` Livewire güncellemelerinde çalışmıyor (açık sekme bir sonraki sayfa yüklemesine kadar). Superadmin KVKK talepleri listesinde tarihler UTC. Şartlar değişince hesap sahibine bildirim ya da yeniden onay yok. Esnafın panelden müşteri verisini dışa aktarması yok (müşteri Randevularım'ı kullanır). Esnaf panelinde yeni sayfa başlıkları Filament yüzünden her kelimesi büyük harfle ("KVKK Talepleri").
+- **Avukata sorulacaklar:** Bütün yasal metinler (`resources/views/legal/tr/tr/`). Danışan notlarındaki sağlık verisi için açık rıza gerekir mi; veri indirmede not metninin verilmemesi yeterli mi; dijital içerikte cayma; üyelik yenileme maddesi; VERBİS, ETBİS, yurt dışı aktarım bildirimi. Ayrıntı: `docs/superpowers/kvkk-guvenlik-kontrol-listesi.md`.
+
 ## Kiracı tabloları için kalıcı kurallar (Faz 2'de eklendi)
 
 - Her kiracı tablosunda `tenant_id` sütunu, FORCE RLS (`Rls::enable`) ve `BelongsToTenant` olmalı.

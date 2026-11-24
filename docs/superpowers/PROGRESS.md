@@ -4,12 +4,12 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 8: KVKK, yasal ve güvenlik (plan yazıldı, inceleme bekliyor)
-- **Faz durumu:** Kullanıcı "devam" dedi (2026-11-24). Kararlar: 2FA ödeme bilgisinden sonra, silmeyi esnaf onaylar, gözünden görüntüleme tam erişim + kayıt, çerez penceresi yok (politika + koruma testi).
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-24-faz-08-kvkk-guvenlik.md
-- **Son tamamlanan görev:** Faz 8 Task 10
-- **Sıradaki adım:** Task 11 (faz kapısı)
-- **Son commit:** `git log -1` (faz-06-tamam)
+- **Aktif faz:** Faz 9: MVP yayını (onay bekliyor)
+- **Faz durumu:** Faz 8 tamamlandı (2026-11-24, etiket faz-08-tamam). Faz 9 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
+- **Aktif plan dosyası:** yok (Faz 9 planı yazılacak)
+- **Son tamamlanan görev:** Faz 8 Task 11
+- **Sıradaki adım:** Kullanıcı onayı → Faz 9 planı
+- **Son commit:** `git log -1` (faz-08-tamam)
 - **Uygulama yöntemi:** Native (Faz 8), ledger: .superpowers/sdd/2026-11-24-faz-08-kvkk-guvenlik/progress.md
 
 ## Fazlar
@@ -23,8 +23,8 @@
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
 | 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
-| 8 KVKK, yasal, güvenlik | devam ediyor | — |
-| 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
+| 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
+| 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | onay bekliyor | — |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -33,7 +33,8 @@
 - [ ] iyzico pazaryeri başvurusu ve sorular (bireysel alt üye, tekrarlı çekim, oranlar)
 - [ ] iyzico sandbox hesabı + IYZICO_API_KEY / IYZICO_SECRET_KEY / IYZICO_MERCHANT_ID anahtarlar.env'ye (Faz 3 Task 11 için; pazaryeri + Abonelik eklentisi açık olmalı)
 - [ ] Marka adı + alan adı
-- [ ] Avukat: yasal metin şablonları (Faz 8 öncesi); üyelik (aylık yenilenen) için sözleşme maddesi de
+- [ ] Avukat: Faz 8'de yazılan taslak metinlerin kontrolü (`resources/views/legal/tr/tr/`, sorular `docs/superpowers/kvkk-guvenlik-kontrol-listesi.md`'de); üyelik (aylık yenilenen) maddesi de
+- [ ] KVKK: yurt dışı aktarım için standart sözleşme + 5 iş günü içinde Kurul'a bildirim, VERBİS; ETBİS (şirket kurulunca)
 - [ ] Google Cloud: OAuth istemcisi (yönlendirme adresi `/panel/google/donus`), takvim kapsamları için Google uygulama doğrulaması (hassas kapsam, haftalar sürebilir). Anahtarlar.env'ye: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 - [ ] iyzico'ya sor: pazaryerinde kayıtlı kartla alt üye kırılımlı tekrarlı çekim (üyelik otomatik tahsilatı için)
 
@@ -50,6 +51,8 @@
 - Faz 5 açık iş: Meta doğrulaması yapılmadı (uygulama yok). Doğrulanacaklar `bukla:whatsapp-smoke` çıktısında listeli: coexistence olayında phone_number_id, güncel Graph sürümü, şablon gövdesinde URL, "şablon zaten var" hata kodu, bağlantıyı koparan hata kodları, account_update olay adları.
 - Faz 5 ertelenen küçükler: ledger'daki "Final: minor (deferred)" satırları (hatırlatma penceresinde alınan randevuya hemen hatırlatma, EN şablon metinleri yok, webhook istek sınırı, superadmin sütunu satır başına sorgu).
 
+- Faz 8 açık iş: yasal metinler taslak (avukat). Şirket bilgileri yer tutucu (`LEGAL_COMPANY_*`). Ertelenen küçükler yol haritasında "Faz 8'den sonraki fazlara devredilenler".
+- Faz 8 yerel not: deneme superadmin hesabı `admin@example.test` / `deneme-1234`, 2FA anahtarı `JBSWY3DPEHPK3PXP` (kod: `php -r 'require "vendor/autoload.php"; echo (new PragmaRX\Google2FA\Google2FA)->getCurrentOtp("JBSWY3DPEHPK3PXP");'`). kadirberber'de ödeme bilgisi olduğu için `kadir@example.test` artık girişte 2FA kurmak zorunda (yeni kural); panele superadmin'den "Gözünden bak" ile de girilebilir. Deneme verisi: Ali Veli için açık KVKK silme talebi (paketi olduğu için silinemiyor), bir destek talebi.
 - Faz 7 açık iş: Google Takvim (gerçek API), kendi alan adında gerçek DNS + sertifika, esnafın gerçek iyzico anahtarları denenmedi; hepsi sahte sürücülerle ve testlerle doğrulandı. Ayrıntı: yol haritasında "Faz 7'den sonraki fazlara devredilenler".
 - Faz 7 yerel not: deneme verisi: kadirberber'de üyelik ("Aylık sınırsız kesim") ve doğrulanmış sayılan `kadirberber.example.com`; ayse-guzellik Profesyonel'e alındı, sahte kendi iyzico hesabı ve sahte Google bağlantısı var.
 - Faz 6 açık iş: push bildiriminin ekranda görünmesi otomasyon tarayıcısında denenemedi (headless Chromium FCM almıyor). Sunucu tarafı denendi: abonelik kaydı, FCM'e gönderim, süresi dolmuş aboneliğin silinmesi. Gerçek telefonda denenecek (Faz 9).
