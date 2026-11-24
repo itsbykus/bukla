@@ -178,16 +178,16 @@
 - Consumes: `ExportCustomerData`, `AnonymizeCustomer`, `CustomerHasOpenItems`, `DataRequest` (Task 4).
 - Produces: `MyBookings::downloadData(): StreamedResponse` (JSON, dosya adı `verilerim-{slug}.json`), `MyBookings::requestErasure(): void`, `PanelNotifier::dataRequested(DataRequest $request): void` (sahiplere).
 
-- [ ] **Step 1: Testleri yaz**
+- [x] **Step 1: Testleri yaz**
   - `MyBookingsTest`: `downloads the verified customer's data` (doğrulanmamış telefonda eylem reddedilir; doğrulanmışta indirilen JSON `ExportCustomerData` çıktısı); `asks for erasure once` (iki kez basınca tek açık talep, ikincisinde "Talebin alındı" durumu; sahibe `NewDataRequest` bildirimi); `limits privacy actions per phone` (6. deneme saatte 5 sınırına takılır).
   - `DataRequestPanelTest`: `lets the owner erase a requested customer` (eylem → müşteri anonim, talep `done`); `explains why erasure is refused` (gelecek randevuda uyarı bildirimi, talep `open` kalır); `lets the owner reject with a reason` (`rejected`, `reject_reason` dolu); `hides data requests from staff` (personel kaynağı görmez, `Visibility::isOwner()`); `shows overdue requests to the superadmin` (admin listesinde süresi geçen talep, "Süresi geçti" filtresi, başka kiracınınkiler dahil).
   - `CustomerDetailTest`'e: `erases a customer from the detail page` (talep olmadan, doğrudan; aynı açık kalem kuralı).
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Randevularım** — Sayfanın altında "Verilerin" bölümü: "Verilerimi indir" ve "Verilerimin silinmesini iste" (onay penceresiyle, metin `kvkk.erase_confirm`: esnafın 30 gün içinde yanıtlayacağı). Sınır `RateLimiter` anahtarı `kvkk:{tenant}:{phone}`, saatte 5.
-- [ ] **Step 4: Esnaf kaynağı** — Liste: müşteri, talep tarihi, son gün (`requested_at + 30 gün`, geçtiyse kırmızı), durum. Eylemler: "Verileri sil" (onaylı, `AnonymizeCustomer`; `CustomerHasOpenItems` → `kvkk.open_items.{reason}` uyarıları), "Reddet" (zorunlu sebep). Gezinme rozeti: açık talep sayısı. Yalnızca sahip görür.
-- [ ] **Step 5: Superadmin listesi** — Kiracı, müşteri id (ad değil), talep tarihi, durum; filtre "Süresi geçti" (`scopeOverdue`). Eylem yok.
-- [ ] **Step 6: Yeşil gör, tüm takım**
-- [ ] **Step 7: Commit** — `feat: Randevularım'dan veri indirme ve silme talebi, esnaf ve superadmin ekranları`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Randevularım** — Sayfanın altında "Verilerin" bölümü: "Verilerimi indir" ve "Verilerimin silinmesini iste" (onay penceresiyle, metin `kvkk.erase_confirm`: esnafın 30 gün içinde yanıtlayacağı). Sınır `RateLimiter` anahtarı `kvkk:{tenant}:{phone}`, saatte 5.
+- [x] **Step 4: Esnaf kaynağı** — Liste: müşteri, talep tarihi, son gün (`requested_at + 30 gün`, geçtiyse kırmızı), durum. Eylemler: "Verileri sil" (onaylı, `AnonymizeCustomer`; `CustomerHasOpenItems` → `kvkk.open_items.{reason}` uyarıları), "Reddet" (zorunlu sebep). Gezinme rozeti: açık talep sayısı. Yalnızca sahip görür.
+- [x] **Step 5: Superadmin listesi** — Kiracı, müşteri id (ad değil), talep tarihi, durum; filtre "Süresi geçti" (`scopeOverdue`). Eylem yok.
+- [x] **Step 6: Yeşil gör, tüm takım**
+- [x] **Step 7: Commit** — `feat: Randevularım'dan veri indirme ve silme talebi, esnaf ve superadmin ekranları`
 
 ### Task 6: Esnafın gözünden görüntüleme
 
