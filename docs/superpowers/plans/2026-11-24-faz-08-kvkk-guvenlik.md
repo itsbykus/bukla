@@ -225,16 +225,16 @@
 - Consumes: mevcut `Order`, `Refund`, `Subscription` modelleri; `Money::of(...)->format('tr')`.
 - Produces: salt okunur üç kaynak (oluşturma, düzenleme, silme yok; `canCreate()` false).
 
-- [ ] **Step 1: Testleri yaz** (`AdminPaymentsTest`)
+- [x] **Step 1: Testleri yaz** (`AdminPaymentsTest`)
   - `lists orders across tenants`: iki kiracının siparişleri görünür; sütunlar kiracı, teklif, tutar, kesinti, esnafa geçen, durum, aktarım durumu, hesap (`platform`/`own`), ödeme zamanı. Filtreler: kiracı, durum, aktarım durumu (`awaiting` = `Order::awaitingPayout`, `paid_out`), ay.
   - `lists refunds and subscriptions`: iade listesinde kiracı, sipariş, tutar, iade edilen kesinti, sebep, zaman; abonelik listesinde kiracı, plan, durum, dönem sonu.
   - `hides customer contact details`: sipariş listesinde müşteri telefonu ve e-postası yok (veri işleyen olarak gerekmez).
   - `is read only`: oluşturma/düzenleme adresleri 404 ya da 403.
   - `stays out of reach of tenants`: esnaf `web` oturumu `/admin/orders`'a giremez.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Kaynaklar** — Sorgular `withoutGlobalScope(TenantScope::class)` ile, `with('tenant', 'offer')` (satır başına sorgu yok). Gezinme grubu `admin.nav.payments`.
-- [ ] **Step 4: Yeşil gör, tüm takım**
-- [ ] **Step 5: Commit** — `feat: superadmin siparişler, iadeler, aktarımlar ve abonelikler`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Kaynaklar** — Sorgular `withoutGlobalScope(TenantScope::class)` ile, `with('tenant', 'offer')` (satır başına sorgu yok). Gezinme grubu `admin.nav.payments`.
+- [x] **Step 4: Yeşil gör, tüm takım**
+- [x] **Step 5: Commit** — `feat: superadmin siparişler, iadeler, aktarımlar ve abonelikler`
 
 ### Task 8: Superadmin — WhatsApp bağlantıları, işlem geçmişi, yasal metinler
 
