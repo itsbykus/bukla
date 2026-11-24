@@ -2,18 +2,23 @@
 
 use App\Customers\Otp\OtpSender;
 use App\Customers\PhoneVerification;
+use App\Customers\Privacy\ExportCustomerData;
 use App\Enums\AppointmentStatus;
 use App\Enums\OrderStatus;
 use App\Livewire\BookingSheet;
 use App\Livewire\MyBookings;
 use App\Models\Appointment;
 use App\Models\Customer;
+use App\Models\DataRequest;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
+use App\Models\User;
+use App\Notifications\NewDataRequest;
 use App\Support\PhoneNumber;
 use App\Tenancy\CurrentTenant;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -173,4 +178,49 @@ it('links to my bookings from the done screen', function () {
         ->assertSet('step', 'done')->assertSee("/{$tenant->slug}/randevularim?c=", false);
 
     $this->get("/{$tenant->slug}")->assertSee("/{$tenant->slug}/randevularim", false);
+});
+
+/** bookingFixture + the owner + a customer for +905321234567 (Monday 2027-01-04 09.00 Istanbul). */
+function privacyPage(): array
+{
+    Carbon::setTestNow('2027-01-04 06:00:00');
+    [$tenant] = bookingFixture();
+    $owner = User::factory()->create();
+    $owner->tenants()->attach($tenant, ['role' => 'owner']);
+    $customer = app(CurrentTenant::class)->run($tenant, fn () => Customer::factory()->create(['phone' => '+905321234567', 'name' => 'Zeynep Kaya']));
+
+    return [$tenant, $owner, $customer];
+}
+
+it('downloads the verified customer\'s data', function () {
+    [$tenant, , $customer] = privacyPage();
+    myPage($tenant)->call('downloadData')->assertForbidden();
+
+    $page = signIn(myPage($tenant));
+    $expected = json_encode(app(CurrentTenant::class)->run($tenant, fn () => app(ExportCustomerData::class)->handle($customer->fresh())),
+        JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    $page->assertSee(__('kvkk.download'))->call('downloadData')->assertFileDownloaded("verilerim-{$tenant->slug}.json", $expected);
+});
+
+it('asks for erasure once', function () {
+    [$tenant, $owner] = privacyPage();
+    Notification::fake();
+    $page = signIn(myPage($tenant));
+
+    $page->call('requestErasure')->assertSee(__('kvkk.erase_requested', ['days' => 30]))->assertDontSee(__('kvkk.erase'));
+    $page->call('requestErasure')->assertSee(__('kvkk.erase_requested', ['days' => 30]));
+
+    expect(app(CurrentTenant::class)->run($tenant, fn () => DataRequest::query()->where('status', 'open')->count()))->toBe(1);
+    Notification::assertSentToTimes($owner, NewDataRequest::class, 1);
+});
+
+it('limits privacy actions per phone', function () {
+    [$tenant] = privacyPage();
+    $page = signIn(myPage($tenant));
+
+    foreach (range(1, 5) as $i) {
+        $page->call('downloadData')->assertSet('error', null);
+    }
+    $page->call('downloadData')->assertSet('error', __('kvkk.throttled'))->assertNoFileDownloaded();
 });

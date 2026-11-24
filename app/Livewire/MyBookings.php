@@ -9,6 +9,7 @@ use App\Booking\RescheduleAppointment;
 use App\Booking\SlotNotOffered;
 use App\Booking\SlotTaken;
 use App\Customers\PhoneVerification;
+use App\Customers\Privacy\ExportCustomerData;
 use App\Enums\AppointmentStatus;
 use App\Enums\OfferType;
 use App\Enums\OrderStatus;
@@ -16,8 +17,10 @@ use App\Livewire\Concerns\VerifiesPhone;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\CustomerPackage;
+use App\Models\DataRequest;
 use App\Models\Order;
 use App\Models\Tenant;
+use App\Panel\PanelNotifier;
 use App\Payments\PaymentProviderError;
 use App\Support\Money;
 use App\Support\PhoneNumber;
@@ -27,10 +30,13 @@ use Carbon\CarbonImmutable;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * "Randevularım" (spec §7 step 7): no account. The customer proves their phone with a code
@@ -206,6 +212,50 @@ class MyBookings extends Component
             ->update(['renewal_stopped_at' => now()]);
     }
 
+    /** KVKK access right (spec §14): this tenant's records for the proven phone, as a JSON file. */
+    public function downloadData(ExportCustomerData $export): ?StreamedResponse
+    {
+        $customer = $this->privacyCustomer();
+        if ($customer === null) {
+            return null;
+        }
+        $json = json_encode($export->handle($customer), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+        return response()->streamDownload(fn () => print ($json), "verilerim-{$this->tenant->slug}.json", ['Content-Type' => 'application/json']);
+    }
+
+    /** KVKK erasure (spec §14): a request the tenant, as data controller, answers. One open request per customer. */
+    public function requestErasure(): void
+    {
+        $customer = $this->privacyCustomer();
+        if ($customer === null || $customer->dataRequests()->where('status', 'open')->exists()) {
+            return;
+        }
+
+        try {
+            $request = DataRequest::create(['customer_id' => $customer->id, 'type' => 'erase', 'requested_at' => now()]);
+        } catch (UniqueConstraintViolationException) {
+            return; // a parallel click asked first
+        }
+        PanelNotifier::dataRequested($request);
+    }
+
+    /** The proven phone's customer here, counted against the hourly limit; null (with the reason shown) when over it. */
+    private function privacyCustomer(): ?Customer
+    {
+        abort_unless($this->step === 'list' && $this->phoneVerified(), 403);
+        $this->reset(['error', 'notice']);
+        $key = "kvkk:{$this->tenantId}:".PhoneNumber::normalize($this->phone);
+        if (RateLimiter::tooManyAttempts($key, 5)) {
+            $this->error = __('kvkk.throttled');
+
+            return null;
+        }
+        RateLimiter::hit($key, 3600);
+
+        return Customer::query()->whereIn('id', $this->customerIds())->first();
+    }
+
     /** A date typed (or sent) by the browser, in the tenant's zone; null unless it is a real date in exactly that format. */
     private static function localDate(string $value, string $format, string $tz): ?CarbonImmutable
     {
@@ -233,7 +283,8 @@ class MyBookings extends Component
 
     public function render(): View
     {
-        $data = ['upcoming' => collect(), 'past' => collect(), 'packages' => collect(), 'memberships' => collect(), 'files' => collect(), 'rescheduling' => null];
+        $data = ['upcoming' => collect(), 'past' => collect(), 'packages' => collect(), 'memberships' => collect(), 'files' => collect(), 'rescheduling' => null,
+            'customer' => null, 'erasureRequested' => false, 'businessName' => $this->tenant->name];
 
         if ($this->step === 'list' && $this->phoneVerified()) {
             $ids = $this->customerIds();
@@ -250,6 +301,8 @@ class MyBookings extends Component
                 ->whereIn('status', [OrderStatus::Paid, OrderStatus::PartiallyRefunded])
                 ->whereHas('offer', fn (Builder $q) => $q->where('type', OfferType::Digital))->latest('paid_at')->get();
             $data['rescheduling'] = $this->rescheduleId ? $data['upcoming']->firstWhere('id', $this->rescheduleId) : null;
+            $data['customer'] = Customer::query()->whereIn('id', $ids)->first();
+            $data['erasureRequested'] = $data['customer']?->dataRequests()->where('status', 'open')->exists() ?? false;
         }
 
         return view('livewire.my-bookings', $data + [

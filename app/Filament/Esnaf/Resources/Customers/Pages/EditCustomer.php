@@ -4,6 +4,7 @@ namespace App\Filament\Esnaf\Resources\Customers\Pages;
 
 use App\Enums\OfferType;
 use App\Filament\Esnaf\Resources\Customers\CustomerResource;
+use App\Filament\Esnaf\Resources\DataRequests\DataRequestResource;
 use App\Messaging\CustomerMessenger;
 use App\Messaging\MessageKind;
 use App\Models\Customer;
@@ -25,6 +26,11 @@ class EditCustomer extends EditRecord
     {
         return [
             $this->sendPaymentLinkAction(),
+            // KVKK (spec §14): the customer asked the esnaf directly. Same rules as a Randevularım request.
+            Action::make('erase')->label(__('kvkk.panel.erase_customer'))->icon('heroicon-o-user-minus')->color('danger')
+                ->visible(fn () => Visibility::isOwner())
+                ->requiresConfirmation()->modalDescription(__('kvkk.panel.erase_confirm'))
+                ->action(fn (Customer $record) => DataRequestResource::erase($record)),
             // Appointments keep their history: a record they reference cannot be deleted.
             DeleteAction::make()->hidden(fn (Customer $record): bool => $record->appointments()->exists()),
         ];

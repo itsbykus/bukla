@@ -4,10 +4,12 @@ namespace App\Panel;
 
 use App\Enums\MembershipRole;
 use App\Models\Appointment;
+use App\Models\DataRequest;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Notifications\NewAppointment;
+use App\Notifications\NewDataRequest;
 use App\Notifications\NewSale;
 use App\Notifications\PanelNotification;
 use Closure;
@@ -30,6 +32,12 @@ final class PanelNotifier
     public static function sale(Order $order): void
     {
         self::send($order->tenant_id, self::isOwner(...), new NewSale($order->id, $order->tenant_id));
+    }
+
+    /** A KVKK erasure request: the owners decide, as data controller. */
+    public static function dataRequested(DataRequest $request): void
+    {
+        self::send($request->tenant_id, self::isOwner(...), new NewDataRequest($request->id, $request->tenant_id));
     }
 
     private static function isOwner(User $user): bool

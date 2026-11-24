@@ -142,5 +142,19 @@
                 @endforeach
             </section>
         @endif
+
+        @if ($customer)
+            {{-- KVKK m.11 (spec §14): the data this business holds, and an erasure request it answers. --}}
+            <section class="flex flex-col gap-2">
+                <h2 class="heading m-0">{{ __('kvkk.section') }}</h2>
+                <x-bukla.button variant="secondary" block wire:click="downloadData">{{ __('kvkk.download') }}</x-bukla.button>
+                @if ($erasureRequested)
+                    <p class="small m-0 text-ink-muted">{{ __('kvkk.erase_requested', ['days' => config('legal.request_days')]) }}</p>
+                @else
+                    <x-bukla.button variant="ghost" block wire:click="requestErasure"
+                        wire:confirm="{{ __('kvkk.erase_confirm', ['name' => $businessName, 'days' => config('legal.request_days')]) }}">{{ __('kvkk.erase') }}</x-bukla.button>
+                @endif
+            </section>
+        @endif
     @endif
 </div>

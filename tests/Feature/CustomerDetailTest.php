@@ -111,3 +111,13 @@ it('counts no-shows per customer', function () {
 
     livewire(ListCustomers::class)->assertTableColumnStateSet('no_shows_count', 1, $customer);
 });
+
+it('erases a customer from the detail page', function () {
+    [$tenant] = bookingFixture();
+    actAsEsnafFor($tenant);
+    $customer = Customer::factory()->create(['name' => 'Zeynep Kaya']);
+
+    livewire(EditCustomer::class, ['record' => $customer->getRouteKey()])->callAction('erase')->assertHasNoActionErrors();
+
+    expect($customer->fresh()->name)->toBe(__('kvkk.erased_name'));
+});
