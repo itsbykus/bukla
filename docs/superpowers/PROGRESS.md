@@ -7,8 +7,8 @@
 - **Aktif faz:** Faz 8: KVKK, yasal ve güvenlik (plan yazıldı, inceleme bekliyor)
 - **Faz durumu:** Kullanıcı "devam" dedi (2026-11-24). Kararlar: 2FA ödeme bilgisinden sonra, silmeyi esnaf onaylar, gözünden görüntüleme tam erişim + kayıt, çerez penceresi yok (politika + koruma testi).
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-24-faz-08-kvkk-guvenlik.md
-- **Son tamamlanan görev:** Faz 8 Task 2
-- **Sıradaki adım:** Task 3 (onaylar)
+- **Son tamamlanan görev:** Faz 8 Task 3
+- **Sıradaki adım:** Task 4 (müşteri verisi dışa aktarma ve anonimleştirme)
 - **Son commit:** `git log -1` (faz-06-tamam)
 - **Uygulama yöntemi:** Native (Faz 8), ledger: .superpowers/sdd/2026-11-24-faz-08-kvkk-guvenlik/progress.md
 

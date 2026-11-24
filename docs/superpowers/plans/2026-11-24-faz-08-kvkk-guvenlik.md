@@ -127,18 +127,18 @@
 - Consumes: `LegalDocuments::render/version/tenantData` (Task 2).
 - Produces: `users.terms_version` (string, nullable), `users.terms_accepted_at` (timestamp, nullable), `users.terms_ip` (string 45, nullable). `ConsentDocuments::version(): string` → `"{mesafeli}+{on}"`.
 
-- [ ] **Step 1: Testleri yaz**
+- [x] **Step 1: Testleri yaz**
   - `requires accepting the terms to register`: kutu işaretsiz kayıt hata verir; işaretli kayıtta `terms_version === LegalDocuments::version('kullanim-sartlari').'+'.LegalDocuments::version('veri-isleme')`, `terms_accepted_at` dolu. Kutunun etiketinde `legal.show` linkleri (kullanım şartları, veri işleme sözleşmesi, aydınlatma).
   - `stores the registry version on the order`: ödeme başlatılınca `orders.consent_version === app(ConsentDocuments::class)->version()`.
   - `keeps the consent text stored on an old order after the version changes`: sipariş oluştur, `config(['legal.documents.mesafeli-satis.version' => '2099-01-01'])`, siparişin `consent_text` ve `consent_version` değişmez.
   - `describes membership renewal in the agreement`: üyelik teklifinin metni "Üyelik bir takvim ayı geçerlidir ve kendiliğinden yenilenmez." cümlesini ve yenileme linki cümlesini içerir; paket metni seans sayısını ve geçerlilik gününü içerir.
   - `refunds a membership period that has not started`: `starts_at` yarın, `sessions_used = 0` → Kazançlar'da "İade et" görünür, iade sonrası dönem kullanılamaz (`usableFor` boş). Başlamış dönemde düğme yok.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Göç + kayıt formu** — `Register::form`'a zorunlu `Checkbox::make('terms')` (etiket HTML linkli, `->accepted()`); `handleRegistration` üç alanı yazar, IP `request()->ip()`.
-- [ ] **Step 4: Satış metinleri** — `ConsentDocuments` görünümleri `LegalDocuments::render` ile alır, `StartCheckout` sürümü `ConsentDocuments::version()`'dan yazar. Metinlerde `kind === 'membership'` dalı: dönem bir takvim ayı, kendiliğinden yenilenmez, bitişten 3 gün önce yenileme linki gelir, başlamamış dönem iade edilebilir, başlamış dönem iade edilmez.
-- [ ] **Step 5: Üyelik iadesi** — `Earnings::refundable` içinde `OfferType::Membership` dalı: dönem `starts_at > now()` ve `sessions_used = 0`. `refundPackageOrder` aynı kilitle çalışır, kilitten sonra `starts_at > now()` yeniden denetlenir.
-- [ ] **Step 6: Yeşil gör, tüm takım**
-- [ ] **Step 7: Commit** — `feat: kayıtta sözleşme onayı, sürümlü satış metinleri, başlamamış üyelik iadesi`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Göç + kayıt formu** — `Register::form`'a zorunlu `Checkbox::make('terms')` (etiket HTML linkli, `->accepted()`); `handleRegistration` üç alanı yazar, IP `request()->ip()`.
+- [x] **Step 4: Satış metinleri** — `ConsentDocuments` görünümleri `LegalDocuments::render` ile alır, `StartCheckout` sürümü `ConsentDocuments::version()`'dan yazar. Metinlerde `kind === 'membership'` dalı: dönem bir takvim ayı, kendiliğinden yenilenmez, bitişten 3 gün önce yenileme linki gelir, başlamamış dönem iade edilebilir, başlamış dönem iade edilmez.
+- [x] **Step 5: Üyelik iadesi** — `Earnings::refundable` içinde `OfferType::Membership` dalı: dönem `starts_at > now()` ve `sessions_used = 0`. `refundPackageOrder` aynı kilitle çalışır, kilitten sonra `starts_at > now()` yeniden denetlenir.
+- [x] **Step 6: Yeşil gör, tüm takım**
+- [x] **Step 7: Commit** — `feat: kayıtta sözleşme onayı, sürümlü satış metinleri, başlamamış üyelik iadesi`
 
 ### Task 4: Müşteri verisinin indirilmesi ve anonimleştirilmesi (alan katmanı)
 
