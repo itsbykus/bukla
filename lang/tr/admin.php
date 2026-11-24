@@ -80,4 +80,33 @@ return [
         ],
         'period_end' => 'Dönem sonu',
     ],
+    'whatsapp' => [
+        'label' => 'WhatsApp bağlantısı',
+        'plural_label' => 'WhatsApp bağlantıları',
+        'phone' => 'Numara',
+        'last_error' => 'Son hata',
+        'templates' => 'Şablonlar',
+        'connected_at' => 'Bağlandı',
+        'disconnected_at' => 'Koptu',
+    ],
+    'audit' => [
+        'label' => 'İşlem kaydı',
+        'plural_label' => 'İşlem geçmişi',
+        'at' => 'Zaman',
+        'action' => 'İşlem',
+        'actor' => 'Yapan',
+        'subject' => 'Kayıt',
+        'meta' => 'Ayrıntı',
+        'impersonation_all' => 'Gözünden görüntüleme (tümü)',
+        'from' => 'Başlangıç',
+        'until' => 'Bitiş',
+    ],
+    'legal' => [
+        'title' => 'Yasal metinler',
+        'sample_business' => 'Örnek İşletme',
+        'scopes' => [
+            'platform' => 'Platform metni',
+            'tenant' => 'Esnaf adına',
+        ],
+    ],
 ];
