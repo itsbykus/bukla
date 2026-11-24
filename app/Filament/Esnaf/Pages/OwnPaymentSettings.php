@@ -2,6 +2,7 @@
 
 namespace App\Filament\Esnaf\Pages;
 
+use App\Auth\RequireOwnerMfa;
 use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Models\Tenant;
@@ -59,6 +60,14 @@ class OwnPaymentSettings extends Page
     public function getTitle(): string
     {
         return __('own_payment.title');
+    }
+
+    /** Payment keys only behind two-step sign-in (spec §13). */
+    public function mount(): void
+    {
+        if (RequireOwnerMfa::missingBeforePayout()) {
+            $this->redirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
+        }
     }
 
     public function form(Schema $schema): Schema

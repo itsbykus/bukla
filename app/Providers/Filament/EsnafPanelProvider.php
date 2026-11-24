@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Auth\Impersonation;
+use App\Auth\RequireOwnerMfa;
 use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Filament\Esnaf\Pages\WhatsAppSettings;
@@ -30,6 +31,7 @@ use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\HtmlString;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 class EsnafPanelProvider extends PanelProvider
@@ -56,9 +58,13 @@ class EsnafPanelProvider extends PanelProvider
             ->passwordReset()
             ->emailVerification()
             ->profile()
+            // "Required" only for whom RequireOwnerMfa says (owners with payout details), not for everyone.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),
-            ])
+            ], isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireOwnerMfa::class)
+            ->renderHook(PanelsRenderHook::SIMPLE_PAGE_START, fn () => request()->routeIs('filament.esnaf.auth.multi-factor-authentication.set-up-required')
+                ? new HtmlString('<p style="margin: 0 0 1rem; font-size: 0.875rem; text-align: center">'.e(__('panel.mfa.payout_note')).'</p>') : null)
             ->tenant(Tenant::class, slugAttribute: 'slug', ownershipRelationship: 'tenant')
             ->tenantRegistration(RegisterTenant::class)
             ->tenantMiddleware([ApplyTenantContext::class], isPersistent: true)

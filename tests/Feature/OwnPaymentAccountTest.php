@@ -68,7 +68,7 @@ function buyOwn(Tenant $tenant, Customer $customer, Offer $package, FakeGateway 
 
 it('saves own iyzico keys only after the provider accepts them', function () {
     [$tenant] = ownFixture();
-    actAsEsnafFor($tenant);
+    actAsEsnafFor($tenant)->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP'); // own keys need 2FA (Faz 8)
     app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->updateOrCreate([], [
         'headline' => 'x', 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
     ]));
@@ -159,7 +159,7 @@ function paidFixtureWithPackage(): array
 
 it('needs the seller contact details before the own account takes payments', function () {
     [$tenant, $customer, $package] = ownFixture();
-    actAsEsnafFor($tenant);
+    actAsEsnafFor($tenant)->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP'); // own keys need 2FA (Faz 8)
     app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->delete());
 
     livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret'])->call('save')

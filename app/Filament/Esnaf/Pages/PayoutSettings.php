@@ -2,6 +2,7 @@
 
 namespace App\Filament\Esnaf\Pages;
 
+use App\Auth\RequireOwnerMfa;
 use App\Enums\PayoutProfileStatus;
 use App\Enums\SubMerchantType;
 use App\Models\PayoutProfile;
@@ -66,6 +67,12 @@ class PayoutSettings extends Page
 
     public function mount(): void
     {
+        // Payout details (TCKN, IBAN) only behind two-step sign-in (spec §13).
+        if (RequireOwnerMfa::missingBeforePayout()) {
+            $this->redirect(Filament::getSetUpRequiredMultiFactorAuthenticationUrl());
+
+            return;
+        }
         $profile = $this->profile();
 
         $this->form->fill($profile?->only([

@@ -2,6 +2,9 @@
 
 // Esnaf panel screens (Faz 6). Voice: "sen", short.
 return [
+    'mfa' => [
+        'payout_note' => 'Ödeme bilgilerini korumak için önce iki aşamalı doğrulamayı kur.',
+    ],
     'register' => [
         'terms' => ':terms ve :dpa metinlerini okudum, kabul ediyorum. :notice metnini okudum.',
         'terms_required' => 'Devam etmek için kullanım şartlarını ve veri işleme sözleşmesini kabul et.',

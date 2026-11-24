@@ -27,6 +27,7 @@ function payoutForm(array $override = []): array
 beforeEach(function () {
     [$this->tenant] = bookingFixture();
     $this->owner = actAsEsnafFor($this->tenant);
+    $this->owner->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP'); // payout details need 2FA (Faz 8)
 });
 
 it('registers a personal payout profile and enables payments', function () {
