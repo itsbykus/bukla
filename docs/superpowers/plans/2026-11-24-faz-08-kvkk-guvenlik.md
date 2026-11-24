@@ -266,16 +266,16 @@
   - `support_tickets`: `tenant_id`, `user_id` (açan), `subject` (en fazla 120), `status` (`open` | `answered` | `closed`), zaman damgaları. `support_messages`: `tenant_id`, `support_ticket_id` (bileşik FK), `user_id`, `from_platform` (bool), `body` (text, en fazla 5000). İkisi de RLS'li kiracı tablosu.
   - `SupportTicket::reply(User $by, string $body, bool $fromPlatform): SupportMessage` — durum: platform yanıtı → `answered`, esnaf yanıtı → `open`. Kapalı talebe esnaf yazarsa yeniden `open`.
 
-- [ ] **Step 1: Testleri yaz** (`SupportTest`)
+- [x] **Step 1: Testleri yaz** (`SupportTest`)
   - `lets a tenant user open a ticket and reply`: esnaf sayfasında talep aç, mesaj yaz; yalnızca kendi kiracısının talepleri listelenir (RLS).
   - `lets the superadmin answer and close`: admin kaynağında tüm kiracıların talepleri; yanıt → `answered`, açan kullanıcıya `SupportReplied` bildirimi (panel zili); "Kapat" → `closed`.
   - `limits ticket creation`: kullanıcı başına saatte 5 yeni talep.
   - `escapes message bodies`: `<script>` gövdesi kaçışlı görünür.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Göç ve modeller** — Kiracı tablosu kurallarına göre (`RlsCoverageTest`).
-- [ ] **Step 4: Esnaf sayfası ve admin kaynağı** — Esnaf: liste + seçili talebin konuşması + yanıt kutusu (Filament bileşenleri, Tailwind yalnızca `resources/views/filament` altında). Admin: liste (filtre: durum), görüntüleme sayfasında konuşma ve "Yanıtla", "Kapat" eylemleri. Gezinme rozeti: `open` sayısı.
-- [ ] **Step 5: Yeşil gör, tüm takım**
-- [ ] **Step 6: Commit** — `feat: destek talepleri (esnaf ve superadmin)`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Göç ve modeller** — Kiracı tablosu kurallarına göre (`RlsCoverageTest`).
+- [x] **Step 4: Esnaf sayfası ve admin kaynağı** — Esnaf: liste + seçili talebin konuşması + yanıt kutusu (Filament bileşenleri, Tailwind yalnızca `resources/views/filament` altında). Admin: liste (filtre: durum), görüntüleme sayfasında konuşma ve "Yanıtla", "Kapat" eylemleri. Gezinme rozeti: `open` sayısı.
+- [x] **Step 5: Yeşil gör, tüm takım**
+- [x] **Step 6: Commit** — `feat: destek talepleri (esnaf ve superadmin)`
 
 ### Task 10: 2FA zorunluluğu ve istek sınırı koruma testi
 
