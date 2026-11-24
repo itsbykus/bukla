@@ -246,14 +246,14 @@
 **Interfaces:**
 - Consumes: `WhatsAppConnection::templates` (dizi: şablon adı → durum), `LegalDocuments::keys/title/version/render` (Task 2), `AuditLog`.
 
-- [ ] **Step 1: Testleri yaz** (`AdminLogsTest`)
+- [x] **Step 1: Testleri yaz** (`AdminLogsTest`)
   - `lists whatsapp connections with template states`: kiracı, numara, durum, son hata, bağlanma/kopma zamanı; detay satırında her şablonun durumu (`APPROVED`/`PENDING`/`REJECTED`). Filtre "Kopan" (mevcut `whatsapp_broken` kuralı: `last_error != 'tenant'`). `access_token` hiçbir yerde görünmez.
   - `lists the audit trail`: eylem, yapan (e-posta), konu türü ve id, zaman, `meta` JSON; filtreler eylem, yapan, tarih aralığı; görüntüleme kayıtları (`impersonation.*`) filtrelenebilir. Düzenleme/silme yok.
   - `previews legal documents`: sayfada her anahtar, sürüm, kapsam ve örnek veriyle (`Örnek İşletme`) üretilmiş metin.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: Kaynaklar ve sayfa** — Tenants listesindeki WhatsApp sütunu yerinde kalır. Gezinme grubu `admin.nav.system`.
-- [ ] **Step 4: Yeşil gör, tüm takım**
-- [ ] **Step 5: Commit** — `feat: superadmin WhatsApp bağlantıları, işlem geçmişi, yasal metin önizleme`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: Kaynaklar ve sayfa** — Tenants listesindeki WhatsApp sütunu yerinde kalır. Gezinme grubu `admin.nav.system`.
+- [x] **Step 4: Yeşil gör, tüm takım**
+- [x] **Step 5: Commit** — `feat: superadmin WhatsApp bağlantıları, işlem geçmişi, yasal metin önizleme`
 
 ### Task 9: Destek talepleri
 
