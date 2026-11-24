@@ -89,6 +89,9 @@ return [
         'connected_at' => 'Bağlandı',
         'disconnected_at' => 'Koptu',
     ],
+    'support' => [
+        'plural_label' => 'Destek talepleri',
+    ],
     'audit' => [
         'label' => 'İşlem kaydı',
         'plural_label' => 'İşlem geçmişi',
