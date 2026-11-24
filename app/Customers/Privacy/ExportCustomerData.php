@@ -35,14 +35,14 @@ final class ExportCustomerData
                     'starts_at' => $local($a->starts_at),
                     'service' => $a->offer->name,
                     'staff' => $a->staffMember?->name,
-                    'status' => $a->status->value,
+                    'status' => __("appointments.statuses.{$a->status->value}", [], $tenant->locale),
                 ])->all(),
             'orders' => Order::query()->where('customer_id', $customer->id)->with('offer')->orderBy('created_at')->get()
                 ->map(fn (Order $o) => [
                     'paid_at' => $local($o->paid_at),
                     'offer' => $o->offer->name,
                     'amount' => Money::of($o->amount_minor, $o->currency)->format($tenant->locale),
-                    'status' => $o->status->value,
+                    'status' => __("earnings.statuses.{$o->status->value}", [], $tenant->locale),
                     'refunded' => Money::of($o->refunded_minor, $o->currency)->format($tenant->locale),
                 ])->all(),
             'packages' => CustomerPackage::query()->where('customer_id', $customer->id)->with('offer')->orderBy('id')->get()
@@ -54,7 +54,7 @@ final class ExportCustomerData
                     'expires_at' => $local($p->expires_at),
                 ])->all(),
             'messages' => CustomerMessage::query()->where('customer_id', $customer->id)->orderBy('id')->get()
-                ->map(fn (CustomerMessage $m) => ['kind' => $m->kind->value, 'sent_at' => $local($m->sent_at)])->all(),
+                ->map(fn (CustomerMessage $m) => ['kind' => __("whatsapp.subjects.{$m->kind->value}", [], $tenant->locale), 'sent_at' => $local($m->sent_at)])->all(),
             'notes_count' => $customer->notes()->count(),
             'notes_hint' => __('kvkk.export.notes_hint', [], $tenant->locale),
         ];

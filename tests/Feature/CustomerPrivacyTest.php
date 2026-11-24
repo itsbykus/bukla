@@ -64,10 +64,13 @@ it('exports only this tenant\'s records for the customer', function () {
     expect($data['customer'])->toMatchArray(['name' => 'Zeynep Kaya', 'phone' => '+905321234567', 'email' => 'zeynep@example.com'])
         ->and($data['appointments'])->toHaveCount(1)
         ->and($data['appointments'][0]['starts_at'])->toBe('2026-12-20 11:00')
-        ->and($data['appointments'][0]['status'])->toBe('completed')
+        // The customer reads this file: labels in their language, not codes (Faz 8 browser check).
+        ->and($data['appointments'][0]['status'])->toBe(__('appointments.statuses.completed'))
         ->and($data['orders'])->toHaveCount(1)
         ->and($data['orders'][0]['amount'])->toBe('₺400')
+        ->and($data['orders'][0]['status'])->toBe(__('earnings.statuses.paid'))
         ->and($data['messages'])->toHaveCount(1)
+        ->and($data['messages'][0]['kind'])->toBe(__('whatsapp.subjects.confirmation'))
         ->and($data['notes_count'])->toBe(1)
         ->and(json_encode($data, JSON_UNESCAPED_UNICODE))->not->toContain('Gizli not')->not->toContain('21 15:00');
 });
