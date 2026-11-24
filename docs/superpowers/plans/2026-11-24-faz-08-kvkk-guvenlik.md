@@ -201,18 +201,18 @@
   - `Impersonation::start(User $admin, Tenant $tenant): User` (sahip kullanıcıyı döner), `Impersonation::stop(): void`, `Impersonation::active(): bool`, `Impersonation::impersonatorId(): ?int`. Oturum anahtarı `impersonator_id`.
   - Başlatma ayrı rota değildir: superadmin esnaf listesindeki Filament eylemi `Impersonation::start` çağırıp esnaf paneline yönlendirir (admin paneli zaten superadmin + 2FA ister). Bitiş rotası: `impersonation.stop` (`POST /panel/gozunden-cik`, `auth` + `throttle:10,1`).
 
-- [ ] **Step 1: Testleri yaz** (`ImpersonationTest`)
+- [x] **Step 1: Testleri yaz** (`ImpersonationTest`)
   - `only a superadmin can start viewing as the owner`: superadmin eylemi çalıştırır → esnaf paneline yönlenir, `auth('web')->id()` en eski sahip, `impersonation.started` kaydı (`actor_id` superadmin, konu kiracı). Superadmin olmayan kullanıcı admin paneline (dolayısıyla eyleme) giremez; `Impersonation::start` superadmin olmayan `$admin` ile `AuthorizationException` atar.
   - `ending the view logs the owner out and keeps the admin session`: `impersonation.stop` → `auth('web')->guest()`, `auth('admin')->check()`, oturumda `impersonator_id` yok, `impersonation.ended` kaydı, superadmin esnaf listesine yönlenir.
   - `records changes made while viewing`: görüntülemede teklif adı değiştir → `impersonation.change` kaydı, `meta.model` `Offer`, `meta.fields` `['name']`, değer yok. Görüntüleme dışındaki değişiklik kayıt açmaz.
   - `shows the banner while viewing`: panel sayfasında şerit metni ve "Çık" düğmesi; görüntüleme dışında şerit yok. (2FA'nın görüntülemede sorulmaması Task 10'da denenir.)
   - `does not register push while viewing`: `push.store` görüntülemede 204 döner ama `push_subscriptions` boş kalır.
-- [ ] **Step 2: Kırmızı gör**
-- [ ] **Step 3: `Impersonation` + rotalar** — `start`: `Auth::guard('web')->login($owner)`, `session()->put('impersonator_id', $admin->id)`, oturum kimliği yenilenmez (admin oturumu aynı çerezde). `stop`: `Auth::guard('web')->logout()` yalnızca `web` guard'ı için, `session()->forget('impersonator_id')`; `invalidate()` çağrılmaz (admin oturumunu düşürür).
-- [ ] **Step 4: Değişiklik kaydı** — `RecordImpersonatedChanges` esnaf panelinin `authMiddleware` listesine (`isPersistent: true`, Livewire çağrıları da geçer) eklenir; `Impersonation::active()` ise istek boyunca `Event::listen(['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'])` ile `AuditLog` dışındaki modelleri kaydeder (`getChanges()` anahtarları, `updated_at` hariç). `AuditLogger::log` `actor_id`'yi `impersonatorId() ?? auth()->id()` yapar.
-- [ ] **Step 5: Şerit ve eylem** — `PanelsRenderHook::BODY_START` ile şerit (`form` POST "Çık"). Superadmin esnaf listesinde "Gözünden bak" eylemi (onaylı, aktif kiracılarda).
-- [ ] **Step 6: Yeşil gör, tüm takım**
-- [ ] **Step 7: Commit** — `feat: superadmin esnafın gözünden görüntüleme, kayıtlı`
+- [x] **Step 2: Kırmızı gör**
+- [x] **Step 3: `Impersonation` + rotalar** — `start`: `Auth::guard('web')->login($owner)`, `session()->put('impersonator_id', $admin->id)`, oturum kimliği yenilenmez (admin oturumu aynı çerezde). `stop`: `Auth::guard('web')->logout()` yalnızca `web` guard'ı için, `session()->forget('impersonator_id')`; `invalidate()` çağrılmaz (admin oturumunu düşürür).
+- [x] **Step 4: Değişiklik kaydı** — `RecordImpersonatedChanges` esnaf panelinin `authMiddleware` listesine (`isPersistent: true`, Livewire çağrıları da geçer) eklenir; `Impersonation::active()` ise istek boyunca `Event::listen(['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'])` ile `AuditLog` dışındaki modelleri kaydeder (`getChanges()` anahtarları, `updated_at` hariç). `AuditLogger::log` `actor_id`'yi `impersonatorId() ?? auth()->id()` yapar.
+- [x] **Step 5: Şerit ve eylem** — `PanelsRenderHook::BODY_START` ile şerit (`form` POST "Çık"). Superadmin esnaf listesinde "Gözünden bak" eylemi (onaylı, aktif kiracılarda).
+- [x] **Step 6: Yeşil gör, tüm takım**
+- [x] **Step 7: Commit** — `feat: superadmin esnafın gözünden görüntüleme, kayıtlı`
 
 ### Task 7: Superadmin — ödemeler, iadeler, aktarımlar, abonelikler
 
