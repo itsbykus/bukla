@@ -1,5 +1,6 @@
 <?php
 
+use App\Auth\RequireOwnerMfa;
 use App\Models\Tenant;
 use App\Models\User;
 
@@ -18,12 +19,14 @@ it('gives the esnaf a profile page', function () {
         ->assertOk();
 });
 
-// I8: spec §13, two-step verification for the esnaf owner (optional for now).
-it('offers app MFA on the esnaf panel without forcing it', function () {
+// I8: spec §13, two-step verification for the esnaf owner. Faz 8: required only once payout details
+// exist, decided per person by RequireOwnerMfa (behaviour in OwnerMfaTest).
+it('offers app MFA on the esnaf panel and leaves the requirement to RequireOwnerMfa', function () {
     $panel = filament()->getPanel('esnaf');
 
     expect($panel->hasMultiFactorAuthentication())->toBeTrue()
-        ->and($panel->isMultiFactorAuthenticationRequired())->toBeFalse();
+        ->and($panel->isMultiFactorAuthenticationRequired())->toBeTrue()
+        ->and($panel->getMultiFactorAuthenticationRequiredMiddleware())->toBe(RequireOwnerMfa::class);
 });
 
 // M14 (re-graded): forgotten passwords and e-mail squatting.
