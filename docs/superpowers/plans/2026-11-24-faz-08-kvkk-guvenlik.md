@@ -153,19 +153,19 @@
   - `AnonymizeCustomer::handle(Customer $customer, ?User $by): void` — Global Constraints'teki alanları tek işlemde değiştirir; açık kalem varsa `CustomerHasOpenItems` atar (`reasons(): list<string>` → `future_appointments`, `active_package`). Talep varsa `status = done`, `resolved_at`, `resolved_by` yazar. `AuditLogger::log('customer.erased', $customer)`.
   - `DataRequest` modeli (`BelongsToTenant`, `Rls::enable`, bileşik FK `(tenant_id, customer_id)`), `DataRequest::isOverdue(): bool` (`open` ve `requested_at` + `config('legal.request_days')` geçmiş), `scopeOverdue`.
 
-- [ ] **Step 1: Testleri yaz** (`CustomerPrivacyTest`)
+- [x] **Step 1: Testleri yaz** (`CustomerPrivacyTest`)
   - `exports only this tenant's records for the customer`: aynı telefon iki kiracıda; A'nın dışa aktarımında B'nin randevusu yok; not metni yok, `notes_count` doğru.
   - `anonymizes only this tenant's customer and keeps order amounts`: A'da anonimleştir → ad "Silinmiş müşteri", telefon `silindi-{id}`, e-posta null, not ve mesaj yok, `booked_name` null, sipariş `amount_minor` ve muhasebe kayıtları aynı, `consent_ip` null; B'deki müşteri değişmedi.
   - `refuses while the customer has a future appointment or sessions left`: gelecek `confirmed` randevu → `CustomerHasOpenItems` ve `reasons()` `['future_appointments']`; hiçbir alan değişmedi. Kalan seanslı geçerli paket → `['active_package']`.
   - `lets the same phone book again after erasure`: anonimleştirmeden sonra `Customer::remember` aynı telefonla yeni kayıt açar.
   - `marks the request done`: açık `DataRequest` anonimleştirmeyle `done` olur; `isOverdue()` 31. günde `true`, 29. günde `false`.
   - `prunes old messages and notifications`: 25 aylık mesaj `model:prune` ile silinir, 23 aylık kalır; 13 aylık bildirim zamanlanmış temizlikle silinir, 11 aylık kalır.
-- [ ] **Step 2: Kırmızı gör** — `php artisan test --filter=CustomerPrivacyTest`
-- [ ] **Step 3: Göç** — `data_requests` + `type`/`status` değer CHECK'leri (mevcut `{table}_{column}_values` düzeni) + `Rls::enable`. `RlsCoverageTest` yeşil kalmalı.
-- [ ] **Step 4: İki servis ve model** — `AnonymizeCustomer` müşteri satırını `lockForUpdate` ile kilitler, açık kalemleri kilitten sonra sayar. Silme: `customer_notes` ve `customer_messages` için `->delete()` (tetikleyici yok).
-- [ ] **Step 5: `Prunable`** — `CustomerMessage::prunable()` 24 ay; `routes/console.php`'de `Schedule::command('model:prune')->daily()`. Bildirimler için `model:prune --model` yerine `notifications` tablosunu 12 aydan eski satırlardan temizleyen tek satırlık zamanlanmış kapanış (`DB::table('notifications')->where('created_at', '<', now()->subMonths(12))->delete()`).
-- [ ] **Step 6: Yeşil gör, tüm takım**
-- [ ] **Step 7: Commit** — `feat: müşteri verisi dışa aktarma, anonimleştirme, KVKK talep kaydı`
+- [x] **Step 2: Kırmızı gör** — `php artisan test --filter=CustomerPrivacyTest`
+- [x] **Step 3: Göç** — `data_requests` + `type`/`status` değer CHECK'leri (mevcut `{table}_{column}_values` düzeni) + `Rls::enable`. `RlsCoverageTest` yeşil kalmalı.
+- [x] **Step 4: İki servis ve model** — `AnonymizeCustomer` müşteri satırını `lockForUpdate` ile kilitler, açık kalemleri kilitten sonra sayar. Silme: `customer_notes` ve `customer_messages` için `->delete()` (tetikleyici yok).
+- [x] **Step 5: `Prunable`** — `CustomerMessage::prunable()` 24 ay; `routes/console.php`'de `Schedule::command('model:prune')->daily()`. Bildirimler için `model:prune --model` yerine `notifications` tablosunu 12 aydan eski satırlardan temizleyen tek satırlık zamanlanmış kapanış (`DB::table('notifications')->where('created_at', '<', now()->subMonths(12))->delete()`).
+- [x] **Step 6: Yeşil gör, tüm takım**
+- [x] **Step 7: Commit** — `feat: müşteri verisi dışa aktarma, anonimleştirme, KVKK talep kaydı`
 
 ### Task 5: KVKK talepleri — Randevularım, esnaf paneli, superadmin
 
