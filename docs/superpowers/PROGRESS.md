@@ -4,11 +4,11 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 8: KVKK, yasal ve güvenlik (onay bekliyor)
-- **Faz durumu:** Faz 7 tamamlandı (2026-11-24, etiket faz-07-tamam). Faz 8 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
-- **Aktif plan dosyası:** yok (Faz 8 planı yazılacak)
+- **Aktif faz:** Faz 8: KVKK, yasal ve güvenlik (plan yazıldı, inceleme bekliyor)
+- **Faz durumu:** Kullanıcı "devam" dedi (2026-11-24). Kararlar: 2FA ödeme bilgisinden sonra, silmeyi esnaf onaylar, gözünden görüntüleme tam erişim + kayıt, çerez penceresi yok (politika + koruma testi).
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-24-faz-08-kvkk-guvenlik.md
 - **Son tamamlanan görev:** Faz 7 Task 10 (faz kapısı)
-- **Sıradaki adım:** Kullanıcı onayı → Faz 8 planı
+- **Sıradaki adım:** Kullanıcı planı inceler ve uygulama yöntemini seçer → Task 1
 - **Son commit:** `git log -1` (faz-06-tamam)
 - **Uygulama yöntemi:** Native (Faz 7), ledger: .superpowers/sdd/2026-11-23-faz-07-standart-pro/progress.md
 
@@ -23,7 +23,7 @@
 | 5 WhatsApp | tamamlandı (Meta doğrulaması açık) | faz-05-tamam |
 | 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
-| 8 KVKK, yasal, güvenlik | onay bekliyor | — |
+| 8 KVKK, yasal, güvenlik | devam ediyor | — |
 | 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | bekliyor | — |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
