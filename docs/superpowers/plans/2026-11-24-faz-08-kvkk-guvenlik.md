@@ -78,14 +78,14 @@
 **Interfaces:**
 - Produces: `CurrentTenant::resync(): void` — PHP'deki kiracı ve `Rls::isBypassed()` durumunu PostgreSQL ayarlarına yeniden yazar.
 
-- [ ] **Step 1: Testleri yaz**
+- [x] **Step 1: Testleri yaz**
   - `blocks updating or deleting audit rows but still lets a user be deleted`: `AuditLog` oluştur; `DB::table('audit_logs')->update(['action' => 'x'])` ve `->delete()` `QueryException` atar; satırın `actor_id`'si olan kullanıcı silinince satır kalır ve `actor_id` `null` olur.
   - `restores the tenant setting after a rolled back transaction`: `CurrentTenant::set($a)`; `DB::transaction` içinde `set($b)` ve istisna. Geri almadan sonra `select current_setting('app.tenant_id')` PHP durumuyla aynıdır (`CurrentTenant::id()`, yani `$b`). Aynısı bypass için: işlem içinde `Rls::setBypass(true)` + geri alma → veritabanı ayarı `Rls::isBypassed()` ile aynı.
-- [ ] **Step 2: Çalıştır, kırmızı gör** — `php artisan test --filter=HardeningTest`
-- [ ] **Step 3: Göç** — `BEFORE UPDATE OR DELETE` tetikleyicisi: `DELETE` her zaman hata; `UPDATE` yalnızca `NEW` ile `OLD` arasında `actor_id` dışında fark yoksa ve `NEW.actor_id IS NULL` ise geçer. Hata mesajı `audit_logs_append_only`. `down()` tetikleyiciyi ve fonksiyonu kaldırır.
-- [ ] **Step 4: `resync()`** — `AppServiceProvider::boot` içinde `Event::listen(TransactionRolledBack::class, fn () => app(CurrentTenant::class)->resync())`. `resync` `writeSetting($this->id() ?? '')` ve `Rls::setBypass(Rls::isBypassed())` çağırır; yalnızca işlem derinliği 0'a inince yazar (`DB::transactionLevel() === 0`), çünkü iç savepoint geri alması dış işlemin ayarını bozmaz.
-- [ ] **Step 5: Yeşil gör, tüm takım** — `php artisan test`
-- [ ] **Step 6: Commit** — `fix: audit_logs salt-ekleme ve rollback sonrası kiracı ayarı (M12, M2)`
+- [x] **Step 2: Çalıştır, kırmızı gör** — `php artisan test --filter=HardeningTest`
+- [x] **Step 3: Göç** — `BEFORE UPDATE OR DELETE` tetikleyicisi: `DELETE` her zaman hata; `UPDATE` yalnızca `NEW` ile `OLD` arasında `actor_id` dışında fark yoksa ve `NEW.actor_id IS NULL` ise geçer. Hata mesajı `audit_logs_append_only`. `down()` tetikleyiciyi ve fonksiyonu kaldırır.
+- [x] **Step 4: `resync()`** — `AppServiceProvider::boot` içinde `Event::listen(TransactionRolledBack::class, fn () => app(CurrentTenant::class)->resync())`. `resync` `writeSetting($this->id() ?? '')` ve `Rls::setBypass(Rls::isBypassed())` çağırır; yalnızca işlem derinliği 0'a inince yazar (`DB::transactionLevel() === 0`), çünkü iç savepoint geri alması dış işlemin ayarını bozmaz.
+- [x] **Step 5: Yeşil gör, tüm takım** — `php artisan test`
+- [x] **Step 6: Commit** — `fix: audit_logs salt-ekleme ve rollback sonrası kiracı ayarı (M12, M2)`
 
 ### Task 2: Yasal metin kayıt defteri ve herkese açık yasal sayfalar
 
