@@ -8,8 +8,10 @@ use App\Messaging\SendDueReminders;
 use App\Payments\ApproveDuePayouts;
 use App\Payments\ReconcilePendingOrders;
 use App\Payments\ReleaseExpiredHolds;
+use App\Tenancy\Rls;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('inspire', function () {
@@ -35,6 +37,17 @@ Schedule::call(fn () => app(SendRenewalReminders::class)->handle())
 // WhatsApp (Faz 5): runs as often as its window is long, so every appointment is reminded once.
 Schedule::call(fn () => app(SendDueReminders::class)->handle())
     ->name('send-due-reminders')->everyTenMinutes()->withoutOverlapping();
+
+// Retention (spec §14, Faz 8): config('legal.retention'). Runs with no tenant, so across all of them.
+Artisan::command('bukla:prune', function () {
+    $months = config('legal.retention');
+    $deleted = Rls::bypass(fn () => [
+        DB::table('customer_messages')->where('created_at', '<', now()->subMonths($months['messages_months']))->delete(),
+        DB::table('notifications')->where('created_at', '<', now()->subMonths($months['notifications_months']))->delete(),
+    ]);
+    $this->info("Pruned {$deleted[0]} messages, {$deleted[1]} notifications.");
+})->purpose('Delete customer messages and notifications past their retention period');
+Schedule::command('bukla:prune')->name('prune-retention')->dailyAt('04:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 
 Artisan::command('bukla:billing-sync', function (SyncPlanPrices $sync) {
     $this->info('Pricing plans created: '.$sync->handle());

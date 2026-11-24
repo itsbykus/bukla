@@ -36,6 +36,11 @@ class Customer extends Model
         return $this->hasMany(CustomerMessage::class);
     }
 
+    public function dataRequests(): HasMany
+    {
+        return $this->hasMany(DataRequest::class);
+    }
+
     /**
      * The "Randevularım" link (spec §7 step 7). Signed without expiry: it only fills in the
      * phone, the page itself still asks for the code (or a device that already proved it).
