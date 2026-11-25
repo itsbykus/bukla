@@ -79,7 +79,7 @@
 - Produces: `BookingAssistant::answer(AiConversation $c): ?string`: geçmiş + son mesaj → en fazla `config('assistant.max_tool_rounds')` (6) tur → metin. Model `refusal` ya da tur sınırı → `assistant.fallback` metni + `hand_off`. Günlük sınır (`config('assistant.daily_replies')` = 40) aşıldıysa `null` (yanıt yok) + `hand_off` (günde bir kez).
 - Produces: `AnswerCustomerJob(string $tenantId, int $messageId)`: tenant içinde; mesaj metin değilse `assistant.text_only`; değilse `BookingAssistant::answer`; yanıtı `ai_messages`'a `assistant` olarak yazar ve `sendText` ile gönderir. `WhatsAppError` → raporlanır (yeniden deneme 1).
 
-- [ ] **Step 1: Failing tests** (`BookingAssistantTest`, `FakeAssistantModel` + `FakeWhatsApp`):
+- [x] **Step 1: Failing tests** (`BookingAssistantTest`, `FakeAssistantModel` + `FakeWhatsApp`):
   - `it('answers with free times and books after the customer confirms')`: tur 1 `find_free_times` → tur 2 metin; ikinci mesajda `book_appointment` → randevu `confirmed`, müşteri telefonu yazan numara, `sendText` metni modelin metni.
   - `it('books only for the writer and never a paid service')`: `book_appointment` ödemeli hizmet → araç sonucu `payment_required` + sayfa linki, randevu yok; `my_appointments` yalnızca yazanın randevularını döndürür.
   - `it('returns a taken slot to the model as an error')`.
@@ -88,10 +88,10 @@
   - `it('hands off after the daily limit')`: 40 yanıt sonrası yanıt yok, konuşma durur, sahibe tek bildirim.
   - `it('asks for a written message when the customer sends a photo')`.
   - `it('puts no customer notes or other customers in the prompt')`: sistem metninde not içeriği ve başka müşterinin adı yok.
-- [ ] **Step 2:** → FAIL.
-- [ ] **Step 3:** Uygula. `config/assistant.php`: `driver` (`fake|claude`, env `ASSISTANT_DRIVER`, varsayılan `fake`), `model` (`claude-opus-5-5`), `effort` (`low`), `max_tokens` 4096, `max_tool_rounds` 6, `daily_replies` 40, `history` 20.
-- [ ] **Step 4:** → PASS; tüm takım → PASS.
-- [ ] **Step 5:** Commit `feat: whatsapp randevu asistanı`, push.
+- [x] **Step 2:** → FAIL.
+- [x] **Step 3:** Uygula. `config/assistant.php`: `driver` (`fake|claude`, env `ASSISTANT_DRIVER`, varsayılan `fake`), `model` (`claude-opus-5-5`), `effort` (`low`), `max_tokens` 4096, `max_tool_rounds` 6, `daily_replies` 40, `history` 20.
+- [x] **Step 4:** → PASS; tüm takım → PASS.
+- [x] **Step 5:** Commit `feat: whatsapp randevu asistanı`, push.
 
 ---
 

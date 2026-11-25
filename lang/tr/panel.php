@@ -55,6 +55,7 @@ return [
     'notifications' => [
         'new_appointment' => 'Yeni randevu',
         'new_sale' => 'Yeni satış',
+        'customer_wrote' => "Müşteri WhatsApp'tan yazdı",
         'view' => 'Görüntüle',
         // Filament's bell is already called "Bildirimleri aç"; these are about push on this device.
         'enable' => 'Bu cihazda bildirimleri aç',

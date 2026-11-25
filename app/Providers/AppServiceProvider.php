@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Assistant\AssistantModel;
+use App\Assistant\FakeAssistantModel;
 use App\Auth\CaseInsensitiveUserProvider;
 use App\Auth\Impersonation;
 use App\Customers\Otp\ArrayOtpSender;
@@ -66,6 +68,12 @@ class AppServiceProvider extends ServiceProvider
                 ? throw new InvalidArgumentException('INVOICING_DRIVER=fake is not allowed in production.')
                 : new FakeInvoiceProvider,
             default => throw new InvalidArgumentException('Unknown INVOICING_DRIVER: '.config('invoicing.driver')),
+        });
+        $this->app->singleton(AssistantModel::class, fn () => match (config('assistant.driver')) {
+            'fake' => app()->isProduction()
+                ? throw new InvalidArgumentException('ASSISTANT_DRIVER=fake is not allowed in production.')
+                : new FakeAssistantModel,
+            default => throw new InvalidArgumentException('Unknown ASSISTANT_DRIVER: '.config('assistant.driver')),
         });
         $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
             'subject' => config('services.webpush.subject'),

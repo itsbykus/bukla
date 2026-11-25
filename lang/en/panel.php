@@ -55,6 +55,7 @@ return [
     'notifications' => [
         'new_appointment' => 'New booking',
         'new_sale' => 'New sale',
+        'customer_wrote' => 'A customer wrote on WhatsApp',
         'view' => 'View',
         // Filament's bell already opens the notifications; these are about push on this device.
         'enable' => 'Turn on notifications on this device',

@@ -3,11 +3,13 @@
 namespace App\Panel;
 
 use App\Enums\MembershipRole;
+use App\Models\AiConversation;
 use App\Models\Appointment;
 use App\Models\DataRequest;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Notifications\CustomerWrote;
 use App\Notifications\NewAppointment;
 use App\Notifications\NewDataRequest;
 use App\Notifications\NewSale;
@@ -38,6 +40,12 @@ final class PanelNotifier
     public static function dataRequested(DataRequest $request): void
     {
         self::send($request->tenant_id, self::isOwner(...), new NewDataRequest($request->id, $request->tenant_id));
+    }
+
+    /** A customer the booking assistant handed over (Faz 10): the owners answer on their own number. */
+    public static function customerWrote(AiConversation $conversation, string $summary): void
+    {
+        self::send($conversation->tenant_id, self::isOwner(...), new CustomerWrote($conversation->id, $summary, $conversation->tenant_id));
     }
 
     private static function isOwner(User $user): bool
