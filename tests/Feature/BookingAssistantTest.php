@@ -1,6 +1,7 @@
 <?php
 
 use App\Assistant\AnswerCustomerJob;
+use App\Assistant\AssistantError;
 use App\Assistant\AssistantModel;
 use App\Assistant\AssistantTurn;
 use App\Assistant\FakeAssistantModel;
@@ -22,6 +23,7 @@ use App\Tenancy\CurrentTenant;
 use App\WhatsApp\FakeWhatsApp;
 use App\WhatsApp\WhatsAppGateway;
 use Carbon\CarbonImmutable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
@@ -61,7 +63,7 @@ function assistantFixture(): array
 function customerSays(Tenant $tenant, AiConversation $conversation, string $text): void
 {
     $message = app(CurrentTenant::class)->run($tenant, fn () => AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => $text, 'wa_message_id' => 'wamid.'.uniqid()]));
-    AnswerCustomerJob::dispatchSync($tenant->id, $message->id);
+    AnswerCustomerJob::dispatchSync($tenant->id, $message->id, $conversation->id);
 }
 
 function tool(string $name, array $input, string $id = 'tu_1'): AssistantTurn
@@ -179,12 +181,15 @@ it('hands off after the daily limit', function () {
     Notification::assertSentTimes(CustomerWrote::class, 1);
 });
 
-it('asks for a written message when the customer sends a photo', function () {
+// Final review I5: a photo after a question is answered with the whole conversation in view.
+it('answers a photo with the conversation in view', function () {
     [$tenant, , $conversation] = assistantFixture();
+    model()->script([says('Bakıyorum.')]);
+    app(CurrentTenant::class)->run($tenant, fn () => AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Bu modeli yapıyor musunuz?']));
 
-    customerSays($tenant, $conversation, '');
+    customerSays($tenant, $conversation, '[image]');
 
-    expect(model()->calls())->toBe([])->and(collect(wa2()->callsTo('sendText'))->last()['body'])->toBe(__('assistant.text_only', [], $tenant->locale));
+    expect(model()->calls()[0]['transcript'])->toBe([['role' => 'customer', 'text' => 'Bu modeli yapıyor musunuz?'], ['role' => 'customer', 'text' => '[image]']]);
 });
 
 it('puts no customer notes or other customers in the prompt', function () {
@@ -197,7 +202,97 @@ it('puts no customer notes or other customers in the prompt', function () {
 
     customerSays($tenant, $conversation, 'Merhaba');
 
-    $system = model()->calls()[0]['system'];
+    $system = implode("\n", model()->calls()[0]['system']);
     expect($system)->toContain($tenant->name)->not->toContain('Gizli Müşteri')->not->toContain('Gizli sağlık notu')
         ->and(collect(model()->calls()[0]['tools'])->pluck('name')->all())->toBe(['find_free_times', 'book_appointment', 'my_appointments', 'hand_off']);
+});
+
+// Final review C1: the API refuses a transcript that starts with an assistant reply or ends with one.
+it('always starts the transcript with the customer', function () {
+    [$tenant, , $conversation] = assistantFixture();
+    app(CurrentTenant::class)->run($tenant, function () use ($conversation) {
+        foreach (range(1, 12) as $i) {
+            AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => "soru {$i}"]);
+            AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'assistant', 'body' => "yanıt {$i}"]);
+        }
+    });
+    model()->script([says('Tamam.')]);
+
+    customerSays($tenant, $conversation, 'son soru');
+
+    $transcript = model()->calls()[0]['transcript'];
+    expect($transcript[0]['role'])->toBe('customer')->and(end($transcript))->toBe(['role' => 'customer', 'text' => 'son soru']);
+});
+
+it('answers from the messages up to the one being answered', function () {
+    [$tenant, , $conversation] = assistantFixture();
+    // Message 1 and 2 arrive together; the reply to 1 was saved after message 2.
+    [$second] = app(CurrentTenant::class)->run($tenant, function () use ($conversation) {
+        AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Merhaba']);
+        $second = AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Yarın boş musunuz?']);
+        AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'assistant', 'body' => 'Selam!']);
+
+        return [$second];
+    });
+    model()->script([says('Bakayım.')]);
+
+    AnswerCustomerJob::dispatchSync($tenant->id, $second->id, $conversation->id);
+
+    expect(end(model()->calls()[0]['transcript']))->toBe(['role' => 'customer', 'text' => 'Yarın boş musunuz?']);
+});
+
+// Final review I1: when the answer fails for good, the customer hears something and the owner is told.
+it('hands over and apologises when the answer fails', function () {
+    Notification::fake();
+    [$tenant, , $conversation] = assistantFixture();
+    $message = app(CurrentTenant::class)->run($tenant, fn () => AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Merhaba']));
+
+    (new AnswerCustomerJob($tenant->id, $message->id, $conversation->id))->failed(new AssistantError('overloaded'));
+
+    expect(collect(wa2()->callsTo('sendText'))->last()['body'])->toBe(__('assistant.fallback', [], $tenant->locale))
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => $conversation->fresh()->isPaused()))->toBeTrue();
+    Notification::assertSentTimes(CustomerWrote::class, 1);
+});
+
+// Final review I2/I3: one try (a retry could book twice or contradict a booking), a timeout under retry_after, one run per conversation.
+it('runs once per conversation at a time, within the queue timeout', function () {
+    $job = new AnswerCustomerJob('t', 1, 7);
+
+    expect($job->tries)->toBe(1)->and($job->timeout)->toBe(80)
+        ->and($job->middleware()[0])->toBeInstanceOf(WithoutOverlapping::class)
+        ->and($job->middleware()[0]->key)->toBe('assistant:7');
+});
+
+// Final review I4: the business has a daily ceiling too (many phones writing).
+it('hands off when the business reaches its daily limit', function () {
+    Notification::fake();
+    config(['assistant.tenant_daily_replies' => 1]);
+    [$tenant, , $conversation] = assistantFixture();
+    $other = app(CurrentTenant::class)->run($tenant, fn () => AiConversation::create(['phone' => '+905330000000']));
+    model()->script([says('1'), says('2')]);
+
+    customerSays($tenant, $conversation, 'a');
+    customerSays($tenant, $other, 'b');
+
+    expect(wa2()->callsTo('sendText'))->toHaveCount(1)
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => $other->fresh()->isPaused()))->toBeTrue();
+});
+
+it('refuses an unknown staff member instead of booking anyone', function () {
+    [$tenant, $service, $conversation] = assistantFixture();
+    model()->script([tool('book_appointment', ['service_id' => $service->id, 'date' => '2027-01-05', 'time' => '15:00', 'staff_id' => 999999, 'name' => 'Zeynep', 'location' => 'in_person']), says('O kişiyi bulamadım.')]);
+
+    customerSays($tenant, $conversation, 'Yarın 15.00 Ayşe Hanım');
+
+    expect(lastToolResults()[0]['content'])->toStartWith('unknown_staff')
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => Appointment::count()))->toBe(0);
+});
+
+it('stays quiet after the plan drops below Profesyonel', function () {
+    [$tenant, , $conversation] = assistantFixture();
+    $tenant->changePlan('standart');
+
+    customerSays($tenant, $conversation, 'Merhaba');
+
+    expect(model()->calls())->toBe([])->and(wa2()->callsTo('sendText'))->toBe([]);
 });

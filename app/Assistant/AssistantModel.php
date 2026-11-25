@@ -12,6 +12,9 @@ namespace App\Assistant;
  */
 interface AssistantModel
 {
-    /** @param list<Tool> $tools */
-    public function turn(string $system, array $tools, array $transcript): AssistantTurn;
+    /**
+     * @param  list<string>  $system  the stable part first (cached), then what changes (the clock)
+     * @param  list<Tool>  $tools
+     */
+    public function turn(array $system, array $tools, array $transcript): AssistantTurn;
 }

@@ -23,8 +23,12 @@ final class FakeAssistantModel implements AssistantModel
         return $this->calls;
     }
 
-    public function turn(string $system, array $tools, array $transcript): AssistantTurn
+    public function turn(array $system, array $tools, array $transcript): AssistantTurn
     {
+        // The Messages API refuses a conversation that starts with the assistant or ends with it (no prefill).
+        if (($transcript[0]['role'] ?? null) !== 'customer' || ! in_array(end($transcript)['role'] ?? null, ['customer', 'tool_results'], true)) {
+            throw new AssistantError('transcript must start with the customer and end with the customer or tool results');
+        }
         $this->calls[] = compact('system', 'tools', 'transcript');
         $next = array_shift($this->script) ?? new AssistantTurn('end_turn', 'Merhaba! Size nasıl yardımcı olabilirim?');
 

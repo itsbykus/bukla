@@ -49,13 +49,13 @@ function claudeModel(FakeAnthropicTransport $transport): ClaudeAssistantModel
 it('sends the system prompt cached, strict tools, low effort and server-side fallbacks', function () {
     $transport = new FakeAnthropicTransport([claudeReply([['type' => 'text', 'text' => 'Merhaba!']])]);
 
-    claudeModel($transport)->turn('SYSTEM', BookingTools::definitions(), [['role' => 'customer', 'text' => 'Selam']]);
+    claudeModel($transport)->turn(['SYSTEM', 'Now: Monday'], BookingTools::definitions(), [['role' => 'customer', 'text' => 'Selam']]);
 
     $body = $transport->body();
     expect($body['model'])->toBe('claude-opus-5-5')
         ->and($body['max_tokens'])->toBe(4096)
         ->and($body['output_config'])->toBe(['effort' => 'low'])
-        ->and($body['system'])->toBe([['type' => 'text', 'text' => 'SYSTEM', 'cache_control' => ['type' => 'ephemeral']]])
+        ->and($body['system'])->toBe([['type' => 'text', 'text' => 'SYSTEM', 'cache_control' => ['type' => 'ephemeral']], ['type' => 'text', 'text' => 'Now: Monday']]) // the clock after the cached part
         ->and($body['fallbacks'])->toBe('default')
         ->and($body)->not->toHaveKey('thinking')->not->toHaveKey('tool_choice')
         ->and($body['tools'][0])->toMatchArray(['name' => 'find_free_times', 'strict' => true])
@@ -70,7 +70,7 @@ it('reads text and tool calls from the response', function () {
         ['type' => 'tool_use', 'id' => 'tu_1', 'name' => 'find_free_times', 'input' => ['service_id' => 3, 'date' => '2027-01-05', 'staff_id' => null]],
     ], 'tool_use')]);
 
-    $turn = claudeModel($transport)->turn('S', BookingTools::definitions(), [['role' => 'customer', 'text' => 'Yarın?']]);
+    $turn = claudeModel($transport)->turn(['S'], BookingTools::definitions(), [['role' => 'customer', 'text' => 'Yarın?']]);
 
     expect($turn->stopReason)->toBe('tool_use')->and($turn->text)->toBe('Bakıyorum.')
         ->and($turn->toolCalls)->toBe([['id' => 'tu_1', 'name' => 'find_free_times', 'input' => ['service_id' => 3, 'date' => '2027-01-05', 'staff_id' => null]]]);
@@ -84,10 +84,10 @@ it('maps the transcript to Claude messages and sends the model reply back as it 
     $model = claudeModel($transport);
     $transcript = [['role' => 'customer', 'text' => 'Merhaba'], ['role' => 'assistant', 'text' => 'Selam!'], ['role' => 'customer', 'text' => 'Randevum var mı?']];
 
-    $first = $model->turn('S', BookingTools::definitions(), $transcript);
+    $first = $model->turn(['S'], BookingTools::definitions(), $transcript);
     $transcript[] = ['role' => 'model', 'raw' => $first->raw];
     $transcript[] = ['role' => 'tool_results', 'results' => [['id' => 'tu_1', 'content' => '{"appointments":[]}', 'isError' => false]]];
-    $model->turn('S', BookingTools::definitions(), $transcript);
+    $model->turn(['S'], BookingTools::definitions(), $transcript);
 
     $messages = $transport->body(1)['messages'];
     expect(array_column($messages, 'role'))->toBe(['user', 'assistant', 'user', 'assistant', 'user'])
@@ -98,7 +98,7 @@ it('maps the transcript to Claude messages and sends the model reply back as it 
 it('turns API failures into an assistant error', function () {
     $transport = new FakeAnthropicTransport([new Response(529, ['content-type' => 'application/json'], json_encode(['type' => 'error', 'error' => ['type' => 'overloaded_error', 'message' => 'Overloaded']]))]);
 
-    expect(fn () => claudeModel($transport)->turn('S', [], [['role' => 'customer', 'text' => 'x']]))->toThrow(AssistantError::class);
+    expect(fn () => claudeModel($transport)->turn(['S'], [], [['role' => 'customer', 'text' => 'x']]))->toThrow(AssistantError::class);
 });
 
 it('binds the Claude driver when configured', function () {

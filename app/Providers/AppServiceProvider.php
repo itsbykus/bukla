@@ -72,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
             default => throw new InvalidArgumentException('Unknown INVOICING_DRIVER: '.config('invoicing.driver')),
         });
         $this->app->singleton(AssistantModel::class, fn () => match (config('assistant.driver')) {
-            'claude' => new ClaudeAssistantModel(new AnthropicClient(apiKey: (string) config('services.anthropic.key'), requestOptions: ['timeout' => 60, 'maxRetries' => 2])),
+            'claude' => new ClaudeAssistantModel(new AnthropicClient(apiKey: (string) config('services.anthropic.key'), requestOptions: ['timeout' => 20, 'maxRetries' => 1])),
             'fake' => app()->isProduction()
                 ? throw new InvalidArgumentException('ASSISTANT_DRIVER=fake is not allowed in production.')
                 : new FakeAssistantModel,

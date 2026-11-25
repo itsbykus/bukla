@@ -10,9 +10,9 @@ return [
         'toggle' => 'Müşterin numarana "yarın 3\'te boş musun?" diye yazınca yapay zekâ boş saatleri söyler, onay alınca ödemesiz hizmetlerde randevuyu kendisi açar. Ödemeli hizmetlerde sayfanın linkini verir. Yapamadığını sana bırakır ve panelde haber verir.',
     ],
     'fallback' => 'Bunu işletmeye ilettim, en kısa sürede sana dönecekler.',
-    'text_only' => 'Şu an yalnızca yazılı mesajları okuyabiliyorum. Ne istediğini yazar mısın?',
     'reasons' => [
         'daily_limit' => 'Bugünkü yapay zekâ yanıt sınırı doldu.',
+        'tenant_limit' => 'İşletmenin bugünkü yapay zekâ yanıt sınırı doldu.',
         'assistant_stopped' => 'Yapay zekâ bu konuda yardımcı olamadı.',
     ],
 ];

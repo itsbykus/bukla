@@ -21,17 +21,17 @@ final class ReceiveCustomerMessage
 {
     public function __construct(private readonly Entitlements $entitlements) {}
 
-    public function handle(WhatsAppConnection $connection, Tenant $tenant, string $from, string $waMessageId, ?string $text): void
+    public function handle(WhatsAppConnection $connection, Tenant $tenant, string $from, string $waMessageId, string $text): void
     {
         $phone = PhoneNumber::normalize('+'.ltrim($from, '+'));
         if ($phone === null || ! $connection->ai_enabled || ! $connection->isConnected() || ! $this->entitlements->can($tenant, Feature::AiWhatsappBooking)) {
             return;
         }
 
-        $conversation = AiConversation::query()->firstOrCreate(['phone' => $phone]);
+        $conversation = AiConversation::query()->createOrFirst(['phone' => $phone]); // two first messages at once
         try {
             $message = DB::transaction(fn () => AiMessage::create([
-                'ai_conversation_id' => $conversation->id, 'wa_message_id' => $waMessageId, 'role' => 'customer', 'body' => mb_substr((string) $text, 0, 2000),
+                'ai_conversation_id' => $conversation->id, 'wa_message_id' => $waMessageId, 'role' => 'customer', 'body' => mb_substr($text, 0, 2000),
             ]));
         } catch (UniqueConstraintViolationException) {
             return; // delivered twice
@@ -39,7 +39,7 @@ final class ReceiveCustomerMessage
         $conversation->update(['last_inbound_at' => now()]);
 
         if (! $conversation->isPaused()) {
-            AnswerCustomerJob::dispatch($tenant->id, $message->id);
+            AnswerCustomerJob::dispatch($tenant->id, $message->id, $conversation->id);
         }
     }
 }

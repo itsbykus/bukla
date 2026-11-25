@@ -20,20 +20,29 @@ final class BookingAssistant
     ) {}
 
     /** The reply to send, or null when the assistant stays quiet. */
-    public function answer(AiConversation $conversation, Tenant $tenant): ?string
+    public function answer(AiConversation $conversation, Tenant $tenant, AiMessage $message): ?string
     {
-        $today = AiMessage::query()->where('ai_conversation_id', $conversation->id)->where('role', 'assistant')
-            ->where('created_at', '>=', now($tenant->timezone)->startOfDay())->count();
-        if ($today >= (int) config('assistant.daily_replies')) {
+        $replies = AiMessage::query()->where('role', 'assistant')->where('created_at', '>=', now($tenant->timezone)->startOfDay());
+        if ((clone $replies)->where('ai_conversation_id', $conversation->id)->count() >= (int) config('assistant.daily_replies')) {
             $this->handOff($conversation, 'daily_limit');
 
             return null;
         }
+        if ($replies->count() >= (int) config('assistant.tenant_daily_replies')) { // many phones writing: the business's ceiling
+            $this->handOff($conversation, 'tenant_limit');
 
-        $transcript = AiMessage::query()->where('ai_conversation_id', $conversation->id)->where('created_at', '>=', now()->subDay())
-            ->where('body', '!=', '')->latest('id')->limit((int) config('assistant.history'))->get()->reverse()
+            return null;
+        }
+
+        // Up to the message being answered (a reply saved meanwhile must not end it), starting with the customer.
+        $transcript = AiMessage::query()->where('ai_conversation_id', $conversation->id)->where('id', '<=', $message->id)
+            ->where('created_at', '>=', now()->subDay())->latest('id')->limit((int) config('assistant.history'))->get()->reverse()
             ->filter(fn (AiMessage $m) => $m->body !== '')
-            ->map(fn (AiMessage $m) => ['role' => $m->role, 'text' => $m->body])->values()->all();
+            ->map(fn (AiMessage $m) => ['role' => $m->role, 'text' => $m->body])
+            ->skipUntil(fn (array $entry) => $entry['role'] === 'customer')->values()->all();
+        if ($transcript === []) {
+            return null;
+        }
         $system = SystemPrompt::for($tenant);
         $definitions = BookingTools::definitions();
 
@@ -57,7 +66,7 @@ final class BookingAssistant
         return __('assistant.fallback', [], $tenant->locale);
     }
 
-    private function handOff(AiConversation $conversation, string $reason): void
+    public function handOff(AiConversation $conversation, string $reason): void
     {
         if (! $conversation->fresh()?->isPaused()) {
             $conversation->update(['paused_until' => now()->addHours((int) config('assistant.pause_hours'))]);

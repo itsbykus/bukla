@@ -17,7 +17,7 @@ final class ClaudeAssistantModel implements AssistantModel
 {
     public function __construct(private readonly Client $client) {}
 
-    public function turn(string $system, array $tools, array $transcript): AssistantTurn
+    public function turn(array $system, array $tools, array $transcript): AssistantTurn
     {
         try {
             $message = $this->client->beta->messages->create(
@@ -26,7 +26,10 @@ final class ClaudeAssistantModel implements AssistantModel
                 model: (string) config('assistant.model'),
                 fallbacks: 'default',
                 outputConfig: ['effort' => (string) config('assistant.effort')],
-                system: [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]],
+                // Cache breakpoint after the stable part; the clock comes after it, so it does not break the cache.
+                system: array_map(fn (string $text, int $i) => $i === 0
+                    ? ['type' => 'text', 'text' => $text, 'cacheControl' => ['type' => 'ephemeral']]
+                    : ['type' => 'text', 'text' => $text], $system, array_keys($system)),
                 tools: array_map(fn (array $tool) => [
                     'name' => $tool['name'], 'description' => $tool['description'], 'inputSchema' => $tool['schema'], 'strict' => true,
                 ], $tools),

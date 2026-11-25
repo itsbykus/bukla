@@ -81,6 +81,9 @@ final class BookingTools
         if ($offer === null || $day === null) {
             return self::error('unknown_service_or_date');
         }
+        if (isset($input['staff_id']) && $staff === null) {
+            return self::error('unknown_staff: no such staff member for this service; ask the customer or use null for anyone');
+        }
         $times = collect($this->availability->slots($offer, $day, $staff))
             ->map(fn ($slot) => $slot->start->setTimezone($tenant->timezone)->format('H:i'))
             ->unique()->take(config('assistant.max_times'))->values()->all();
@@ -94,6 +97,9 @@ final class BookingTools
         [$offer, $staff, $day] = $this->resolve($input, $tenant);
         if ($offer === null || $day === null || ! preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($input['time'] ?? ''))) {
             return self::error('unknown_service_date_or_time');
+        }
+        if (isset($input['staff_id']) && $staff === null) {
+            return self::error('unknown_staff: no such staff member for this service; ask the customer or use null for anyone');
         }
         if ($offer->payment_mode !== PaymentMode::Unpaid) {
             return self::error('payment_required: this service is paid online; send the customer the booking page '.$tenant->publicUrl());

@@ -58,7 +58,7 @@ it('stores a customer text and queues an answer', function () {
         ->and($messages[0]->only(['role', 'body', 'wa_message_id']))->toBe(['role' => 'customer', 'body' => 'Yarın 15.00 boş musunuz?', 'wa_message_id' => 'wamid.IN1'])
         ->and(app(CurrentTenant::class)->run($tenant, fn () => AiConversation::sole()->phone))->toBe('+905321234567')
         ->and(app(CurrentTenant::class)->run($tenant, fn () => DB::table('ai_messages')->value('body')))->toBeString()->not->toContain('boş musunuz'); // encrypted at rest
-    Queue::assertPushed(AnswerCustomerJob::class, fn (AnswerCustomerJob $job) => $job->tenantId === $tenant->id && $job->messageId === $messages[0]->id);
+    Queue::assertPushed(AnswerCustomerJob::class, fn (AnswerCustomerJob $job) => $job->tenantId === $tenant->id && $job->messageId === $messages[0]->id && $job->conversationId === $messages[0]->ai_conversation_id);
 });
 
 it('ignores a message delivered twice', function () {
@@ -99,8 +99,19 @@ it('queues an answer for a non-text message too', function () {
 
     inbound('wamid.IMG', null, 'image')->assertOk();
 
-    expect(aiMessages($tenant)[0]->body)->toBe('')->and(aiMessages($tenant)[0]->wa_message_id)->toBe('wamid.IMG');
+    expect(aiMessages($tenant)[0]->body)->toBe('[image]')->and(aiMessages($tenant)[0]->wa_message_id)->toBe('wamid.IMG');
     Queue::assertPushed(AnswerCustomerJob::class);
+});
+
+// Final review I5: a reaction (👍 to "shall I book it?") is not a message to answer.
+it('ignores reactions and unsupported messages', function () {
+    [$tenant] = assistantTenant();
+
+    inbound('wamid.R', null, 'reaction')->assertOk();
+    inbound('wamid.U', null, 'unsupported')->assertOk();
+
+    expect(aiMessages($tenant))->toHaveCount(0);
+    Queue::assertNothingPushed();
 });
 
 it('turns the assistant on from the WhatsApp page on Profesyonel only', function () {

@@ -62,7 +62,16 @@ final class HandleWebhook
             if (! isset($message['from'], $message['id'])) {
                 continue;
             }
-            $text = ($message['type'] ?? null) === 'text' ? (string) ($message['text']['body'] ?? '') : null;
+            $type = (string) ($message['type'] ?? '');
+            $text = match (true) {
+                $type === 'text' => (string) ($message['text']['body'] ?? ''),
+                // Seen but not readable: the model asks for a written message, with the conversation in view.
+                in_array($type, ['image', 'video', 'audio', 'document', 'sticker', 'location', 'contacts'], true) => "[{$type}]",
+                default => null, // reactions, system and unsupported messages are not something to answer
+            };
+            if ($text === null || $text === '') {
+                continue;
+            }
             $this->onConnection($wabaId, fn (WhatsAppConnection $c, Tenant $tenant) => app(ReceiveCustomerMessage::class)
                 ->handle($c, $tenant, (string) $message['from'], (string) $message['id'], $text));
         }
