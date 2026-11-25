@@ -57,6 +57,7 @@ class Preflight extends Command
             [$proxyIps !== [], 'BUKLA_TLS_ASK_IPS must list the proxy address'],
             [$filled('bukla.custom_domain_target'), 'BUKLA_CUSTOM_DOMAIN_TARGET must be set'],
             [config('queue.default') === 'database', 'QUEUE_CONNECTION must be database'],
+            [config('payments.paytr.test_mode') !== true, 'PAYTR_TEST_MODE must be off (tenants take real payments)'],
             // Tenant and RLS bypass settings live on the connection; a persistent one would leak them (Faz 1 M1).
             [empty(config('database.connections.pgsql.options')[PDO::ATTR_PERSISTENT] ?? false), 'DB connection must not be persistent'],
             [config('payments.driver') === 'iyzico', 'PAYMENT_DRIVER must be iyzico'],

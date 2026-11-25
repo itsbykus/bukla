@@ -17,6 +17,12 @@ return [
     ],
 
     // How long a paid slot is held while the customer pays (spec §8: about 10 minutes).
+    // A Profesyonel tenant's own PayTR store (Faz 10); keys live on the tenant's account row, not here.
+    'paytr' => [
+        'base_url' => 'https://www.paytr.com',
+        'test_mode' => (bool) env('PAYTR_TEST_MODE', false),
+    ],
+
     'hold_minutes' => 10,
 
     // The tenant's share is approved for transfer this long after the appointment ends.

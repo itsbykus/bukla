@@ -84,6 +84,7 @@ it('fails on each condition', function (string $key, mixed $value) {
     'persistent pdo' => ['database.connections.pgsql.options', [PDO::ATTR_PERSISTENT => true]],
     'fake payments' => ['payments.driver', 'fake'],
     'iyzico sandbox' => ['payments.iyzico.base_url', 'https://sandbox-api.iyzipay.com'],
+    'paytr test mode' => ['payments.paytr.test_mode', true],
     'fake whatsapp' => ['whatsapp.driver', 'fake'],
     'log otp' => ['bukla.otp.driver', 'log'],
     'fake google' => ['services.google.driver', 'fake'],
