@@ -258,7 +258,8 @@ it('hands over and apologises when the answer fails', function () {
 it('runs once per conversation at a time, within the queue timeout', function () {
     $job = new AnswerCustomerJob('t', 1, 7);
 
-    expect($job->tries)->toBe(1)->and($job->timeout)->toBe(80)
+    // Waiting for the lock is not a failure (tries); an exception still ends it at once (maxExceptions).
+    expect($job->maxExceptions)->toBe(1)->and($job->tries)->toBeGreaterThan(1)->and($job->timeout)->toBe(80)
         ->and($job->middleware()[0])->toBeInstanceOf(WithoutOverlapping::class)
         ->and($job->middleware()[0]->key)->toBe('assistant:7');
 });
@@ -295,4 +296,19 @@ it('stays quiet after the plan drops below Profesyonel', function () {
     customerSays($tenant, $conversation, 'Merhaba');
 
     expect(model()->calls())->toBe([])->and(wa2()->callsTo('sendText'))->toBe([]);
+});
+
+// Security review: a failure notice must not reach a conversation already handed over or a plan without the assistant.
+it('sends no fallback for a handed-over conversation or a plan without the assistant', function () {
+    [$tenant, , $conversation] = assistantFixture();
+    $message = app(CurrentTenant::class)->run($tenant, fn () => AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Merhaba']));
+    app(CurrentTenant::class)->run($tenant, fn () => $conversation->update(['paused_until' => now()->addHour()]));
+
+    (new AnswerCustomerJob($tenant->id, $message->id, $conversation->id))->failed(new RuntimeException('x'));
+
+    app(CurrentTenant::class)->run($tenant, fn () => $conversation->update(['paused_until' => null]));
+    $tenant->changePlan('standart');
+    (new AnswerCustomerJob($tenant->id, $message->id, $conversation->id))->failed(new RuntimeException('x'));
+
+    expect(wa2()->callsTo('sendText'))->toBe([]);
 });

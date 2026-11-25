@@ -18,14 +18,17 @@ use Throwable;
 
 /**
  * Answers one customer message with the booking assistant. Carries ids only (a queued job has no tenant).
- * One try: a retry could book a second time or contradict a booking it already made; a run that fails
- * tells the customer the business will reply and hands the conversation over. One run per conversation.
+ * One run per conversation: a job waiting for the lock is released and tried again (tries), but an
+ * exception ends it at once (maxExceptions): a retry could book a second time or contradict a booking
+ * it already made. A run that fails tells the customer the business will reply and hands over.
  */
 final class AnswerCustomerJob implements ShouldQueueAfterCommit
 {
     use Queueable;
 
-    public int $tries = 1;
+    public int $tries = 10;
+
+    public int $maxExceptions = 1;
 
     /** Below the database queue's retry_after (90 s). */
     public int $timeout = 80;
@@ -61,6 +64,10 @@ final class AnswerCustomerJob implements ShouldQueueAfterCommit
     {
         report($e);
         $this->inTenant(function (Tenant $tenant, AiConversation $conversation, WhatsAppConnection $connection) {
+            // Already with the business, or the plan no longer has the assistant: say nothing.
+            if ($conversation->isPaused() || ! app(Entitlements::class)->can($tenant, Feature::AiWhatsappBooking)) {
+                return;
+            }
             app(BookingAssistant::class)->handOff($conversation, 'assistant_stopped');
             $this->send(app(WhatsAppGateway::class), $connection, $conversation, __('assistant.fallback', [], $tenant->locale));
         });
