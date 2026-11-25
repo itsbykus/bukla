@@ -392,11 +392,11 @@ Run: `git ls-files | grep -E '(^|/)\.env$|\.local/|\.pem$|id_ed25519|pg-.*\.txt'
 Run: `git grep -nE '(sk_live|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|JBSWY3DPEHPK3PXP)' -- . ':!docs/superpowers/PROGRESS.md'` → boş olmalı. Deneme 2FA anahtarı yalnızca PROGRESS.md'deki yerel notta bulunur; o not "yalnızca yerel deneme verisi" diye işaretlidir.
 Run: `git log --all --diff-filter=A --name-only --format= | sort -u | grep -E '(^|/)\.env$|\.local/'` → boş olmalı (geçmişte de sır yok).
 
-- [ ] **Step 5: Kullanıcıdan push onayı al**
+- [x] **Step 5: Kullanıcıdan push onayı al**
 
 Kullanıcıya şu söylenir: "`ornek-hesap/Bukla` (özel) deposuna `main` dalı ve `faz-01..08` etiketleri gönderilecek." Kullanıcı açıkça onay vermeden sonraki adıma geçilmez.
 
-- [ ] **Step 6: Push ve CI**
+- [x] **Step 6: Push ve CI**
 
 ```bash
 git remote add origin https://github.com/ornek-hesap/Bukla.git
@@ -407,7 +407,7 @@ gh run watch --exit-status
 
 Expected: `tests`, `image` ve `backup` yeşil. `deploy` atlanır (`COOLIFY_WEBHOOK_URL` yok). Kırmızı iş olursa `superpowers:systematic-debugging` ile düzeltilir, ayrı commit atılır, push edilir ve yeniden izlenir.
 
-- [ ] **Step 7: `v1.0.0` etiketi**
+- [x] **Step 7: `v1.0.0` etiketi**
 
 ```bash
 git tag -a v1.0.0 -m "Bukla MVP v1.0.0 (yayına hazır; sunucu kurulumu docs/deploy/KURULUM.md)"
