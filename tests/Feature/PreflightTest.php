@@ -48,6 +48,9 @@ beforeEach(function () {
         'whatsapp.platform.token' => 'g',
         'services.google.client_id' => 'h',
         'services.google.client_secret' => 'i',
+        'invoicing.driver' => 'parasut',
+        'invoicing.parasut.client_id' => 'j',
+        'invoicing.parasut.client_secret' => 'k',
     ]);
 });
 
@@ -107,6 +110,9 @@ it('fails on each condition', function (string $key, mixed $value) {
     'no platform token' => ['whatsapp.platform.token', null],
     'no google client id' => ['services.google.client_id', ''],
     'no google client secret' => ['services.google.client_secret', null],
+    'fake invoicing' => ['invoicing.driver', 'fake'],
+    'no parasut client id' => ['invoicing.parasut.client_id', ''],
+    'no parasut client secret' => ['invoicing.parasut.client_secret', null],
 ]);
 
 it('lists every problem at once', function () {

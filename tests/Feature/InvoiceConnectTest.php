@@ -1,0 +1,113 @@
+<?php
+
+use App\Filament\Esnaf\Pages\InvoiceSettings;
+use App\Invoicing\Connections;
+use App\Invoicing\FakeInvoiceProvider;
+use App\Invoicing\InvoiceError;
+use App\Invoicing\InvoiceProvider;
+use App\Models\InvoiceConnection;
+use App\Models\Tenant;
+use App\Models\User;
+use App\Tenancy\CurrentTenant;
+use Filament\Facades\Filament;
+use Illuminate\Support\Facades\DB;
+
+use function Pest\Livewire\livewire;
+
+function invoiceOwner(): array
+{
+    [$tenant] = bookingFixture();
+    $owner = actAsEsnafFor($tenant);
+
+    return [$tenant, $owner];
+}
+
+function connectParasut(Tenant $tenant): InvoiceConnection
+{
+    $redirect = test()->get(route('parasut.connect', ['tenant' => $tenant->slug]))->assertRedirect()->headers->get('Location');
+    test()->get($redirect)->assertRedirect(InvoiceSettings::getUrl(tenant: $tenant));
+
+    return app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::sole());
+}
+
+it('connects a Paraşüt company and stores encrypted tokens', function () {
+    [$tenant] = invoiceOwner();
+
+    $connection = connectParasut($tenant);
+
+    expect([$connection->provider, $connection->status, $connection->company_id, $connection->company_name])->toBe(['parasut', 'connected', FakeInvoiceProvider::COMPANY_ID, FakeInvoiceProvider::COMPANY_NAME])
+        ->and($connection->vat_rate)->toBe(20)->and($connection->auto_issue)->toBeTrue()
+        ->and(DB::table('invoice_connections')->value('refresh_token'))->not->toBe($connection->refresh_token); // encrypted at rest
+    livewire(InvoiceSettings::class)->assertSee(FakeInvoiceProvider::COMPANY_NAME)->assertDontSee($connection->access_token);
+});
+
+it('refuses a callback with a wrong state or for another tenant', function () {
+    [$tenant] = invoiceOwner();
+    $redirect = $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->headers->get('Location');
+
+    $this->get(route('parasut.callback', ['state' => 'not-mine', 'code' => 'fake']))->assertForbidden();
+    $this->get(route('parasut.callback', ['code' => 'fake']))->assertForbidden();
+
+    // Another business the user is not in.
+    [$other] = bookingFixture(['slug' => 'baska-isletme']);
+    $this->get(route('parasut.connect', ['tenant' => $other->slug]))->assertForbidden();
+
+    expect(app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::count()))->toBe(0);
+});
+
+it('refreshes an expired token and keeps the new refresh token', function () {
+    [$tenant] = invoiceOwner();
+    $connection = connectParasut($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => $connection->update(['token_expires_at' => now()->subMinute()]));
+
+    $token = app(CurrentTenant::class)->run($tenant, fn () => app(Connections::class)->accessToken($connection->fresh()));
+
+    $fresh = app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh());
+    expect($token)->toBe($fresh->access_token)->and($fresh->refresh_token)->not->toBe($connection->refresh_token)
+        ->and($fresh->token_expires_at->isFuture())->toBeTrue();
+});
+
+it('marks the connection broken on invalid_grant', function () {
+    [$tenant] = invoiceOwner();
+    $connection = connectParasut($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => $connection->update(['token_expires_at' => now()->subMinute()]));
+    app(InvoiceProvider::class)->failNext('refresh', new InvoiceError('invalid_grant', 'invalid_grant', disconnects: true));
+
+    expect(fn () => app(CurrentTenant::class)->run($tenant, fn () => app(Connections::class)->accessToken($connection->fresh())))->toThrow(InvoiceError::class);
+
+    $fresh = app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh());
+    expect($fresh->status)->toBe('disconnected')->and($fresh->last_error)->toContain('invalid_grant');
+});
+
+it('saves the VAT rate and auto issue, rejecting other rates', function () {
+    [$tenant] = invoiceOwner();
+    connectParasut($tenant);
+
+    livewire(InvoiceSettings::class)->fillForm(['vat_rate' => 10, 'auto_issue' => false])->call('save')->assertHasNoFormErrors();
+    livewire(InvoiceSettings::class)->fillForm(['vat_rate' => 18])->call('save')->assertHasFormErrors(['vat_rate']);
+
+    $connection = app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::sole());
+    expect($connection->vat_rate)->toBe(10)->and($connection->auto_issue)->toBeFalse();
+});
+
+it('disconnects and forgets the tokens', function () {
+    [$tenant] = invoiceOwner();
+    connectParasut($tenant);
+
+    livewire(InvoiceSettings::class)->callAction('disconnect');
+
+    $connection = app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::sole());
+    expect($connection->status)->toBe('disconnected')->and($connection->access_token)->toBeNull()->and($connection->refresh_token)->toBeNull();
+});
+
+it('hides the page from staff', function () {
+    [$tenant] = bookingFixture();
+    $staff = User::factory()->create();
+    $staff->tenants()->attach($tenant, ['role' => 'staff']);
+    $this->actingAs($staff);
+    Filament::setCurrentPanel('esnaf');
+    Filament::setTenant($tenant);
+
+    expect(InvoiceSettings::canAccess())->toBeFalse();
+    $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->assertForbidden();
+});

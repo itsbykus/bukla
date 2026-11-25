@@ -14,6 +14,9 @@ use App\Domains\SystemDnsResolver;
 use App\Google\FakeGoogleCalendar;
 use App\Google\GoogleCalendar;
 use App\Google\HttpGoogleCalendar;
+use App\Invoicing\FakeInvoiceProvider;
+use App\Invoicing\InvoiceProvider;
+use App\Invoicing\ParasutProvider;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoGateway;
 use App\Payments\Iyzico\IyzicoSubscriptions;
@@ -56,6 +59,13 @@ class AppServiceProvider extends ServiceProvider
                 ? throw new InvalidArgumentException('GOOGLE_DRIVER=fake is not allowed in production.')
                 : new FakeGoogleCalendar,
             default => throw new InvalidArgumentException('Unknown GOOGLE_DRIVER: '.config('services.google.driver')),
+        });
+        $this->app->singleton(InvoiceProvider::class, fn () => match (config('invoicing.driver')) {
+            'parasut' => new ParasutProvider,
+            'fake' => app()->isProduction()
+                ? throw new InvalidArgumentException('INVOICING_DRIVER=fake is not allowed in production.')
+                : new FakeInvoiceProvider,
+            default => throw new InvalidArgumentException('Unknown INVOICING_DRIVER: '.config('invoicing.driver')),
         });
         $this->app->bind(WebPush::class, fn () => new WebPush(['VAPID' => [
             'subject' => config('services.webpush.subject'),

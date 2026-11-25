@@ -7,6 +7,7 @@ use App\Http\Controllers\GoogleOAuthController;
 use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\ParasutOAuthController;
 use App\Http\Controllers\PaymentLinkController;
 use App\Http\Controllers\PaymentReturnController;
 use App\Http\Controllers\PaytrCallbackController;
@@ -58,6 +59,9 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
     // Google Calendar consent (Faz 7): the signed-in user's own account for their own staff calendar.
     Route::get('/panel/google/baglan', [GoogleOAuthController::class, 'connect'])->name('google.connect');
     Route::get('/panel/google/donus', [GoogleOAuthController::class, 'callback'])->name('google.callback');
+    // Paraşüt for e-arşiv invoices (Faz 10): the owner's own company.
+    Route::get('/panel/parasut/baglan', [ParasutOAuthController::class, 'connect'])->name('parasut.connect');
+    Route::get('/panel/parasut/donus', [ParasutOAuthController::class, 'callback'])->name('parasut.callback');
     Route::post('/panel/push', [PushSubscriptionController::class, 'store'])->name('push.store');
     Route::delete('/panel/push', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
     // A superadmin leaves "esnafın gözünden görüntüleme" (Faz 8); the admin session stays.
