@@ -11,7 +11,7 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
 - Hetzner:
   - İki Cloud sunucu, aynı özel ağda (Network). Konum Almanya ya da Finlandiya; aydınlatma metinleri bunu söylüyor.
     - `bukla-app`: Coolify, uygulama, kuyruk, zamanlayıcı. En az 4 GB RAM.
-    - `bukla-db`: PostgreSQL. En az 4 GB RAM, yedek için yeterli disk.
+    - `bukla-db`: PostgreSQL. En az 4 GB RAM. Disk, veritabanının en az iki katı artı WAL payı olur: aylık geri yükleme denemesi tam bir kopyayı aynı diske açar. Disk %80'i geçerse büyütülür.
   - Storage Box (yedek, 1. konum).
   - Object Storage, iki bucket:
     - `bukla-digital`: satılan dosyalar, özel.
@@ -28,7 +28,9 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
 
 ## 2. Veritabanı (`bukla-db`)
 
-1. Storage Box için bir SSH anahtarı üretilir ve Storage Box'a eklenir. Sunucuda `/root/.ssh/pgbackrest/` altına konur: `id_ed25519` ve `id_ed25519.pub`. Dosyaların sahibi 999 (konteynerdeki `postgres` kullanıcısı), izinleri 600 olur.
+1. Storage Box için bir SSH anahtarı üretilir ve Storage Box'a eklenir. Sunucuda `/root/.ssh/pgbackrest/` altına konur: `id_ed25519` ve `id_ed25519.pub`. Storage Box'ın host anahtarı da aynı klasöre alınır; pgBackRest host anahtarını sıkı denetler, bu dosya yoksa yedek ve WAL arşivi çalışmaz:
+   `ssh-keyscan -p 23 <kullanıcı>.your-storagebox.de > /root/.ssh/pgbackrest/known_hosts`
+   Klasördeki dosyaların sahibi 999 (konteynerdeki `postgres` kullanıcısı), izinleri 600 olur.
 2. Coolify'da yeni kaynak açılır:
    - Tür: Docker Compose. Depo `ornek-hesap/Bukla`, dal `main`. Compose yolu `/deploy/db/compose.yml`. Sunucu `bukla-db`.
 3. Ortam değişkenleri girilir:
@@ -39,13 +41,13 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
    - Yedek şifreleri: `PGBACKREST_REPO1_CIPHER_PASS`, `PGBACKREST_REPO2_CIPHER_PASS`. Yedek, bu parolalar olmadan açılmaz. Parolalar anahtarlar.env'nin dışında, ikinci bir güvenli yerde de saklanır.
 4. Deploy edilir. Sonra ilk yedek bir kez elle alınır ve iki repo kontrol edilir:
    `docker exec -u postgres <db-konteyneri> bukla-backup`
-   Komut `pgbackrest info` çıktısıyla biter. Orada iki repo da görünmeli.
+   Komut her repo için ayrı bir tam yedek alır ve `pgbackrest info` çıktısıyla biter. Çıktıda **iki repoda da** birer `full backup` görünmeli.
 5. Coolify'da bu kaynağa iki zamanlanmış görev (Scheduled Task) eklenir. Kullanıcı `postgres` olur, saatler Europe/Istanbul:
    - `bukla-backup`: her gün 03:00 (`0 3 * * *`).
-   - `bukla-restore-test "select count(*) from tenants"`: her ayın 1'i 05:00 (`0 5 1 * *`). Son yedeği ve sonraki WAL'i geçici bir kopyaya geri yükler, sayıyı yazar, kopyayı siler.
+   - `bukla-restore-test "select max(created_at) from appointments"`: her ayın 1'i 05:00 (`0 5 1 * *`). Son yedeği ve sonraki WAL'i geçici bir kopyaya geri yükler, sorgunun sonucunu yazar, kopyayı siler. Çıkan zaman denemeden birkaç dakika öncesine yakın olmalı; gece yedeğinin saati çıkarsa WAL geri gelmiyor demektir. İkinci konumu denemek için görev `PGBACKREST_REPO=2` ortam değişkeniyle de eklenir (her ayın 15'i).
 6. Coolify bildirimlerinde "Scheduled task failed" e-postası açılır. Yedek ya da geri yükleme denemesi başarısız olursa haber gelir.
 
-WAL arşivi sürekli çalışır (`archive_command`). Anlık noktaya dönmek gerekirse pgBackRest'in `--type=time --target="..."` seçenekleriyle geri yükleme yapılır; bu iş yeni bir veri klasörüne, uygulama durdurulmuşken yapılır.
+WAL arşivi sürekli çalışır (`archive_command`, en geç 60 saniyede bir: `archive_timeout`). Sunucu kaybolursa en çok yaklaşık son bir dakikanın yazdıkları gider. Repo'lara uzun süre ulaşılamazsa WAL `pg_wal` klasöründe birikir ve diski doldurur; Coolify'da yedek görevi hatası bunun ilk işaretidir. Anlık noktaya dönmek gerekirse pgBackRest'in `--type=time --target="..."` seçenekleriyle geri yükleme yapılır. Bu iş yeni bir veri klasörüne, uygulama durdurulmuşken yapılır.
 
 ## 3. Uygulama (`bukla-app`)
 
@@ -64,12 +66,13 @@ WAL arşivi sürekli çalışır (`archive_command`). Anlık noktaya dönmek ger
    - S3: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION`, `AWS_BUCKET=bukla-digital`, `AWS_ENDPOINT=https://fsn1.your-objectstorage.com`.
    - iyzico (canlı): `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_MERCHANT_ID`.
    - WhatsApp: `WHATSAPP_*`. Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
-   - VAPID: 4. bölümde üretilir.
+   - VAPID (panel bildirimleri): ilk deploy'dan önce bir kez üretilir. Geliştirme bilgisayarında `php artisan bukla:vapid --show` çalıştırılır (Windows'ta önce CLAUDE.md'deki `OPENSSL_CONF` ayarı). Çıkan iki satır `VAPID_PUBLIC_KEY` ve `VAPID_PRIVATE_KEY` olarak girilir, ayrıca `VAPID_SUBJECT=mailto:destek@bukla.app`. Anahtarlar bir daha değiştirilmez; değişirse bütün tarayıcılar bildirimi yeniden açmak zorunda kalır.
    - Yasal: avukat onayından sonra `LEGAL_DRAFT=false`, ayrıca `LEGAL_COMPANY_NAME`, `LEGAL_COMPANY_ADDRESS`, `LEGAL_COMPANY_EMAIL`.
    - `BUKLA_CUSTOM_DOMAIN_TARGET`: esnafa gösterilen CNAME hedefi, ör. `sites.bukla.app`.
-   - `BUKLA_TLS_ASK_IPS`: Caddy proxy konteynerinin Coolify ağındaki IP'si. Sunucuda `docker inspect coolify-proxy` ile bulunur.
+   - `BUKLA_TLS_ASK_IPS`: Caddy proxy'nin uygulamaya ulaştığı Docker ağının alt ağı (CIDR), ör. `10.0.1.0/24`. Konteyner IP'si yeniden başlatmada değişir, alt ağ değişmez. Ağ, `docker network inspect <ağ>` ile bulunur: hem `coolify-proxy`'nin hem `app` konteynerinin bağlı olduğu ağ.
    - `SENTRY_LARAVEL_DSN`: 6. bölüm.
-3. **Açılış denetimi:** `APP_ENV=production` iken konteyner başlarken `php artisan bukla:preflight` çalışır. Bir ayar eksik ya da yer tutucuysa konteyner açılmaz ve log'da eksiklerin hepsi listelenir (ör. `LEGAL_DRAFT must be false`). Bu durumda geçişler de çalışmaz. Eksikler tamamlanıp yeniden deploy edilir.
+3. **Açılış denetimi:** `APP_ENV=production` iken konteyner başlarken `php artisan bukla:preflight` çalışır. Zorunlu bir ayar eksik, yer tutucu ya da deneme değerindeyse konteyner açılmaz ve log'da eksiklerin hepsi listelenir (ör. `LEGAL_DRAFT must be false`). Liste `app/Console/Commands/Preflight.php`'dedir; anahtarların doğru olup olmadığını değil, girilip girilmediğini denetler, doğruluğunu 9. bölümdeki smoke komutları dener. Bu durumda geçişler de çalışmaz. Eksikler tamamlanıp yeniden deploy edilir.
+   - Avukat onayı gelmeden `LEGAL_DRAFT=false` yapılamadığı için üretim konteyneri açılmaz. Arada canlı anahtarlarla deneme yapmak gerekirse `APP_ENV=staging` ile açılır: denetim atlanır, site kimseye duyurulmaz.
 4. Yalnızca `app` konteyneri veritabanı geçişlerini çalıştırır. `worker` kuyruğu, `scheduler` zamanlanmış işleri yürütür; hatırlatmalar 10 dakikada bir, saklama süresi temizliği her gün 04:00. Yüklenen görseller `storage-app` biriminde durur ve deploy'larda kaybolmaz. Bu birim de yedeklenir: Coolify'ın birim yedeği ya da Hetzner sunucu yedeği açılır.
 
 ## 4. Alan adları, DNS ve sertifika
@@ -95,11 +98,10 @@ WAL arşivi sürekli çalışır (`archive_command`). Anlık noktaya dönmek ger
 
 Coolify'da `app` konteynerinin terminalinden:
 
-1. `php artisan bukla:vapid`: panel bildirimleri için anahtar üretir. `--force` kullanılmaz; kullanılırsa bütün tarayıcılar bildirimi yeniden açmak zorunda kalır. Çıkan iki değer Coolify'a `VAPID_PUBLIC_KEY` ve `VAPID_PRIVATE_KEY` olarak girilir. Ayrıca `VAPID_SUBJECT=mailto:destek@bukla.app`. Sonra yeniden deploy edilir.
-2. `php artisan bukla:superadmin <e-posta>`: superadmin hesabı. Tek kullanımlık parola bir kez gösterilir. İlk girişte 2FA kurulur.
-3. `php artisan db:seed --class=PlanSeeder`: paketler (yalnızca boş veritabanında).
-4. `php artisan bukla:billing-sync`: paket fiyatları için iyzico ödeme planları.
-5. `php artisan bukla:whatsapp-platform-templates`: platform numarasının WhatsApp şablonları.
+1. `php artisan bukla:superadmin <e-posta>`: superadmin hesabı. Tek kullanımlık parola bir kez gösterilir. İlk girişte 2FA kurulur.
+2. `php artisan db:seed --class=PlanSeeder`: paketler. Yalnızca boş veritabanında çalıştırılır; tekrar çalışırsa panelden değiştirilmiş fiyatları sıfırlar.
+3. `php artisan bukla:billing-sync`: paket fiyatları için iyzico ödeme planları.
+4. `php artisan bukla:whatsapp-platform-templates`: platform numarasının WhatsApp şablonları.
 
 ## 6. Hata takibi
 
@@ -137,7 +139,7 @@ Uygulama logları `stderr`'e yazılır ve Coolify'da kaynağın "Logs" sekmesind
 - [ ] Panel bildirimi gerçek telefonlarda: Android Chrome ve "Ana Ekrana Ekle" ile kurulmuş iPhone.
 - [ ] Gerçek bir alan adıyla esnafın kendi alan adı: TXT doğrulaması, CNAME, sertifika.
 - [ ] Deneme esnafla uçtan uca bir randevu: kapora, onay mesajı, hatırlatma, Randevularım.
-- [ ] `bukla-restore-test` bir kez elle çalıştırıldı, sayı doğru.
+- [ ] `bukla-restore-test "select max(created_at) from appointments"` iki repo için de (`PGBACKREST_REPO=1` ve `2`) elle çalıştırıldı; çıkan zaman güncel.
 - [ ] Yasal metinler avukat onaylı. `LEGAL_DRAFT=false`, değişen metinlerin `config/legal.php` sürümü artırıldı.
 - [ ] VERBİS, ETBİS, yurt dışı aktarım bildirimi (avukat).
 

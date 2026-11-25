@@ -88,14 +88,17 @@ jobs:
       - name: Production refuses to start with missing settings, before migrating
         run: |
           set +e
-          timeout 120 docker run --rm --network host \
+          out=$(timeout 120 docker run --rm --network host \
             -e APP_ENV=production -e APP_KEY="$APP_KEY" -e AUTORUN_ENABLED=true \
             -e DB_HOST=127.0.0.1 -e DB_DATABASE=platform_prod_probe -e DB_USERNAME=platform -e DB_PASSWORD=platform \
-            bukla-app
+            bukla-app 2>&1)
           code=$?
           set -e
+          echo "$out" | tail -40
           echo "exit code: $code"
           [ "$code" -ne 0 ] && [ "$code" -ne 124 ]
+          # It stopped because of preflight, not some other early crash.
+          echo "$out" | grep -q 'LEGAL_DRAFT must be false'
           [ -z "$($PSQL -d platform_prod_probe -Atc "select to_regclass('migrations')")" ]
       - if: failure()
         run: docker logs app 2>&1 | tail -80 || true

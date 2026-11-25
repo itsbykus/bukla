@@ -1,6 +1,11 @@
 #!/bin/sh
 # Nightly full backup (Coolify scheduled task, as postgres). stanza-create is a no-op once the stanza exists.
+# pgBackRest backs up to one repo per run, so every configured repo gets its own full backup (spec §13: two locations).
 set -e
 pgbackrest stanza-create
-pgbackrest --type=full backup
+for repo in 1 2 3 4; do
+    eval "type=\${PGBACKREST_REPO${repo}_TYPE:-}"
+    [ -n "$type" ] || continue
+    pgbackrest --repo="$repo" --type=full backup
+done
 pgbackrest info

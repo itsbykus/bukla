@@ -27,6 +27,7 @@ x-app: &app
     DB_PASSWORD: ${DB_PASSWORD}
     SESSION_DRIVER: database
     SESSION_DOMAIN: ""
+    SESSION_SECURE_COOKIE: "true"
     QUEUE_CONNECTION: database
     CACHE_STORE: database
     FILESYSTEM_DISK: local
