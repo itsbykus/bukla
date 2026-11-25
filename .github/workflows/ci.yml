@@ -1,0 +1,118 @@
+# Faz 9: tests, image build, backup/restore test; deploy to Coolify only when all pass on main
+# and the repository variable COOLIFY_WEBHOOK_URL (+ secret COOLIFY_TOKEN) exists.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # psql from the postgres image, so the runner's client version never matters.
+  PSQL: docker run --rm --network host -e PGPASSWORD=postgres postgres:17 psql -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USERNAME: platform
+      DB_PASSWORD: platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, intl, bcmath, gd, exif, zip
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Database role (non-superuser, like production)
+        run: |
+          $PSQL -c "create role platform login nosuperuser nobypassrls password 'platform'"
+          $PSQL -c "create database platform_test owner platform"
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan test
+
+  image:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t bukla-app .
+      - name: No secrets or local state in the image
+        run: docker run --rm --entrypoint sh bukla-app -c 'test ! -e .env && test ! -e .local && test ! -e .git'
+      - name: Databases
+        run: |
+          $PSQL -c "create role platform login nosuperuser nobypassrls password 'platform'"
+          $PSQL -c "create database platform owner platform"
+          $PSQL -c "create database platform_prod_probe owner platform"
+      - name: Start the web container (migrates on start)
+        run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+          . "$GITHUB_ENV"
+          docker run -d --name app --network host -v storage-app:/var/www/html/storage/app \
+            -e APP_ENV=local -e APP_KEY="$APP_KEY" -e AUTORUN_ENABLED=true \
+            -e DB_HOST=127.0.0.1 -e DB_DATABASE=platform -e DB_USERNAME=platform -e DB_PASSWORD=platform \
+            bukla-app
+          curl --retry 30 --retry-delay 2 --retry-all-errors -fsS http://localhost:8080/up
+          curl -fsS -o /dev/null http://localhost:8080/css/filament/filament/app.css
+          curl -fsS -o /dev/null http://localhost:8080/panel/login
+      - name: Uploaded files survive a new container
+        run: |
+          docker exec app sh -c 'echo probe > storage/app/public/probe.txt'
+          docker rm -f app
+          docker run --rm --entrypoint cat -v storage-app:/var/www/html/storage/app bukla-app storage/app/public/probe.txt | grep -qx probe
+      - name: Production refuses to start with missing settings, before migrating
+        run: |
+          set +e
+          timeout 120 docker run --rm --network host \
+            -e APP_ENV=production -e APP_KEY="$APP_KEY" -e AUTORUN_ENABLED=true \
+            -e DB_HOST=127.0.0.1 -e DB_DATABASE=platform_prod_probe -e DB_USERNAME=platform -e DB_PASSWORD=platform \
+            bukla-app
+          code=$?
+          set -e
+          echo "exit code: $code"
+          [ "$code" -ne 0 ] && [ "$code" -ne 124 ]
+          [ -z "$($PSQL -d platform_prod_probe -Atc "select to_regclass('migrations')")" ]
+      - if: failure()
+        run: docker logs app 2>&1 | tail -80 || true
+
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh deploy/db/ci-backup-test.sh
+
+  deploy:
+    needs: [tests, image, backup]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.COOLIFY_WEBHOOK_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          COOLIFY_TOKEN: ${{ secrets.COOLIFY_TOKEN }}
+          COOLIFY_WEBHOOK_URL: ${{ vars.COOLIFY_WEBHOOK_URL }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $COOLIFY_TOKEN" "$COOLIFY_WEBHOOK_URL"

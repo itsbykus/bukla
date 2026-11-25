@@ -279,7 +279,7 @@ git commit -m "feat: PostgreSQL imajı, pgBackRest yedekleri ve geri yükleme de
 - Consumes: Task 3 imajı, Task 4 `ci-backup-test.sh`
 - Produces: `main`'e push edilince ve PR açılınca çalışan dört iş. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni (repo variable) ve `COOLIFY_TOKEN` sırrı tanımlanınca çalışır.
 
-- [ ] **Step 1: `ci.yml` yaz**
+- [x] **Step 1: `ci.yml` yaz**
 
 - `tests`:
   - `ubuntu-latest`, servis `postgres:17` (`POSTGRES_PASSWORD=postgres`, sağlık kontrolü `pg_isready`).
@@ -303,12 +303,12 @@ git commit -m "feat: PostgreSQL imajı, pgBackRest yedekleri ve geri yükleme de
   - Komut: `curl -fsS -H "Authorization: Bearer ${{ secrets.COOLIFY_TOKEN }}" "${{ vars.COOLIFY_WEBHOOK_URL }}"`.
 - En üstte `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: true}`.
 
-- [ ] **Step 2: Yerel sözdizimi denetimi**
+- [x] **Step 2: Yerel sözdizimi denetimi**
 
 Run: `php -r 'echo json_encode(yaml_parse_file(".github/workflows/ci.yml")) ? "ok" : "bad";'`. `yaml` eklentisi yoksa `npx --yes yaml-lint .github/workflows/ci.yml` (geçici; `package.json`'a eklenmez).
 Expected: hata yok. Asıl deneme Task 6'da CI'da yapılır.
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add .github/workflows/ci.yml
