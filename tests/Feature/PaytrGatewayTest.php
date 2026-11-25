@@ -144,3 +144,35 @@ it('does not count a payment already refunded at PayTR', function () {
 
     expect($result->paid)->toBeFalse()->and($result->failureReason)->toBe('paytr:refunded');
 });
+
+// Final review I1: a format surprise must stop the order, never turn into a wrong "full" refund.
+it('refuses PayTR amounts it cannot read', function (string $amount) {
+    expect(fn () => PaytrAmount::toMinor($amount))->toThrow(InvalidArgumentException::class);
+})->with(['thousands separator' => '1.234,56', 'empty' => '', 'text' => 'abc', 'three decimals' => '1.234']);
+
+it('retries later when the status query amount is unreadable', function () {
+    Http::fake([PAYTR.'/*' => Http::response(['status' => 'success', 'payment_amount' => '1.234,56', 'test_mode' => '0'])]);
+
+    try {
+        paytrGateway()->fetchCheckout('oid1');
+        $this->fail('no error');
+    } catch (PaymentProviderError $e) {
+        expect($e->retryable)->toBeTrue()->and($e->providerCode)->toBe('paytr:amount');
+    }
+});
+
+it('treats a failed payment as not paid', function () {
+    Http::fake([PAYTR.'/*' => Http::response(['status' => 'failed', 'err_msg' => 'odeme basarisiz'])]);
+
+    expect(paytrGateway()->fetchCheckout('oid1')->paid)->toBeFalse();
+});
+
+it('sends a plain e-mail address to PayTR', function () {
+    Http::fake([PAYTR.'/odeme/api/get-token' => Http::response(['status' => 'success', 'token' => 'T'])]);
+    $request = paytrRequest();
+    $buyer = new Buyer('42', 'Zeynep', 'Kaya', 'zeynep@örnek.com', '+905321234567', 'Moda Cd. 5', '85.1.2.3');
+
+    paytrGateway()->startCheckout(new CheckoutRequest($request->orderId, $request->amount, $request->itemId, $request->itemName, null, null, $buyer, $request->callbackUrl));
+
+    Http::assertSent(fn (Request $r) => $r['email'] === 'noreply@'.config('bukla.app_domain'));
+});

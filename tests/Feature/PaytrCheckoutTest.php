@@ -171,3 +171,21 @@ it('pays only what the status query confirms', function () {
 it('answers OK for an unknown order so PayTR stops retrying', function () {
     expect($this->post('/webhooks/paytr', ['merchant_oid' => '01jdxyzorder0000000000000a', 'status' => 'success', 'total_amount' => '1', 'hash' => 'x'])->getContent())->toBe('OK');
 });
+
+it('records PayTR as the order\'s provider', function () {
+    paytrStatus(NOT_YET);
+    [, $order] = paytrOrder();
+
+    expect($order->provider)->toBe('paytr');
+});
+
+it('refunds a mismatched payment through PayTR with the order id', function () {
+    paytrStatus(['status' => 'success', 'payment_amount' => '400', 'test_mode' => '0']);
+    Http::fake(['https://www.paytr.com/odeme/iade' => Http::response(['status' => 'success', 'merchant_oid' => 'x', 'return_amount' => '400.00'])]);
+    [$tenant, $order] = paytrOrder();
+
+    $this->get(paytrReturn($order, 'ok'))->assertOk();
+
+    Http::assertSent(fn ($r) => str_ends_with($r->url(), '/odeme/iade') && $r['merchant_oid'] === $order->id && $r['return_amount'] === '400.00');
+    expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Refunded);
+});

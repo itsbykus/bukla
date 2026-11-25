@@ -20,6 +20,7 @@ use App\Payments\PaymentGateways;
 use App\Payments\RefundOrder;
 use App\Support\Money;
 use App\Tenancy\CurrentTenant;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 
@@ -249,4 +250,15 @@ it('shows where PayTR must send its notifications', function () {
     paytrSettings($tenant);
 
     livewire(OwnPaymentSettings::class)->fillForm(['provider' => 'paytr'])->assertSee(route('webhooks.paytr'));
+});
+
+// Final review I2: two saves at once must not leave two accounts taking orders.
+it('never keeps two active own accounts', function () {
+    [$tenant] = ownFixture();
+    connectOwnAccount($tenant);
+
+    // Own savepoint, as the settings page saves inside DB::transaction.
+    expect(fn () => app(CurrentTenant::class)->run($tenant, fn () => DB::transaction(fn () => TenantPaymentAccount::create([
+        'provider' => 'paytr', 'merchant_id' => '1', 'api_key' => 'k', 'secret_key' => 's', 'verified_at' => now(),
+    ]))))->toThrow(UniqueConstraintViolationException::class, 'tenant_payment_accounts_one_active');
 });

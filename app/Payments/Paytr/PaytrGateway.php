@@ -12,6 +12,7 @@ use App\Support\Money;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\URL;
+use InvalidArgumentException;
 
 /**
  * A tenant's own PayTR store (spec §3, §10; Faz 10): iFrame API, the "Bildirim URL" callback, status
@@ -62,7 +63,7 @@ final class PaytrGateway implements PaymentGateway
             'merchant_id' => $this->merchantId,
             'user_ip' => $request->buyer->ip,
             'merchant_oid' => $oid,
-            'email' => $request->buyer->email,
+            'email' => preg_match('/^[\x21-\x7E]+$/', $request->buyer->email) ? $request->buyer->email : 'noreply@'.config('bukla.app_domain'), // PayTR: no Turkish characters
             'payment_amount' => $amount,
             'user_basket' => $basket,
             'no_installment' => '1',
@@ -102,7 +103,7 @@ final class PaytrGateway implements PaymentGateway
 
         if (($json['status'] ?? null) !== 'success') {
             $code = (string) ($json['err_no'] ?? 'unknown');
-            if ($code === self::NOT_FOUND) {
+            if ($code === self::NOT_FOUND || ($json['status'] ?? null) === 'failed') {
                 return new CheckoutResult(false, $token, null, null, null, null, 1, 'paytr:not_paid'); // not paid (yet)
             }
 
@@ -117,9 +118,15 @@ final class PaytrGateway implements PaymentGateway
             return new CheckoutResult(false, $token, null, null, null, null, 1, 'paytr:refunded');
         }
 
-        $fee = filled($json['kesinti_tutari'] ?? null) ? Money::of(PaytrAmount::toMinor((string) $json['kesinti_tutari']), 'TRY') : null;
+        try {
+            $paid = Money::of(PaytrAmount::toMinor((string) ($json['payment_amount'] ?? '')), 'TRY');
+            $fee = filled($json['kesinti_tutari'] ?? null) ? Money::of(PaytrAmount::toMinor((string) $json['kesinti_tutari']), 'TRY') : null;
+        } catch (InvalidArgumentException $e) {
+            // Never guess: a misread amount would look like a mismatch and refund the wrong sum. Reconcile asks again.
+            throw new PaymentProviderError($e->getMessage(), 'paytr:amount', retryable: true, payload: $json);
+        }
 
-        return new CheckoutResult(true, $token, Money::of(PaytrAmount::toMinor((string) $json['payment_amount']), 'TRY'), $token, $token, $fee, 1, null);
+        return new CheckoutResult(true, $token, $paid, $token, $token, $fee, 1, null);
     }
 
     public function approveItem(string $transactionId): void

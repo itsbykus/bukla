@@ -74,7 +74,7 @@ final class StartCheckout
             'commission_bps' => $bps,
             'commission_minor' => $split->commission->amount,
             'to_tenant_minor' => $split->toTenant->amount,
-            'provider' => (string) config('payments.driver'),
+            'provider' => $ownAccount->provider ?? (string) config('payments.driver'),
             'provider_account' => $account,
             'payment_account_id' => $ownAccount?->id,
             'consent_version' => $this->documents->version(),

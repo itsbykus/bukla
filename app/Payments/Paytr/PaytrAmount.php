@@ -3,15 +3,19 @@
 namespace App\Payments\Paytr;
 
 use App\Support\Money;
+use InvalidArgumentException;
 
 /** PayTR writes amounts as lira text ("10,8", "450", "1234.56"); requests and our records use minor units. */
 final class PaytrAmount
 {
+    /** Only "450", "10,8" or "1234.56": anything else (thousands separators, empty, text) is refused. */
     public static function toMinor(string $lira): int
     {
-        [$whole, $fraction] = array_pad(explode('.', str_replace(',', '.', trim($lira)), 2), 2, '');
+        if (! preg_match('/^(\d+)(?:[.,](\d{1,2}))?$/', trim($lira), $m)) {
+            throw new InvalidArgumentException("Unreadable PayTR amount: {$lira}");
+        }
 
-        return (int) $whole * 100 + (int) str_pad(substr($fraction, 0, 2), 2, '0');
+        return (int) $m[1] * 100 + (int) str_pad($m[2] ?? '', 2, '0');
     }
 
     /** "11.97": the refund API wants lira with a dot and two decimals. */
