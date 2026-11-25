@@ -25,7 +25,7 @@ final class ConsentDocuments
         $data = LegalDocuments::tenantData($tenant) + [
             'platform' => config('bukla.name'),
             'service' => $offer->name,
-            'when' => $local ? $local->translatedFormat('j F Y l').', '.$local->format('H.i') : null,
+            'when' => $local ? $local->localFormat('full_date').', '.$local->localFormat('time') : null,
             'kind' => $offer->type->value,
             'sessions' => $offer->session_count,
             'validityDays' => $offer->validity_days,

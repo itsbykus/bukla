@@ -61,21 +61,18 @@ final readonly class Money
     }
 
     /**
-     * Turkish follows the Bukla style: symbol first, no space, and no ",00" on whole amounts
-     * ("₺450", "₺1.234,56"). Other locales use their own ICU currency pattern.
+     * The Bukla style in every language: symbol first, no space, and no decimals on whole amounts
+     * ("₺450", "₺1.234,56", "₺1,234.56"). Separators follow the locale; the symbol is the Turkish
+     * one, because ICU's English writes "TRY" for the lira.
      */
     public function format(string $locale): string
     {
-        if (! str_starts_with(strtolower($locale), 'tr')) {
-            return (new NumberFormatter($locale, NumberFormatter::CURRENCY))->formatCurrency($this->amount / 100, $this->currency);
-        }
-
         $number = new NumberFormatter($locale, NumberFormatter::DECIMAL);
         $digits = $this->amount % 100 === 0 ? 0 : 2;
         $number->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $digits);
         $number->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $digits);
 
-        $symbol = (new NumberFormatter("{$locale}@currency={$this->currency}", NumberFormatter::CURRENCY))
+        $symbol = (new NumberFormatter("tr@currency={$this->currency}", NumberFormatter::CURRENCY))
             ->getSymbol(NumberFormatter::CURRENCY_SYMBOL);
 
         return $symbol.$number->format($this->amount / 100);

@@ -65,7 +65,7 @@
 
         @if ($offer && $step === 'details')
             @if ($isService)
-                <p class="body m-0">{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->translatedFormat('j F l') }}, {{ str_replace(':', '.', (string) $time) }}</p>
+                <p class="body m-0">{{ \Carbon\CarbonImmutable::parse($date)->locale(app()->getLocale())->localFormat('day') }}, {{ str_replace(':', __('formats.time_separator'), (string) $time) }}</p>
             @else
                 <p class="body m-0">{{ App\Support\Money::of($offer->price_minor, $offer->currency)->format(app()->getLocale()) }}</p>
             @endif

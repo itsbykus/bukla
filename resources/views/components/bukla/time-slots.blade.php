@@ -9,7 +9,7 @@
     @foreach ($slots as $slot)
         @php
             $time = $slot['time'];
-            $shown = str_replace(':', '.', $time);
+            $shown = str_replace(':', __('formats.time_separator'), $time);
             $full = (bool) ($slot['full'] ?? false);
             $on = $value === $time;
         @endphp

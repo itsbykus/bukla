@@ -83,7 +83,7 @@ final class AppointmentObserver
             (string) ($appointment->booked_name ?: $customer->name),
             $tenant->name,
             $appointment->offer->name,
-            $local->translatedFormat('j F l').' '.$local->format('H.i'),
+            $local->localFormat('day').' '.$local->localFormat('time'),
         ];
         if ($withLink) {
             $params[] = $customer->myBookingsUrl($tenant);

@@ -47,13 +47,13 @@
                     @php($deadline = $appointment->cancellationDeadline()->setTimezone($tz)->locale(app()->getLocale()))
                     <article class="flex flex-col gap-2 rounded-lg border border-line bg-surface-raised p-4" wire:key="a-{{ $appointment->id }}">
                         <p class="body m-0 font-semibold">{{ $appointment->offer->name }}</p>
-                        <p class="body m-0">{{ $local->translatedFormat('j F l') }}, {{ $local->format('H.i') }} · {{ $appointment->staffMember->name }}</p>
+                        <p class="body m-0">{{ $local->localFormat('day') }}, {{ $local->localFormat('time') }} · {{ $appointment->staffMember->name }}</p>
                         @if ($appointment->meetingUrl())
                             <a href="{{ $appointment->meetingUrl() }}" target="_blank" rel="noopener" class="body break-all">{{ __('my_bookings.join_meeting') }}</a>
                         @endif
                         <p class="small m-0 text-ink-muted">
                             @if (now()->lte($appointment->cancellationDeadline()))
-                                {{ __('my_bookings.free_until', ['when' => $deadline->translatedFormat('j F').' '.$deadline->format('H.i')]) }}
+                                {{ __('my_bookings.free_until', ['when' => $deadline->translatedFormat('j F').' '.$deadline->localFormat('time')]) }}
                             @else
                                 {{ __('my_bookings.past_deadline') }}
                             @endif
@@ -80,7 +80,7 @@
                                 @else
                                     <div class="grid grid-cols-4 gap-2">
                                         @foreach ($times as $slot)
-                                            <button type="button" class="bk-slot" wire:click="reschedule({{ $appointment->id }}, '{{ $rescheduleDate }}', '{{ $slot['time'] }}')">{{ str_replace(':', '.', $slot['time']) }}</button>
+                                            <button type="button" class="bk-slot" wire:click="reschedule({{ $appointment->id }}, '{{ $rescheduleDate }}', '{{ $slot['time'] }}')">{{ str_replace(':', __('formats.time_separator'), $slot['time']) }}</button>
                                         @endforeach
                                     </div>
                                 @endif
@@ -137,7 +137,7 @@
                 @foreach ($past as $appointment)
                     @php($local = $appointment->starts_at->setTimezone($tz)->locale(app()->getLocale()))
                     <p class="small m-0 text-ink-muted" wire:key="h-{{ $appointment->id }}">
-                        {{ $appointment->offer->name }} · {{ $local->translatedFormat('j F') }} {{ $local->format('H.i') }} · {{ __('appointments.statuses.'.$appointment->status->value) }}
+                        {{ $appointment->offer->name }} · {{ $local->translatedFormat('j F') }} {{ $local->localFormat('time') }} · {{ __('appointments.statuses.'.$appointment->status->value) }}
                     </p>
                 @endforeach
             </section>

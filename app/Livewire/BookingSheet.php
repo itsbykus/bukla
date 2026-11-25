@@ -525,7 +525,7 @@ class BookingSheet extends Component
         $local = $appointment->starts_at->setTimezone($this->tenant->timezone)->locale(app()->getLocale());
         $this->summary = [
             'offer' => $offer->name,
-            'when' => $local->translatedFormat('j F l').', '.$local->format('H.i'),
+            'when' => $local->localFormat('day').', '.$local->localFormat('time'),
             'staff' => $appointment->staffMember->name,
             'where' => $appointment->location === LocationMode::Online ? __('public.locations.online') : (string) ($this->tenant->profile?->address ?? ''),
             'my' => $this->myBookingsUrl($appointment->customer),

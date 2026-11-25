@@ -24,7 +24,7 @@ class NewAppointment extends PanelNotification
             'body' => implode(', ', [
                 $appointment->booked_name ?: $appointment->customer->name,
                 $appointment->offer->name,
-                $local->translatedFormat('j F').' '.$local->format('H.i'),
+                $local->translatedFormat('j F').' '.$local->localFormat('time'),
             ]),
             'url' => AppointmentResource::getUrl('index', panel: 'esnaf', tenant: $tenant),
             'customer_id' => $appointment->customer_id,

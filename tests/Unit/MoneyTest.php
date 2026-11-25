@@ -16,8 +16,10 @@ it('puts other currencies\' symbols first too in Turkish', function () {
     expect(Money::of(9900, 'EUR')->format('tr'))->toBe('€99');
 });
 
-it('keeps the locale\'s own pattern for other languages', function () {
-    expect(Money::of(45000, 'TRY')->format('en'))->toBe("TRY\u{00A0}450.00"); // ICU uses a no-break space
+it('uses the Bukla style in English too', function () {
+    expect(Money::of(45000, 'TRY')->format('en'))->toBe('₺450')
+        ->and(Money::of(123456, 'TRY')->format('en'))->toBe('₺1,234.56')
+        ->and(Money::of(9900, 'EUR')->format('en'))->toBe('€99');
 });
 
 it('takes a basis-point share rounding half up', function () {

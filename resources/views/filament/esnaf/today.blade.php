@@ -18,7 +18,7 @@
             @php($local = $appointment->starts_at->setTimezone($tenant->timezone))
             <a href="{{ App\Filament\Esnaf\Resources\Appointments\AppointmentResource::getUrl('index') }}"
                class="flex items-center gap-3 border-b border-gray-100 py-2 last:border-0 dark:border-white/10">
-                <span class="w-12 shrink-0 font-semibold">{{ $local->format('H.i') }}</span>
+                <span class="w-12 shrink-0 font-semibold">{{ $local->localFormat('time') }}</span>
                 <span class="flex min-w-0 flex-1 flex-col">
                     <span class="truncate">{{ $appointment->booked_name ?: $appointment->customer->name }} · {{ $appointment->offer->name }}</span>
                     <span class="truncate text-sm text-gray-500">{{ $appointment->staffMember->name }} · {{ __('appointments.statuses.'.$appointment->status->value) }}</span>

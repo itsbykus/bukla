@@ -19,7 +19,7 @@
         <x-filament::button size="sm" color="gray" wire:click="nextDay">{{ __('panel.calendar.next') }} ›</x-filament::button>
         <input type="date" wire:model.live="date" aria-label="{{ __('panel.calendar.pick_day') }}"
                class="rounded-lg border border-gray-300 px-2 py-1 text-sm dark:border-white/20 dark:bg-white/5">
-        <span class="font-semibold">{{ $day->locale(app()->getLocale())->translatedFormat('j F l') }}</span>
+        <span class="font-semibold">{{ $day->locale(app()->getLocale())->localFormat('day') }}</span>
     </div>
 
     @if ($staff->isEmpty())
@@ -37,7 +37,7 @@
                 <div class="sticky left-0 z-10 grid bg-white dark:bg-gray-900" style="grid-template-rows: repeat({{ $rowCount }}, {{ $rowHeight }})">
                     @for ($row = 0; $row < $rowCount; $row++)
                         @php($minutes = $from + $row * \App\Filament\Esnaf\Pages\Calendar::SLOT_MINUTES)
-                        <div class="pr-1 text-right text-xs text-gray-500">{{ $minutes % 60 === 0 ? str_replace(':', '.', $hhmm($minutes)) : '' }}</div>
+                        <div class="pr-1 text-right text-xs text-gray-500">{{ $minutes % 60 === 0 ? str_replace(':', __('formats.time_separator'), $hhmm($minutes)) : '' }}</div>
                     @endfor
                 </div>
 
@@ -56,7 +56,7 @@
                                data-start="{{ $block['start'] }}" data-rows="{{ $block['rows'] }}"
                                class="m-0.5 flex flex-col overflow-hidden rounded-md p-1 text-xs"
                                style="grid-row: {{ $block['row'] }} / span {{ $block['rows'] }}; grid-column: 1; background: {{ $colors[$appointment->status->value] ?? 'var(--bukla-soft)' }}">
-                                <span class="font-semibold">{{ str_replace(':', '.', $block['start']) }} {{ $appointment->booked_name ?: $appointment->customer->name }}</span>
+                                <span class="font-semibold">{{ str_replace(':', __('formats.time_separator'), $block['start']) }} {{ $appointment->booked_name ?: $appointment->customer->name }}</span>
                                 <span class="truncate">{{ $appointment->offer->name }}</span>
                             </a>
                         @endforeach

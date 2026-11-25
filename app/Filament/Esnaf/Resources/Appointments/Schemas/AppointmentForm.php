@@ -76,7 +76,7 @@ class AppointmentForm
         return collect($slots)->mapWithKeys(function ($slot) use ($tz) {
             $local = $slot->start->setTimezone($tz);
 
-            return [$local->format('H:i') => $local->format('H.i')];
+            return [$local->format('H:i') => $local->localFormat('time')];
         })->all();
     }
 }

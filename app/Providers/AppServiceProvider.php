@@ -24,6 +24,9 @@ use App\Tenancy\CurrentTenant;
 use App\WhatsApp\CloudApiGateway;
 use App\WhatsApp\FakeWhatsApp;
 use App\WhatsApp\WhatsAppGateway;
+use Carbon\Carbon;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use GuzzleHttp\Client as GuzzleClient;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Events\TransactionRolledBack;
@@ -100,6 +103,14 @@ class AppServiceProvider extends ServiceProvider
         // "Gözünden görüntüleme" (Faz 8): every record changed while a superadmin views a panel is logged.
         Event::listen(['eloquent.created: *', 'eloquent.updated: *', 'eloquent.deleted: *'], Impersonation::recordChange(...));
         Event::listen(Login::class, Impersonation::forgetOnLogin(...));
+
+        // "25 Kasım Çarşamba" / "Wednesday 25 November": the pattern follows the date's own locale (lang/*/formats.php).
+        foreach ([Carbon::class, CarbonImmutable::class] as $class) {
+            $class::macro('localFormat', function (string $kind): string {
+                /** @var CarbonInterface $this */
+                return $this->translatedFormat(__("formats.{$kind}", [], $this->locale));
+            });
+        }
     }
 
     private static function paymentDriver(): string

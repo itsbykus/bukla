@@ -31,6 +31,13 @@ it('opens on the first day with free times and lists them as 14.30-style times',
         ->assertSee('10.00')->assertDontSee('09.30');
 });
 
+it('shows 14:30-style times on an English page', function () {
+    $this->tenant->update(['locale' => 'en']);
+    app()->setLocale('en'); // what ResolvePublicTenant does for this tenant
+
+    sheet()->assertSee('10:00')->assertDontSee('10.00');
+});
+
 it('books a free time and shows the summary', function () {
     sheet()->set('time', '10:00')->call('next')
         ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
