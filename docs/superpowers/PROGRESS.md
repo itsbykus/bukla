@@ -8,7 +8,7 @@
 - **Faz durumu:** EN dili kalemi tamamlandı (2026-11-25, etiket faz-10-en-tamam). Kalan kalemler onay bekliyor: yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, PayTR.
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
 - **Son tamamlanan görev:** Faz 10 EN Task 7 (kalem kapısı)
-- **Sıradaki adım:** e-arşiv planında (docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md) ilk `[ ]` adım
+- **Sıradaki adım:** yapay zekâ WhatsApp planında (docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md) ilk `[ ]` adım
 - **Son commit:** `git log -1` (faz-10-en-tamam)
 - **Uygulama yöntemi:** Native (Faz 10 EN), ledger: .superpowers/sdd/2026-11-25-faz-10-en-dili/progress.md (silindi; kararlar aşağıda "Notlar"da)
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
