@@ -4,14 +4,14 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 10: MVP sonrası (kalemler ayrı ayrı onaylanır)
-- **Faz durumu:** EN dili kalemi tamamlandı (2026-11-25, etiket faz-10-en-tamam). Kalan kalemler onay bekliyor: yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, PayTR.
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
-- **Son tamamlanan görev:** Faz 10 EN Task 7 (kalem kapısı)
-- **Sıradaki adım:** yapay zekâ WhatsApp planında (docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md) ilk `[ ]` adım
-- **Son commit:** `git log -1` (faz-10-en-tamam)
-- **Uygulama yöntemi:** Native (Faz 10 EN), ledger: .superpowers/sdd/2026-11-25-faz-10-en-dili/progress.md (silindi; kararlar aşağıda "Notlar"da)
-- **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
+- **Aktif faz:** yok — Faz 10 (MVP sonrası) tamamlandı (2026-11-26, etiket faz-10-tamam). Yol haritasındaki bütün fazlar bitti.
+- **Faz durumu:** Kod tarafı tamam. Canlıya çıkış ve dış hesaplarla doğrulamalar kullanıcı işlerinde (aşağıda) ve "Notlar"da listeli.
+- **Aktif plan dosyası:** yok (son: docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md)
+- **Son tamamlanan görev:** Faz 10 yapay zekâ Task 4 (faz kapısı)
+- **Sıradaki adım:** Kullanıcı kararı: şirket kurulumu sonrası canlıya çıkış (`docs/deploy/KURULUM.md`) ya da yeni bir faz/iş
+- **Son commit:** `git log -1` (faz-10-tamam)
+- **Uygulama yöntemi:** Native; ledger'lar silindi, kararlar aşağıda "Notlar"da
+- **Depo:** https://github.com/ornek-hesap/Bukla (özel). Her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
 
 ## Fazlar
 
@@ -26,7 +26,7 @@
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
 | 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
 | 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
-| 10 MVP sonrası | EN dili, PayTR, e-arşiv tamamlandı; yapay zekâ WhatsApp sürüyor | faz-10-en-tamam, faz-10-paytr-tamam, faz-10-e-arsiv-tamam |
+| 10 MVP sonrası | tamamlandı (EN dili, PayTR, e-arşiv, yapay zekâ WhatsApp; dış hesaplarla doğrulamalar açık) | faz-10-tamam (+ kalem etiketleri) |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -76,3 +76,7 @@
 - Faz 10 EN (2026-11-25): panel dili profilde, sayfa dili Sayfam'da. Müşteriye giden her şey işletmenin dilinde, panel bildirimleri alıcının dilinde. WhatsApp şablon durumları dil başına saklanıyor (`ad:dil`). Platform şablonları her dilde oluşturuluyor. Önceden kalma bir hata da düzeltildi: Türkçe doğrulama metinleri yoktu, form hatalarında `validation.required` görünüyordu.
 - Faz 10 EN ertelenen küçükler: WhatsApp ayarlarındaki şablon önizlemesi panel dilinde (sayfa dilinde olmalı); ödeme sözleşmesi onayında EN sayfada "yalnızca Türkçe" notu yok (`ConsentDocuments` 'tr' sabit); TR ve EN şablon gövdeleri değişkenle bitiyor, Meta reddedebilir (ilk canlı şablonda doğrula); `SyncTemplates` eski durumları geri yazabiliyor (önceden vardı, webhook APPROVED'u PENDING ezebilir); dil değişiminden hemen önce kuyruğa giren mesaj eski dilin parametreleriyle yeni dil koduyla gidebilir.
 - Faz 10 EN kararları: superadmin "Gözünden bak"ta paneli sahibin dilinde görür; tutar biçimi her dilde "₺450" (EN'de "₺1,234.56"); giriş ekranında dil seçimi yok; eski (dilsiz) şablon durum anahtarları için veri geçişi yapılmadı (canlıda veri yok).
+- Faz 10 yapay zekâ (2026-11-26): Profesyonel esnafın kendi WhatsApp numarasına yazan müşteriye Claude (`claude-opus-5-5`, resmî `anthropic-ai/sdk`, effort low, sunucu tarafı yedek model) yanıt verir; ödemesiz hizmette onayla randevu açar, ödemelide link verir, yapamadığını esnafa bırakır. Sınırlar: tur başına 6 araç turu, numara başına günde 40, işletme başına günde 300 yanıt. Kararlar: Managed Agents yerine kendi döngümüz (araçlar RLS altında bizim işçimizde, konuşma KVKK gereği bizim veritabanımızda); SDK kurulumunu kullanıcı onayladı.
+- Faz 10 yapay zekâ ertelenen küçükler: aynı WABA'daki başka numaraya gelen mesajlar ayrılmıyor (`metadata.phone_number_id`); kuyrukta uzun bekleyen mesaj için 24 saat penceresi kontrolü yok; Randevularım linki (süresiz imzalı) ve personel adları Anthropic'e gider, `ai_conversations` satırları budanmaz, müşteri olmayan numaranın devir bildiriminde `customer_id` yok; modelin yazdığı devir özeti bildirime metin olarak girer; asistan işleri hatırlatma/OTP ile aynı kuyrukta.
+- Faz 10 yapay zekâ açık iş (canlıda doğrulanacak): Meta'nın gelen mesaj türleri (`reaction`, `unsupported` vb.); coexistence'ta esnafın uygulamadan yazdığı mesajlar (echo) görülmüyor, yapay zekâ ve esnaf birlikte yanıt verebilir; gerçek Claude yanıt kalitesi ve maliyet (önbellek isabeti `usage.cache_read_input_tokens`).
+- Bağımlılık notu (2026-11-26): `composer audit` `league/csv` için bir DoS uyarısı gösteriyor (önceden var olan bağımlılık, Faz 10'dan değil); `composer update league/csv` ile kapatılabilir.

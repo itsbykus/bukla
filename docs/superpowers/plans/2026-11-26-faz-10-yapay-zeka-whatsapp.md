@@ -116,6 +116,6 @@
 
 ### Task 4: Faz kapısı
 
-- [ ] `php artisan test` → tümü geçer; `vendor/bin/pint --test` temiz; bu plandaki kutular `[x]`.
-- [ ] Son inceleme (tek, en yetenekli modelle), Critical/Important düzeltilir.
-- [ ] `git tag faz-10-yapay-zeka-tamam` ve `git tag faz-10-tamam`, push; `PROGRESS.md` Faz 10 "tamamlandı", yol haritası güncellenir; kullanıcıya özet.
+- [x] `php artisan test` → tümü geçer; `vendor/bin/pint --test` temiz; bu plandaki kutular `[x]`.
+- [x] Son inceleme (tek, en yetenekli modelle), Critical/Important düzeltilir.
+- [x] `git tag faz-10-yapay-zeka-tamam` ve `git tag faz-10-tamam`, push; `PROGRESS.md` Faz 10 "tamamlandı", yol haritası güncellenir; kullanıcıya özet.
