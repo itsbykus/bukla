@@ -214,15 +214,15 @@ git commit -m "feat: uygulama Docker imajı ve Coolify compose (app, worker, sch
 **Interfaces:**
 - Produces: konteyner içinde `bukla-backup` (stanza yoksa oluşturur, ardından tam yedek alır) ve `bukla-restore-test "<sql>"` (son yedeği ve WAL'i geçici bir klasöre, 5433 portuna geri yükler, sorgunun sonucunu yazar, geçici sunucuyu durdurup siler, başarıda 0 ile çıkar). Task 5 CI ve `KURULUM.md` bunları kullanır.
 
-- [ ] **Step 1: `deploy/db/Dockerfile` yaz**
+- [x] **Step 1: `deploy/db/Dockerfile` yaz**
 
 `FROM postgres:17-bookworm`. `apt-get install -y --no-install-recommends pgbackrest` (PGDG deposu imajda var). `bin/*` `/usr/local/bin/`'e, `initdb/*` `/docker-entrypoint-initdb.d/`'ye kopyalanır. `/var/lib/pgbackrest`, `/var/log/pgbackrest` ve `/tmp/pgbackrest` klasörleri `postgres` kullanıcısına ait olur.
 
-- [ ] **Step 2: `10-app-role.sh` yaz**
+- [x] **Step 2: `10-app-role.sh` yaz**
 
 `APP_DB_PASSWORD` ortam değişkeniyle `platform` rolünü oluşturur: `LOGIN NOSUPERUSER NOBYPASSRLS`. Ardından sahibi `platform` olan `platform` veritabanını açar. Parola `psql -v` değişkeniyle verilir, komut satırına yazılmaz.
 
-- [ ] **Step 3: `deploy/db/compose.yml` yaz**
+- [x] **Step 3: `deploy/db/compose.yml` yaz**
 
 Tek servis `db`:
 - Komut: `postgres -c archive_mode=on -c "archive_command=pgbackrest --stanza=bukla archive-push %p" -c wal_level=replica -c max_wal_size=2GB`.
@@ -233,7 +233,7 @@ Tek servis `db`:
 - `PGBACKREST_REPO1_CIPHER_TYPE=aes-256-cbc` ve `_CIPHER_PASS`, repo2 için de aynısı.
 - Portu yalnızca özel ağa açmak için tek satır yorum: Hetzner özel ağ IP'si `KURULUM.md`'de.
 
-- [ ] **Step 4: `bukla-backup` ve `bukla-restore-test` yaz**
+- [x] **Step 4: `bukla-backup` ve `bukla-restore-test` yaz**
 
 - `bukla-backup`: `pgbackrest stanza-create` çalışır (stanza zaten varsa hata vermez), ardından `pgbackrest --type=full backup`.
 - `bukla-restore-test`:
@@ -245,7 +245,7 @@ Tek servis `db`:
   - `trap` ile sunucu durdurulur ve klasör silinir.
 - Her iki betik `postgres` kullanıcısıyla çalışır (`docker exec -u postgres`).
 
-- [ ] **Step 5: `ci-backup-test.sh` yaz (CI'da Task 5 çalıştırır)**
+- [x] **Step 5: `ci-backup-test.sh` yaz (CI'da Task 5 çalıştırır)**
 
 Betik şunları sırayla yapar:
 1. İmajı `bukla-db` adıyla derler.
@@ -260,7 +260,7 @@ Betik şunları sırayla yapar:
 
 Tablo `platform` veritabanında, `platform` rolüyle açılır.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add deploy/db

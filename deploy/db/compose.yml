@@ -1,0 +1,62 @@
+# Bukla PostgreSQL on the database server (Coolify "Docker Compose", compose path /deploy/db/compose.yml).
+# Publish the port only on the Hetzner private network address (docs/deploy/KURULUM.md), never publicly.
+# Backups: repo1 = Hetzner Storage Box (SFTP), repo2 = Hetzner Object Storage (S3), both encrypted.
+
+services:
+  db:
+    build:
+      context: .
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=bukla archive-push %p
+      - -c
+      - max_wal_size=2GB
+    ports:
+      - "${DB_PRIVATE_IP}:5432:5432"
+    shm_size: 256mb
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ${PGBACKREST_SFTP_KEY_DIR:-/root/.ssh/pgbackrest}:/etc/pgbackrest/ssh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 10s
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      PGBACKREST_STANZA: bukla
+      PGBACKREST_PG1_PATH: /var/lib/postgresql/data
+      PGBACKREST_START_FAST: "y"
+      PGBACKREST_LOG_LEVEL_CONSOLE: info
+      # repo1: Storage Box over SFTP
+      PGBACKREST_REPO1_TYPE: sftp
+      PGBACKREST_REPO1_PATH: ${PGBACKREST_REPO1_PATH:-/backups/bukla}
+      PGBACKREST_REPO1_SFTP_HOST: ${PGBACKREST_REPO1_SFTP_HOST}
+      PGBACKREST_REPO1_SFTP_HOST_PORT: ${PGBACKREST_REPO1_SFTP_HOST_PORT:-23}
+      PGBACKREST_REPO1_SFTP_HOST_USER: ${PGBACKREST_REPO1_SFTP_HOST_USER}
+      PGBACKREST_REPO1_SFTP_HOST_KEY_HASH_TYPE: sha256
+      PGBACKREST_REPO1_SFTP_PRIVATE_KEY_FILE: /etc/pgbackrest/ssh/id_ed25519
+      PGBACKREST_REPO1_SFTP_PUBLIC_KEY_FILE: /etc/pgbackrest/ssh/id_ed25519.pub
+      PGBACKREST_REPO1_RETENTION_FULL: "14"
+      PGBACKREST_REPO1_CIPHER_TYPE: aes-256-cbc
+      PGBACKREST_REPO1_CIPHER_PASS: ${PGBACKREST_REPO1_CIPHER_PASS}
+      # repo2: Object Storage over S3
+      PGBACKREST_REPO2_TYPE: s3
+      PGBACKREST_REPO2_PATH: ${PGBACKREST_REPO2_PATH:-/bukla}
+      PGBACKREST_REPO2_S3_BUCKET: ${PGBACKREST_REPO2_S3_BUCKET}
+      PGBACKREST_REPO2_S3_ENDPOINT: ${PGBACKREST_REPO2_S3_ENDPOINT}
+      PGBACKREST_REPO2_S3_REGION: ${PGBACKREST_REPO2_S3_REGION}
+      PGBACKREST_REPO2_S3_KEY: ${PGBACKREST_REPO2_S3_KEY}
+      PGBACKREST_REPO2_S3_KEY_SECRET: ${PGBACKREST_REPO2_S3_KEY_SECRET}
+      PGBACKREST_REPO2_S3_URI_STYLE: path
+      PGBACKREST_REPO2_RETENTION_FULL: "14"
+      PGBACKREST_REPO2_CIPHER_TYPE: aes-256-cbc
+      PGBACKREST_REPO2_CIPHER_PASS: ${PGBACKREST_REPO2_CIPHER_PASS}
+
+volumes:
+  pgdata:

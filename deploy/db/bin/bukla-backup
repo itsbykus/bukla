@@ -1,0 +1,6 @@
+#!/bin/sh
+# Nightly full backup (Coolify scheduled task, as postgres). stanza-create is a no-op once the stanza exists.
+set -e
+pgbackrest stanza-create
+pgbackrest --type=full backup
+pgbackrest info

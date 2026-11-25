@@ -1,0 +1,22 @@
+#!/bin/sh
+# Restore test (monthly, and in CI): restores the latest backup plus archived WAL into a temporary
+# cluster on port 5433, prints the result of one query against the platform database, then removes it.
+# Usage (as postgres): bukla-restore-test "select count(*) from tenants"
+set -e
+query="${1:?usage: bukla-restore-test \"<sql>\"}"
+tmp=$(mktemp -d /tmp/bukla-restore.XXXXXX)
+chmod 700 "$tmp"
+cleanup() { pg_ctl -D "$tmp" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$tmp"; }
+trap cleanup EXIT
+
+pgbackrest --pg1-path="$tmp" --archive-mode=off restore
+pg_ctl -D "$tmp" -l "$tmp/restore.log" -o "-p 5433 -c archive_mode=off -c archive_command=/bin/true" -w -t 120 start
+
+i=0
+until [ "$(psql -p 5433 -d postgres -Atc 'select pg_is_in_recovery()')" = "f" ]; do
+    i=$((i + 1))
+    [ "$i" -le 120 ] || { echo "restore did not finish recovery" >&2; exit 1; }
+    sleep 1
+done
+
+psql -p 5433 -d platform -v ON_ERROR_STOP=1 -Atc "$query"
