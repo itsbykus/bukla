@@ -15,7 +15,7 @@ final class WhatsAppPlatformTemplates extends Command
     public function handle(SyncTemplates $sync): int
     {
         $statuses = $sync->forPlatform();
-        $this->table(['Template', 'Status'], collect($statuses)->map(fn ($status, $name) => [$name, $status])->values()->all());
+        $this->table(['Template', 'Language', 'Status'], collect($statuses)->map(fn ($status, $key) => [...explode(':', $key, 2), $status])->values()->all());
 
         return $statuses === [] ? self::FAILURE : self::SUCCESS;
     }

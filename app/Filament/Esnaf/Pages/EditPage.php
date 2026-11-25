@@ -5,8 +5,10 @@ namespace App\Filament\Esnaf\Pages;
 use App\Filament\Pages\EditProfile;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
+use App\Models\WhatsAppConnection;
 use App\Support\BrandTokens;
 use App\Support\PhoneNumber;
+use App\WhatsApp\SyncTemplatesJob;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
@@ -172,6 +174,13 @@ class EditPage extends Page
         ])->save();
 
         $tenant->update(collect($data)->only(self::TENANT_SETTINGS)->all());
+
+        // Templates are approved per language: the old language's statuses say nothing about the new copies.
+        $connection = WhatsAppConnection::query()->first();
+        if ($tenant->wasChanged('locale') && $connection?->isConnected()) {
+            $connection->update(['templates' => []]);
+            SyncTemplatesJob::dispatch($tenant->id);
+        }
 
         Notification::make()->success()->title(__('page.saved'))->send();
     }

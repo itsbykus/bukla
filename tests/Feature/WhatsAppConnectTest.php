@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Esnaf\Pages\EditPage;
 use App\Filament\Esnaf\Pages\WhatsAppSettings;
 use App\Models\CustomerMessage;
 use App\Models\User;
@@ -106,4 +107,32 @@ it('hides the page from staff', function () {
 
     expect(WhatsAppSettings::canAccess())->toBeFalse();
     $this->get(WhatsAppSettings::getUrl(tenant: $this->tenant))->assertForbidden();
+});
+
+it('creates platform templates in every language', function () {
+    config(['whatsapp.platform.waba_id' => '999', 'whatsapp.platform.token' => 'platform-token']);
+
+    $statuses = app(SyncTemplates::class)->forPlatform();
+
+    $created = collect(wa()->callsTo('createTemplate'));
+    foreach (config('whatsapp.templates') as $template) {
+        foreach (['tr', 'en'] as $locale) {
+            expect($created->where('name', $template['name'])->where('locale', $locale))->toHaveCount(1);
+        }
+    }
+    expect($created->firstWhere(fn ($c) => $c['name'] === 'bukla_randevu_onay' && $c['locale'] === 'en')['body'])
+        ->toBe(__('whatsapp.templates.confirmation', [], 'en'))
+        ->and($statuses)->toHaveKey('bukla_dogrulama_kodu:en');
+});
+
+it('resets template statuses and queues a sync when the page language changes', function () {
+    $connection = app(CurrentTenant::class)->run($this->tenant, fn () => WhatsAppConnection::factory()->create(['templates' => ['bukla_randevu_onay' => 'APPROVED']]));
+
+    livewire(EditPage::class)->call('save');
+    Queue::assertNotPushed(SyncTemplatesJob::class);
+
+    livewire(EditPage::class)->fillForm(['locale' => 'en'])->call('save')->assertHasNoFormErrors();
+
+    expect($connection->fresh()->templates)->toBe([]);
+    Queue::assertPushed(SyncTemplatesJob::class, fn (SyncTemplatesJob $job) => $job->tenantId === $this->tenant->id);
 });

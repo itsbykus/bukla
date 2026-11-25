@@ -28,10 +28,21 @@ final class SyncTemplates
         });
     }
 
-    /** The platform's own account: the same templates plus the OTP one. @return array<string, string> */
+    /**
+     * The platform's own account sends for every tenant, so it holds the templates (plus the OTP one) in every language.
+     *
+     * @return array<string, string> "name:locale" => status
+     */
     public function forPlatform(): array
     {
-        return $this->create((string) config('whatsapp.platform.waba_id'), (string) config('whatsapp.platform.token'), config('app.locale'), withOtp: true);
+        $statuses = [];
+        foreach (config('bukla.locales') as $locale) {
+            foreach ($this->create((string) config('whatsapp.platform.waba_id'), (string) config('whatsapp.platform.token'), $locale, withOtp: true) as $name => $status) {
+                $statuses["{$name}:{$locale}"] = $status;
+            }
+        }
+
+        return $statuses;
     }
 
     /** @return array<string, string> template name => status (templates that failed are left out) */
