@@ -22,7 +22,22 @@ return [
         'vat_rate' => 'Fiyatların KDV dahil kabul edilir. Fatura bu orana göre KDV hariç tutar ve KDV olarak bölünür.',
         'auto_issue' => 'Kapatırsan faturaları Kazançlar\'dan tek tek kesebilirsin.',
     ],
+    'column' => 'Fatura',
+    'queued' => 'Fatura kesiliyor. Birkaç dakika içinde burada görünür.',
+    'refund_note' => "Sipariş iade edildi: e-arşivini Paraşüt'ten iptal et ya da iade faturası kes.",
+    'states' => [
+        'none' => 'Kesilmedi',
+        'issuing' => 'Kesiliyor',
+        'issued' => 'Kesildi',
+        'failed' => 'Kesilemedi',
+    ],
+    'actions' => [
+        'issue' => 'Faturayı kes',
+        'retry' => 'Yeniden dene',
+        'open' => 'Faturayı aç',
+    ],
     'errors' => [
+        'pdf' => "Faturanın PDF'i henüz hazır değil. Biraz sonra yeniden dene.",
         'connect' => 'Paraşüt bağlanamadı. Hesabında aktif bir şirket olduğundan emin ol, sonra tekrar dene.',
     ],
 ];

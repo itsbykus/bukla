@@ -22,7 +22,22 @@ return [
         'vat_rate' => 'Your prices are treated as VAT included. The invoice splits them into the amount before VAT and the VAT at this rate.',
         'auto_issue' => 'Turn it off to issue invoices one by one from Earnings.',
     ],
+    'column' => 'Invoice',
+    'queued' => 'The invoice is being issued. It shows up here within a few minutes.',
+    'refund_note' => 'The order was refunded: cancel its e-archive in Paraşüt or issue a refund invoice.',
+    'states' => [
+        'none' => 'Not issued',
+        'issuing' => 'Issuing',
+        'issued' => 'Issued',
+        'failed' => 'Failed',
+    ],
+    'actions' => [
+        'issue' => 'Issue invoice',
+        'retry' => 'Try again',
+        'open' => 'Open invoice',
+    ],
     'errors' => [
+        'pdf' => "The invoice PDF isn't ready yet. Try again in a moment.",
         'connect' => 'Paraşüt couldn\'t connect. Make sure your account has an active company, then try again.',
     ],
 ];

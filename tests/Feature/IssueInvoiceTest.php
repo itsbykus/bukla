@@ -149,3 +149,17 @@ it('fails an invoice when the connection broke', function () {
 
     expect(invoiceOf($tenant, $order)->status)->toBe('failed');
 });
+
+// Security review: CompleteCheckout can mark an order paid and refund it in the same transaction (slot lost):
+// the queued invoice then finds a refunded order and must not invoice it.
+it('does not invoice an order refunded before the job ran', function () {
+    [$tenant, $order] = invoiceFixture();
+
+    app(CurrentTenant::class)->run($tenant, fn () => DB::transaction(function () use ($order) {
+        $order->fresh()->update(['status' => OrderStatus::Paid, 'paid_at' => now()]);
+        $order->fresh()->update(['status' => OrderStatus::Refunded, 'refunded_minor' => 45000]);
+    }));
+
+    expect(invoiceOf($tenant, $order)->status)->toBe('failed')->and(invoiceOf($tenant, $order)->error)->toBe('order_not_paid')
+        ->and(invoiceProvider()->callsTo('createSalesInvoice'))->toBe([]);
+});

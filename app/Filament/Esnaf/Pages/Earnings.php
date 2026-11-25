@@ -5,7 +5,10 @@ namespace App\Filament\Esnaf\Pages;
 use App\Enums\OfferType;
 use App\Enums\OrderStatus;
 use App\Enums\PayoutStatus;
+use App\Invoicing\IssueInvoiceJob;
 use App\Models\CustomerPackage;
+use App\Models\Invoice;
+use App\Models\InvoiceConnection;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Panel\Earnings as EarningsFigures;
@@ -72,9 +75,11 @@ class Earnings extends Page implements HasTable
     {
         $tenant = $this->tenant();
         $money = fn (int $minor) => Money::of($minor, $tenant->currency)->format(app()->getLocale());
+        $invoicing = InvoiceConnection::query()->first(); // e-arşiv in the tenant's name (Faz 10)
+        $canInvoice = fn (Order $record) => $invoicing?->isConnected() === true && in_array($record->status, [OrderStatus::Paid, OrderStatus::PartiallyRefunded], true);
 
         return $table
-            ->query(Order::query()->with('offer', 'customer', 'refunds')->whereNotNull('paid_at'))
+            ->query(Order::query()->with('offer', 'customer', 'refunds', 'invoice')->whereNotNull('paid_at'))
             ->defaultSort('paid_at', 'desc')
             ->columns([
                 TextColumn::make('paid_at')->label(__('earnings.fields.date'))
@@ -89,6 +94,18 @@ class Earnings extends Page implements HasTable
                     ->formatStateUsing(fn (OrderStatus $state) => __("earnings.statuses.{$state->value}")),
                 TextColumn::make('payout_status')->label(__('earnings.fields.payout'))->badge()
                     ->formatStateUsing(fn (PayoutStatus $state) => __("earnings.payouts.{$state->value}")),
+                TextColumn::make('invoice_state')->label(__('invoicing.column'))->visible($invoicing !== null)
+                    ->state(fn (Order $record) => match ($record->invoice?->status) {
+                        'issued' => $record->invoice->document_number ?? __('invoicing.states.issued'),
+                        'pending', 'issuing' => __('invoicing.states.issuing'),
+                        'failed' => __('invoicing.states.failed'),
+                        default => __('invoicing.states.none'),
+                    })
+                    ->description(fn (Order $record) => match (true) {
+                        $record->invoice?->status === 'failed' => mb_substr((string) $record->invoice->error, 0, 120),
+                        $record->invoice?->status === 'issued' && in_array($record->status, [OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true) => __('invoicing.refund_note'),
+                        default => null,
+                    }),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('earnings.fields.status'))
@@ -111,6 +128,24 @@ class Earnings extends Page implements HasTable
                     }),
             ])
             ->recordActions([
+                Action::make('issue_invoice')->label(__('invoicing.actions.issue'))->color('gray')
+                    ->visible(fn (Order $record) => $canInvoice($record) && $record->invoice === null)
+                    ->action(function (Order $record) {
+                        $invoice = Invoice::query()->firstOrCreate(['order_id' => $record->id]);
+                        IssueInvoiceJob::dispatch($invoice->id, (string) $record->tenant_id);
+                        Notification::make()->success()->title(__('invoicing.queued'))->send();
+                    }),
+                Action::make('retry_invoice')->label(__('invoicing.actions.retry'))->color('gray')
+                    ->visible(fn (Order $record) => $canInvoice($record) && $record->invoice?->status === 'failed')
+                    ->action(function (Order $record) {
+                        $record->invoice->update(['status' => 'pending', 'error' => null, 'polls' => 0]);
+                        IssueInvoiceJob::dispatch($record->invoice->id, (string) $record->tenant_id);
+                        Notification::make()->success()->title(__('invoicing.queued'))->send();
+                    }),
+                Action::make('open_invoice')->label(__('invoicing.actions.open'))->color('gray')
+                    ->visible(fn (Order $record) => $record->invoice?->status === 'issued')
+                    ->url(fn (Order $record) => route('invoice.pdf', ['invoice' => $record->invoice->id, 'tenant' => Filament::getTenant()->slug]))
+                    ->openUrlInNewTab(),
                 Action::make('refund')->label(__('earnings.refund'))->color('danger')
                     ->requiresConfirmation()->modalDescription(fn (Order $record) => __('earnings.refund_confirm', ['amount' => $money($record->amount_minor - $record->refunded_minor)]))
                     ->visible(fn (Order $record) => self::refundable($record))

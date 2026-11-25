@@ -4,6 +4,7 @@ use App\Auth\Impersonation;
 use App\Filament\Admin\Resources\Tenants\TenantResource;
 use App\Http\Controllers\DigitalDownloadController;
 use App\Http\Controllers\GoogleOAuthController;
+use App\Http\Controllers\InvoicePdfController;
 use App\Http\Controllers\IyzicoWebhookController;
 use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ManifestController;
@@ -62,6 +63,7 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
     // Paraşüt for e-arşiv invoices (Faz 10): the owner's own company.
     Route::get('/panel/parasut/baglan', [ParasutOAuthController::class, 'connect'])->name('parasut.connect');
     Route::get('/panel/parasut/donus', [ParasutOAuthController::class, 'callback'])->name('parasut.callback');
+    Route::get('/panel/fatura/{invoice}', InvoicePdfController::class)->whereNumber('invoice')->name('invoice.pdf');
     Route::post('/panel/push', [PushSubscriptionController::class, 'store'])->name('push.store');
     Route::delete('/panel/push', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
     // A superadmin leaves "esnafın gözünden görüntüleme" (Faz 8); the admin session stays.

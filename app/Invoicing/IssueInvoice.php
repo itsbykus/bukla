@@ -2,6 +2,7 @@
 
 namespace App\Invoicing;
 
+use App\Enums\OrderStatus;
 use App\Models\Invoice;
 use App\Models\InvoiceConnection;
 use Illuminate\Http\Client\ConnectionException;
@@ -21,6 +22,12 @@ final class IssueInvoice
     public function handle(Invoice $invoice): void
     {
         if (! in_array($invoice->status, ['pending', 'issuing'], true)) {
+            return;
+        }
+        // Paid and refunded in one go (a lost slot) or refunded before the queue ran: nothing to invoice yet.
+        if ($invoice->sales_invoice_ref === null && ! in_array($invoice->order->status, [OrderStatus::Paid, OrderStatus::PartiallyRefunded], true)) {
+            $this->fail($invoice, 'order_not_paid');
+
             return;
         }
         $connection = InvoiceConnection::query()->first();
