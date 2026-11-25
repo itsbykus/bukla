@@ -71,8 +71,8 @@ it('ignores an unsupported user locale', function () {
 it('has Turkish framework messages', function () {
     app()->setLocale('tr');
 
-    expect(__('validation.required', ['attribute' => 'ad']))->toBe('ad alanı zorunludur.')
-        ->and(__('validation.max.string', ['attribute' => 'ad', 'max' => 60]))->toBe('ad en fazla 60 karakter olabilir.')
+    expect(__('validation.required', ['attribute' => 'ad']))->toBe('Ad alanı zorunludur.')
+        ->and(__('validation.max.string', ['attribute' => 'ad', 'max' => 60]))->toBe('Ad en fazla 60 karakter olabilir.')
         ->and(__('auth.failed'))->toBe('E-posta ya da şifre hatalı.')
         ->and(__('passwords.sent'))->toBe('Şifre sıfırlama linkini e-postana gönderdik.');
 

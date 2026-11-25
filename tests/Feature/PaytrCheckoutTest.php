@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\OrderStatus;
+use App\Enums\PayoutStatus;
 use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
@@ -11,6 +12,7 @@ use App\Tenancy\CurrentTenant;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 beforeEach(function () {
     Mail::fake();
@@ -44,6 +46,12 @@ function paytrStatus(array $answer): void
     ]);
 }
 
+/** PayTR redirects to exactly the URL we gave it, signature included. */
+function paytrReturn(Order $order, string $result): string
+{
+    return URL::temporarySignedRoute('payment.paytr.return', now()->addHour(), [$order->id, $result]);
+}
+
 function freshOrder(Tenant $tenant, Order $order): Order
 {
     return app(CurrentTenant::class)->run($tenant, fn () => $order->fresh());
@@ -63,7 +71,7 @@ it('does not fail an order on the ok return before PayTR has it', function () {
     paytrStatus(NOT_YET);
     [$tenant, $order] = paytrOrder();
 
-    $this->get("/odeme/paytr/{$order->id}/ok")->assertOk();
+    $this->get(paytrReturn($order, 'ok'))->assertOk();
 
     expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Pending);
 });
@@ -72,7 +80,7 @@ it('pays the order on the ok return when the status query confirms it', function
     paytrStatus(PAID);
     [$tenant, $order] = paytrOrder();
 
-    $this->get("/odeme/paytr/{$order->id}/ok")->assertOk();
+    $this->get(paytrReturn($order, 'ok'))->assertOk();
 
     expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Paid);
 });
@@ -81,7 +89,7 @@ it('fails the order on the fail return', function () {
     paytrStatus(NOT_YET);
     [$tenant, $order] = paytrOrder();
 
-    $this->get("/odeme/paytr/{$order->id}/fail")->assertOk();
+    $this->get(paytrReturn($order, 'fail'))->assertOk();
 
     expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Failed);
 });
@@ -90,11 +98,76 @@ it('sends the top window back to the tenant page', function () {
     paytrStatus(NOT_YET);
     [$tenant, $order] = paytrOrder();
 
-    $this->get("/odeme/paytr/{$order->id}/ok")->assertOk()
+    $this->get(paytrReturn($order, 'ok'))->assertOk()
         ->assertSee('window.top.location.replace', false)->assertSee("/{$tenant->slug}?odeme={$order->id}", false);
 });
 
 it('ignores a return for an unknown order', function () {
-    $this->get('/odeme/paytr/01jdxyzorder0000000000000a/ok')->assertRedirect('/');
+    $this->get(URL::temporarySignedRoute('payment.paytr.return', now()->addHour(), ['01jdxyzorder0000000000000a', 'ok']))->assertRedirect('/');
     $this->get('/odeme/paytr/x/maybe')->assertNotFound();
+});
+
+// Anyone who learns an order id must not be able to fail it while the customer is still paying.
+it('refuses an unsigned or expired return', function () {
+    paytrStatus(NOT_YET);
+    [$tenant, $order] = paytrOrder();
+
+    $this->get("/odeme/paytr/{$order->id}/fail")->assertForbidden();
+    $this->get(URL::temporarySignedRoute('payment.paytr.return', now()->subMinute(), [$order->id, 'fail']))->assertForbidden();
+
+    expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Pending);
+});
+
+function notify(Order $order, string $status = 'success', ?string $hash = null)
+{
+    $total = '45000';
+    $hash ??= base64_encode(hash_hmac('sha256', $order->id.'merchant-salt'.$status.$total, 'merchant-key', true));
+
+    return test()->post('/webhooks/paytr', [
+        'merchant_oid' => $order->id, 'status' => $status, 'total_amount' => $total, 'hash' => $hash,
+        'payment_type' => 'card', 'currency' => 'TL', 'payment_amount' => $total, 'test_mode' => '0',
+    ]);
+}
+
+it('pays an order when PayTR notifies and the status query confirms', function () {
+    paytrStatus(PAID);
+    [$tenant, $order] = paytrOrder();
+
+    $response = notify($order);
+
+    $response->assertOk();
+    expect($response->getContent())->toBe('OK');
+    $order = freshOrder($tenant, $order);
+    expect($order->status)->toBe(OrderStatus::Paid)->and($order->payout_status)->toBe(PayoutStatus::Direct);
+});
+
+it('answers OK again for a repeated notification', function () {
+    paytrStatus(PAID);
+    [$tenant, $order] = paytrOrder();
+
+    notify($order);
+    $again = notify($order);
+
+    expect($again->getContent())->toBe('OK')->and(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Paid);
+});
+
+it('rejects a notification with a bad hash', function () {
+    paytrStatus(PAID);
+    [$tenant, $order] = paytrOrder();
+
+    notify($order, hash: 'forged')->assertStatus(400);
+
+    expect(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Pending);
+});
+
+it('pays only what the status query confirms', function () {
+    paytrStatus(NOT_YET);
+    [$tenant, $order] = paytrOrder();
+
+    expect(notify($order)->getContent())->toBe('OK')
+        ->and(freshOrder($tenant, $order)->status)->toBe(OrderStatus::Pending);
+});
+
+it('answers OK for an unknown order so PayTR stops retrying', function () {
+    expect($this->post('/webhooks/paytr', ['merchant_oid' => '01jdxyzorder0000000000000a', 'status' => 'success', 'total_amount' => '1', 'hash' => 'x'])->getContent())->toBe('OK');
 });

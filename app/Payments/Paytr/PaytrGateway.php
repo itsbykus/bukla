@@ -11,6 +11,7 @@ use App\Payments\PaymentProviderError;
 use App\Support\Money;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
 
 /**
  * A tenant's own PayTR store (spec §3, §10; Faz 10): iFrame API, the "Bildirim URL" callback, status
@@ -75,8 +76,9 @@ final class PaytrGateway implements PaymentGateway
             'user_name' => mb_substr(trim("{$request->buyer->name} {$request->buyer->surname}"), 0, 60),
             'user_address' => mb_substr($request->buyer->address, 0, 400),
             'user_phone' => mb_substr($request->buyer->gsmNumber, 0, 20),
-            'merchant_ok_url' => route('payment.paytr.return', [$oid, 'ok']),
-            'merchant_fail_url' => route('payment.paytr.return', [$oid, 'fail']),
+            // Signed: only PayTR's redirect (or the customer it carries) may end an order this way.
+            'merchant_ok_url' => URL::temporarySignedRoute('payment.paytr.return', now()->addDay(), [$oid, 'ok']),
+            'merchant_fail_url' => URL::temporarySignedRoute('payment.paytr.return', now()->addDay(), [$oid, 'fail']),
             'timeout_limit' => (string) config('payments.hold_minutes'),
             'debug_on' => '0',
             'lang' => app()->getLocale() === 'en' ? 'en' : 'tr',
@@ -105,6 +107,14 @@ final class PaytrGateway implements PaymentGateway
             }
 
             throw new PaymentProviderError('PayTR status: '.($json['err_msg'] ?? $code), "paytr:{$code}", retryable: true, payload: $json);
+        }
+
+        // A test payment does not count on a live store; one already refunded at PayTR is not ours to keep.
+        if (! $this->testMode && (string) ($json['test_mode'] ?? '0') === '1') {
+            return new CheckoutResult(false, $token, null, null, null, null, 1, 'paytr:test_payment');
+        }
+        if (! empty($json['returns'])) {
+            return new CheckoutResult(false, $token, null, null, null, null, 1, 'paytr:refunded');
         }
 
         $fee = filled($json['kesinti_tutari'] ?? null) ? Money::of(PaytrAmount::toMinor((string) $json['kesinti_tutari']), 'TRY') : null;

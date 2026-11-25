@@ -9,6 +9,7 @@ use App\Http\Controllers\LegalPageController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PaymentLinkController;
 use App\Http\Controllers\PaymentReturnController;
+use App\Http\Controllers\PaytrCallbackController;
 use App\Http\Controllers\PaytrReturnController;
 use App\Http\Controllers\PublicPageController;
 use App\Http\Controllers\PushSubscriptionController;
@@ -69,9 +70,10 @@ Route::middleware(['auth', 'throttle:30,1'])->group(function () {
 
 // iyzico posts the customer's browser back here after the payment form (Faz 3).
 Route::post('/odeme/donus', PaymentReturnController::class)->middleware('throttle:60,1')->name('payment.return');
-Route::get('/odeme/paytr/{order}/{result}', PaytrReturnController::class)->whereIn('result', ['ok', 'fail'])->middleware('throttle:60,1')->name('payment.paytr.return');
+Route::get('/odeme/paytr/{order}/{result}', PaytrReturnController::class)->whereIn('result', ['ok', 'fail'])->middleware(['signed', 'throttle:60,1'])->name('payment.paytr.return');
 Route::post('/abonelik/donus', SubscriptionReturnController::class)->middleware('throttle:60,1')->name('subscription.return');
 Route::post('/webhooks/iyzico', IyzicoWebhookController::class)->middleware('throttle:60,1')->name('webhooks.iyzico');
+Route::post('/webhooks/paytr', PaytrCallbackController::class)->middleware('throttle:120,1')->name('webhooks.paytr');
 
 // Meta's WhatsApp webhook (Faz 5): GET checks the subscription, POST carries signed events.
 Route::get('/webhooks/whatsapp', [WhatsAppWebhookController::class, 'verify'])->middleware('throttle:60,1');

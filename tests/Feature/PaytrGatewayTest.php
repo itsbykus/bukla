@@ -45,7 +45,7 @@ it('asks PayTR for a token with the documented hash', function () {
         return $d['merchant_id'] === '123456' && $d['merchant_oid'] === '01jdxyzorder0000000000000a' && $d['payment_amount'] === '45000'
             && $d['currency'] === 'TL' && $d['no_installment'] === '1' && $d['max_installment'] === '0' && $d['test_mode'] === '0'
             && $d['user_basket'] === $basket && $d['user_ip'] === '85.1.2.3' && $d['email'] === 'zeynep@example.com'
-            && str_contains($d['merchant_ok_url'], '/odeme/paytr/01jdxyzorder0000000000000a/ok')
+            && str_contains($d['merchant_ok_url'], '/odeme/paytr/01jdxyzorder0000000000000a/ok?expires=') && str_contains($d['merchant_fail_url'], 'signature=')
             && ! isset($d['merchant_key']) && ! isset($d['merchant_salt']) // never sent
             && $d['paytr_token'] === paytrHash('123456'.'85.1.2.3'.'01jdxyzorder0000000000000a'.'zeynep@example.com'.'45000'.$basket.'1'.'0'.'TL'.'0'.'merchant-salt');
     });
@@ -127,4 +127,20 @@ it('has no sub-merchants', function () {
     paytrGateway()->approveItem('oid1'); // nothing to release on the tenant's own account
 
     expect(fn () => paytrGateway()->registerSubMerchant((new ReflectionClass(SubMerchant::class))->newInstanceWithoutConstructor()))->toThrow(PaymentProviderError::class);
+});
+
+it('does not count a test payment on a live store', function () {
+    Http::fake([PAYTR.'/*' => Http::response(['status' => 'success', 'payment_amount' => '450', 'test_mode' => '1'])]);
+
+    $result = paytrGateway()->fetchCheckout('oid1');
+
+    expect($result->paid)->toBeFalse()->and($result->failureReason)->toBe('paytr:test_payment');
+});
+
+it('does not count a payment already refunded at PayTR', function () {
+    Http::fake([PAYTR.'/*' => Http::response(['status' => 'success', 'payment_amount' => '450', 'test_mode' => '0', 'returns' => [['return_amount' => '450', 'return_date' => '2027-01-04 10:00:00']]])]);
+
+    $result = paytrGateway()->fetchCheckout('oid1');
+
+    expect($result->paid)->toBeFalse()->and($result->failureReason)->toBe('paytr:refunded');
 });

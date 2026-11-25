@@ -206,3 +206,47 @@ it('refunds an order through the account it was opened with', function () {
         ->and($second->payment_account_id)->toBe($paytrAccount->id)
         ->and($first->payment_account_id)->not->toBe($paytrAccount->id);
 });
+
+function paytrSettings(Tenant $tenant): void
+{
+    actAsEsnafFor($tenant)->saveAppAuthenticationSecret('JBSWY3DPEHPK3PXP');
+    app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->updateOrCreate([], [
+        'headline' => 'x', 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
+    ]));
+    config(['payments.driver' => 'iyzico']); // the real PayTR driver against a faked PayTR
+}
+
+it('connects a PayTR account and retires the iyzico one', function () {
+    [$tenant] = ownFixture();
+    connectOwnAccount($tenant);
+    paytrSettings($tenant);
+    Http::fake(['https://www.paytr.com/odeme/durum-sorgu' => Http::response(['status' => 'error', 'err_no' => '004', 'err_msg' => 'merchant_oid ile islem bulunamadi'])]);
+
+    livewire(OwnPaymentSettings::class)
+        ->fillForm(['provider' => 'paytr', 'merchant_id' => '123456', 'merchant_key' => 'paytr-key', 'merchant_salt' => 'paytr-salt'])
+        ->call('save')->assertHasNoFormErrors();
+
+    $active = TenantPaymentAccount::active();
+    expect($active->provider)->toBe('paytr')->and($active->merchant_id)->toBe('123456')->and($active->api_key)->toBe('paytr-key')
+        ->and(TenantPaymentAccount::query()->where('provider', 'iyzico')->value('removed_at'))->not->toBeNull();
+    livewire(OwnPaymentSettings::class)->assertSee('PayTR')->assertDontSee('paytr-key')->assertDontSee('paytr-salt');
+});
+
+it('refuses PayTR keys the status query rejects', function () {
+    [$tenant] = ownFixture();
+    paytrSettings($tenant);
+    Http::fake(['https://www.paytr.com/*' => Http::response(['status' => 'error', 'err_no' => '003', 'err_msg' => 'paytr_token gonderilmedi veya gecersiz'])]);
+
+    livewire(OwnPaymentSettings::class)
+        ->fillForm(['provider' => 'paytr', 'merchant_id' => '123456', 'merchant_key' => 'bad', 'merchant_salt' => 'bad'])
+        ->call('save')->assertHasFormErrors(['merchant_id']);
+
+    expect(TenantPaymentAccount::count())->toBe(0);
+});
+
+it('shows where PayTR must send its notifications', function () {
+    [$tenant] = ownFixture();
+    paytrSettings($tenant);
+
+    livewire(OwnPaymentSettings::class)->fillForm(['provider' => 'paytr'])->assertSee(route('webhooks.paytr'));
+});
