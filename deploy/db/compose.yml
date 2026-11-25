@@ -1,5 +1,5 @@
 # Bukla PostgreSQL on the database server (Coolify "Docker Compose", compose path /deploy/db/compose.yml).
-# Publish the port only on the Hetzner private network address (docs/deploy/KURULUM.md), never publicly.
+# The port binds only to DB_PRIVATE_IP (required): never public. Passwords use scram (image default).
 # Backups: repo1 = Hetzner Storage Box (SFTP), repo2 = Hetzner Object Storage (S3), both encrypted.
 
 services:
@@ -18,7 +18,7 @@ services:
       - -c
       - max_wal_size=2GB
     ports:
-      - "${DB_PRIVATE_IP}:5432:5432"
+      - "${DB_PRIVATE_IP:?DB_PRIVATE_IP must be the private network address}:5432:5432"
     shm_size: 256mb
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -27,8 +27,8 @@ services:
       test: ["CMD", "pg_isready", "-U", "postgres"]
       interval: 10s
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?required}
       PGBACKREST_STANZA: bukla
       PGBACKREST_PG1_PATH: /var/lib/postgresql/data
       PGBACKREST_START_FAST: "y"
