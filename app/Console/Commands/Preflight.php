@@ -64,7 +64,30 @@ class Preflight extends Command
             [config('whatsapp.driver') === 'cloud', 'WHATSAPP_DRIVER must be cloud'],
             [config('bukla.otp.driver') === 'whatsapp', 'OTP_DRIVER must be whatsapp'],
             [config('services.google.driver') === 'google', 'GOOGLE_DRIVER must be google'],
+            [config('session.secure') === true, 'SESSION_SECURE_COOKIE must be true'],
+            [$filled('database.connections.pgsql.password'), 'DB_PASSWORD must be set'],
+            [$filled('mail.from.address'), 'MAIL_FROM_ADDRESS must be set'],
+            [$filled('filesystems.disks.s3.key'), 'AWS_ACCESS_KEY_ID must be set'],
+            [$filled('filesystems.disks.s3.secret'), 'AWS_SECRET_ACCESS_KEY must be set'],
+            [$filled('filesystems.disks.s3.region'), 'AWS_DEFAULT_REGION must be set'],
+            [$filled('filesystems.disks.s3.endpoint'), 'AWS_ENDPOINT must be set (Hetzner Object Storage)'],
+            [$filled('payments.iyzico.api_key'), 'IYZICO_API_KEY must be set'],
+            [$filled('payments.iyzico.secret_key'), 'IYZICO_SECRET_KEY must be set'],
+            [$filled('payments.iyzico.merchant_id'), 'IYZICO_MERCHANT_ID must be set'],
+            [$filled('whatsapp.app_secret'), 'WHATSAPP_APP_SECRET must be set'],
+            [$filled('whatsapp.webhook_verify_token'), 'WHATSAPP_WEBHOOK_VERIFY_TOKEN must be set'],
+            [$filled('whatsapp.platform.phone_number_id'), 'WHATSAPP_PLATFORM_PHONE_NUMBER_ID must be set'],
+            [$filled('whatsapp.platform.token'), 'WHATSAPP_PLATFORM_TOKEN must be set'],
+            [$filled('services.google.client_id'), 'GOOGLE_CLIENT_ID must be set'],
+            [$filled('services.google.client_secret'), 'GOOGLE_CLIENT_SECRET must be set'],
         ];
+
+        // SMTP settings only matter when mail goes out over SMTP.
+        if (config('mail.default') === 'smtp') {
+            $checks[] = [$filled('mail.mailers.smtp.host'), 'MAIL_HOST must be set'];
+            $checks[] = [$filled('mail.mailers.smtp.username'), 'MAIL_USERNAME must be set'];
+            $checks[] = [$filled('mail.mailers.smtp.password'), 'MAIL_PASSWORD must be set'];
+        }
 
         return array_values(array_map(fn ($check) => $check[1], array_filter($checks, fn ($check) => ! $check[0])));
     }

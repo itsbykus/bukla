@@ -9,12 +9,22 @@ use Minishlink\WebPush\VAPID;
 /** Writes a new VAPID key pair for Web Push into .env. The values are never printed. */
 class GenerateVapidKeys extends Command
 {
-    protected $signature = 'bukla:vapid {--force : Replace existing keys (every browser has to turn notifications on again)}';
+    protected $signature = 'bukla:vapid
+        {--force : Replace existing keys (every browser has to turn notifications on again)}
+        {--show : Print new keys instead of writing .env (production: enter them in the deploy settings once)}';
 
     protected $description = 'Web Push için VAPID anahtarlarını üretip .env dosyasına yazar';
 
     public function handle(): int
     {
+        if ($this->option('show')) {
+            $keys = VAPID::createVapidKeys();
+            $this->line("VAPID_PUBLIC_KEY={$keys['publicKey']}");
+            $this->line("VAPID_PRIVATE_KEY={$keys['privateKey']}");
+
+            return self::SUCCESS;
+        }
+
         $path = app()->environmentFilePath();
         if (! is_file($path)) {
             $this->error(".env bulunamadı: {$path}");

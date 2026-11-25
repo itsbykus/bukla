@@ -11,7 +11,7 @@ return [
     'app_domain' => env('BUKLA_APP_DOMAIN', 'bukla.app'),
 
     // Own domains (Faz 7): esnaf points a CNAME here; only these IPs may ask whether a certificate may be issued.
-    'custom_domain_target' => env('BUKLA_CUSTOM_DOMAIN_TARGET', 'sites.bukla.app'),
+    'custom_domain_target' => env('BUKLA_CUSTOM_DOMAIN_TARGET') ?: 'sites.bukla.app',
     // An empty value (as in .env.example) means unset: only this host may ask.
     'tls_ask_ips' => array_values(array_filter(explode(',', (string) (env('BUKLA_TLS_ASK_IPS') ?: '127.0.0.1,::1')))),
 

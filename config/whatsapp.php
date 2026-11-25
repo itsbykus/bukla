@@ -6,7 +6,7 @@
  */
 return [
     'driver' => env('WHATSAPP_DRIVER', 'fake'),
-    'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v23.0'),
+    'graph_version' => env('WHATSAPP_GRAPH_VERSION') ?: 'v23.0', // '' (unset in Docker Compose) means the default
     'app_id' => env('WHATSAPP_APP_ID'),
     'app_secret' => env('WHATSAPP_APP_SECRET'),
     'config_id' => env('WHATSAPP_CONFIG_ID'),

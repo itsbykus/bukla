@@ -119,3 +119,13 @@ it('shows the custom domain on the Bugün screen', function () {
 
     $this->get(Today::getUrl(tenant: $tenant))->assertOk()->assertSee('https://salon.example.com');
 });
+
+it('lets the TLS ask allow-list name the proxy network as a subnet', function () {
+    // The proxy's container IP changes on restart; the Docker network subnet does not (final review I6).
+    config(['bukla.tls_ask_ips' => ['127.0.0.1', '10.0.1.0/24']]);
+    domainTenant();
+    $host = 'kadirberber.'.config('bukla.app_domain');
+
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.1.7'])->get("/internal/tls-izni?domain={$host}")->assertOk();
+    $this->withServerVariables(['REMOTE_ADDR' => '10.0.2.7'])->get("/internal/tls-izni?domain={$host}")->assertForbidden();
+});

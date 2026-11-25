@@ -7,6 +7,7 @@ use App\Models\Tenant;
 use App\Models\TenantDomain;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 /**
  * Caddy on-demand TLS "ask" (spec §13): a certificate only for a verified, entitled custom domain
@@ -16,7 +17,8 @@ final class TlsAskController
 {
     public function __invoke(Request $request): Response
     {
-        abort_unless(in_array($request->ip(), config('bukla.tls_ask_ips'), true), 403);
+        // Addresses or subnets (CIDR): the proxy's container IP changes, its Docker network does not.
+        abort_unless(IpUtils::checkIp((string) $request->ip(), config('bukla.tls_ask_ips')), 403);
 
         $host = strtolower((string) $request->query('domain'));
         $suffix = '.'.config('bukla.app_domain');

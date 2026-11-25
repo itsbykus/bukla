@@ -223,3 +223,13 @@ it('shows only the current business in the bell', function () {
     expect($bodies($a))->toBe([1, ['Saç kesimi A']])
         ->and($bodies($b))->toBe([2, ['Cilt bakımı B', 'Cilt bakımı B']]);
 });
+
+it('prints new VAPID keys without a .env file (production: entered in Coolify)', function () {
+    // Final review I5: the image has no .env, so keys are generated once and copied into the deploy settings.
+    app()->useEnvironmentPath(sys_get_temp_dir().'/bukla-no-env-'.uniqid());
+
+    $this->artisan('bukla:vapid --show')
+        ->expectsOutputToContain('VAPID_PUBLIC_KEY=')
+        ->expectsOutputToContain('VAPID_PRIVATE_KEY=')
+        ->assertSuccessful();
+});
