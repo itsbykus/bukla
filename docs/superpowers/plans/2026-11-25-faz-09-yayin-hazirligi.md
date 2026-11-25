@@ -150,7 +150,7 @@ git commit -m "feat: S3 dijital dosya diski ve Sentry uyumlu hata takibi"
 - Consumes: Task 1 (`bukla:preflight`), Task 2 (paketler)
 - Produces: CI'nın derleyeceği imaj (Task 5); konteyner iç portu `8080`, sağlık adresi `/up`.
 
-- [ ] **Step 1: `Dockerfile` yaz (çok aşamalı)**
+- [x] **Step 1: `Dockerfile` yaz (çok aşamalı)**
 
 - Aşama `assets`: `node:22-alpine`. Önce `npm ci`, ardından `npm run build` çalışır ve `public/build` üretilir.
 - Aşama `vendor`: `composer:2`. `composer install --no-dev --no-scripts --prefer-dist --optimize-autoloader` çalışır.
@@ -162,11 +162,11 @@ git commit -m "feat: S3 dijital dosya diski ve Sentry uyumlu hata takibi"
 - Ortam: `PHP_OPCACHE_ENABLE=1`, `PHP_UPLOAD_MAX_FILE_SIZE=60M`, `PHP_POST_MAX_SIZE=60M` (`bukla.digital_max_kb` 50 MB'tır), `NGINX_CLIENT_MAX_BODY_SIZE` imaj destekliyorsa aynı değer.
 - Betik numarası, imajın Laravel otomasyon betiğinden (`50-laravel-automations.sh`) önce çalışacak şekilde seçilir. Belgelerde farklıysa numara ona göre düzeltilir.
 
-- [ ] **Step 2: `.dockerignore` yaz**
+- [x] **Step 2: `.dockerignore` yaz**
 
 İçerik: `.env`, `.env.*` (`.env.example` hariç: `!.env.example`), `.local`, `.git`, `.superpowers`, `.playwright-mcp`, `node_modules`, `vendor`, `storage/logs/*`, `storage/framework/{cache,sessions,views}/*`, `storage/app/private/*`, `storage/app/public/*`, `tests`, `docs`, `bootstrap/cache/*.php`.
 
-- [ ] **Step 3: `45-bukla-preflight.sh` yaz**
+- [x] **Step 3: `45-bukla-preflight.sh` yaz**
 
 ```sh
 #!/bin/sh
@@ -177,7 +177,7 @@ php /var/www/html/artisan bukla:preflight || exit 1
 
 Dosya çalıştırılabilir olmalı (`git update-index --chmod=+x`).
 
-- [ ] **Step 4: `deploy/app/compose.yml` yaz**
+- [x] **Step 4: `deploy/app/compose.yml` yaz**
 
 - `app`:
   - `build: {context: ../.., dockerfile: Dockerfile}`.
@@ -192,7 +192,7 @@ Dosya çalıştırılabilir olmalı (`git update-index --chmod=+x`).
 
 Bu görevin derleme ve çalıştırma denemesi Task 5'teki CI'da yapılır. Yerelde Docker yok.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add Dockerfile .dockerignore deploy/app

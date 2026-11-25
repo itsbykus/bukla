@@ -1,0 +1,110 @@
+# Bukla app on Coolify ("Docker Compose" build pack, compose path /deploy/app/compose.yml).
+# Domains and TLS are handled by Coolify's Caddy proxy: docs/deploy/KURULUM.md.
+# Values come from Coolify's environment settings; names match .env.example.
+
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  volumes:
+    # Uploaded public images (logos, offer photos) survive deploys; digital files live on S3.
+    - storage-app:/var/www/html/storage/app
+  environment: &env
+    APP_NAME: Bukla
+    APP_ENV: ${APP_ENV:-production}
+    APP_KEY: ${APP_KEY}
+    APP_DEBUG: ${APP_DEBUG:-false}
+    APP_URL: ${APP_URL}
+    APP_LOCALE: tr
+    LOG_CHANNEL: ${LOG_CHANNEL:-stderr}
+    LOG_LEVEL: ${LOG_LEVEL:-info}
+    DB_CONNECTION: pgsql
+    DB_HOST: ${DB_HOST}
+    DB_PORT: ${DB_PORT:-5432}
+    DB_DATABASE: ${DB_DATABASE:-platform}
+    DB_USERNAME: ${DB_USERNAME:-platform}
+    DB_PASSWORD: ${DB_PASSWORD}
+    SESSION_DRIVER: database
+    SESSION_DOMAIN: ""
+    QUEUE_CONNECTION: database
+    CACHE_STORE: database
+    FILESYSTEM_DISK: local
+    MAIL_MAILER: ${MAIL_MAILER:-smtp}
+    MAIL_HOST: ${MAIL_HOST}
+    MAIL_PORT: ${MAIL_PORT:-587}
+    MAIL_USERNAME: ${MAIL_USERNAME}
+    MAIL_PASSWORD: ${MAIL_PASSWORD}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS}
+    MAIL_FROM_NAME: Bukla
+    AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+    AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+    AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}
+    AWS_BUCKET: ${AWS_BUCKET}
+    AWS_ENDPOINT: ${AWS_ENDPOINT}
+    AWS_USE_PATH_STYLE_ENDPOINT: "true"
+    DIGITAL_DISK: s3
+    BUKLA_APP_DOMAIN: ${BUKLA_APP_DOMAIN:-bukla.app}
+    BUKLA_SITE_DOMAIN: ${BUKLA_SITE_DOMAIN:-getbukla.com}
+    BUKLA_CUSTOM_DOMAIN_TARGET: ${BUKLA_CUSTOM_DOMAIN_TARGET}
+    BUKLA_TLS_ASK_IPS: ${BUKLA_TLS_ASK_IPS}
+    PAYMENT_DRIVER: iyzico
+    IYZICO_API_KEY: ${IYZICO_API_KEY}
+    IYZICO_SECRET_KEY: ${IYZICO_SECRET_KEY}
+    IYZICO_MERCHANT_ID: ${IYZICO_MERCHANT_ID}
+    IYZICO_BASE_URL: ${IYZICO_BASE_URL:-https://api.iyzipay.com}
+    IYZICO_WEBHOOK_SIGNATURE_REQUIRED: "true"
+    OTP_DRIVER: whatsapp
+    WHATSAPP_DRIVER: cloud
+    WHATSAPP_GRAPH_VERSION: ${WHATSAPP_GRAPH_VERSION}
+    WHATSAPP_APP_ID: ${WHATSAPP_APP_ID}
+    WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET}
+    WHATSAPP_CONFIG_ID: ${WHATSAPP_CONFIG_ID}
+    WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN}
+    WHATSAPP_PLATFORM_WABA_ID: ${WHATSAPP_PLATFORM_WABA_ID}
+    WHATSAPP_PLATFORM_PHONE_NUMBER_ID: ${WHATSAPP_PLATFORM_PHONE_NUMBER_ID}
+    WHATSAPP_PLATFORM_TOKEN: ${WHATSAPP_PLATFORM_TOKEN}
+    VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY}
+    VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY}
+    VAPID_SUBJECT: ${VAPID_SUBJECT}
+    GOOGLE_DRIVER: google
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+    LEGAL_DRAFT: ${LEGAL_DRAFT:-true}
+    LEGAL_COMPANY_NAME: ${LEGAL_COMPANY_NAME}
+    LEGAL_COMPANY_ADDRESS: ${LEGAL_COMPANY_ADDRESS}
+    LEGAL_COMPANY_EMAIL: ${LEGAL_COMPANY_EMAIL}
+    SENTRY_LARAVEL_DSN: ${SENTRY_LARAVEL_DSN}
+    SENTRY_TRACES_SAMPLE_RATE: ${SENTRY_TRACES_SAMPLE_RATE:-0}
+    AUTORUN_ENABLED: "false"
+
+services:
+  app:
+    <<: *app
+    environment:
+      <<: *env
+      # Only the web container migrates, links storage and caches config (serversideup automations).
+      AUTORUN_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
+      start_period: 30s
+
+  worker:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "queue:work", "--tries=3", "--max-time=3600"]
+    stop_signal: SIGTERM
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "healthcheck-queue"]
+      start_period: 10s
+
+  scheduler:
+    <<: *app
+    command: ["php", "/var/www/html/artisan", "schedule:work"]
+    stop_signal: SIGTERM
+    healthcheck:
+      test: ["CMD", "healthcheck-schedule"]
+      start_period: 10s
+
+volumes:
+  storage-app:

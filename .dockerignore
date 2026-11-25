@@ -1,0 +1,25 @@
+# Secrets and local state never enter the image (Faz 9 Review Focus 3).
+.env
+.env.*
+!.env.example
+.local
+.git
+.github
+.superpowers
+.playwright-mcp
+.claude
+node_modules
+vendor
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/private/*
+storage/app/public/*
+bootstrap/cache/*.php
+public/build
+public/hot
+public/storage
+tests
+docs/superpowers
+docs/deploy
