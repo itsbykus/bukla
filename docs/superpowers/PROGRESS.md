@@ -4,11 +4,11 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 9: MVP yayını (onay bekliyor)
-- **Faz durumu:** Faz 8 tamamlandı (2026-11-24, etiket faz-08-tamam). Faz 9 kullanıcının "devam" onayını bekliyor; planı faz başında writing-plans ile yazılacak.
-- **Aktif plan dosyası:** yok (Faz 9 planı yazılacak)
+- **Aktif faz:** Faz 9: Yayın hazırlığı
+- **Faz durumu:** Faz 9 onaylandı (2026-11-25). Kapsam: yalnızca yayın hazırlığı; sunucu, alan adı, SMTP şirket kurulumundan sonra. Depo: ornek-hesap/Bukla (özel, boş).
+- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-25-faz-09-yayin-hazirligi.md` (kullanıcı incelemesi bekliyor)
 - **Son tamamlanan görev:** Faz 8 Task 11
-- **Sıradaki adım:** Kullanıcı onayı → Faz 9 planı
+- **Sıradaki adım:** Plan incelemesi + uygulama yöntemi seçimi → Task 1
 - **Son commit:** `git log -1` (faz-08-tamam)
 - **Uygulama yöntemi:** Native (Faz 8), ledger: .superpowers/sdd/2026-11-24-faz-08-kvkk-guvenlik/progress.md
 
