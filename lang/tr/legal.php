@@ -3,6 +3,7 @@
 // Legal pages. The texts themselves are in resources/views/legal; these are the labels around them.
 return [
     'draft_banner' => 'TASLAK: Bu metin henüz avukat kontrolünden geçmedi.',
+    'turkish_only' => 'Bu metin yalnızca Türkçedir.',
     'version' => 'Sürüm: :version',
     'back' => ':name sayfasına dön',
     'titles' => [

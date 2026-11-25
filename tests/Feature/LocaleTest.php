@@ -6,13 +6,15 @@ use App\Models\Tenant;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Lang;
 
 use function Pest\Livewire\livewire;
 
 it('falls back to Turkish when an English key is missing', function () {
+    Lang::addLines(['terms.only_tr' => 'Yalnız TR'], 'tr');
     app()->setLocale('en');
 
-    expect(__('terms.customer.consulting'))->toBe('Danışan');
+    expect(__('terms.only_tr'))->toBe('Yalnız TR');
 });
 
 // I5: the Turkish fallback must not depend on deployment env vars.
@@ -29,17 +31,22 @@ it('defaults to Turkish even when the environment says otherwise', function () {
     expect($config['fallback_locale'])->toBe('tr');
 });
 
-it('has no English key that Turkish lacks', function () {
-    $files = glob(lang_path('en/*.php'));
-    expect($files)->not->toBeEmpty();
+dataset('lang files', fn () => collect(glob(__DIR__.'/../../lang/tr/*.php')) // the app isn't booted yet when datasets load
+    ->map(fn ($f) => basename($f, '.php'))
+    ->reject(fn ($f) => in_array($f, ['validation', 'auth', 'passwords', 'pagination'], true)) // English ones come from the framework
+    ->mapWithKeys(fn ($f) => [$f => [$f]])->all());
 
-    foreach ($files as $file) {
-        $en = Arr::dot(require $file);
-        $tr = Arr::dot(require lang_path('tr/'.basename($file)));
+// A dropped or misspelt :placeholder or {{n}} would send customers a message with a hole in it.
+it('has the same keys and placeholders in English', function (string $file) {
+    $tr = Arr::dot(require lang_path("tr/{$file}.php"));
+    $en = Arr::dot(require lang_path("en/{$file}.php"));
+    $marks = fn (string $s) => collect([...preg_match_all('/(?<![A-Za-z0-9]):[a-z_]+/', $s, $a) ? $a[0] : [], ...preg_match_all('/\{\{\d+\}\}/', $s, $b) ? $b[0] : []])->unique()->sort()->values()->all();
 
-        expect(array_diff_key($en, $tr))->toBe([]);
+    expect(array_keys($en))->toEqualCanonicalizing(array_keys($tr));
+    foreach ($tr as $key => $text) {
+        expect($marks((string) $en[$key]))->toBe($marks((string) $text), "{$file}.{$key}");
     }
-});
+})->with('lang files');
 
 it('renders the esnaf panel in the user locale', function () {
     $tenant = Tenant::factory()->create();

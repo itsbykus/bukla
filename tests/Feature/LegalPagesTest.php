@@ -44,7 +44,15 @@ it('marks drafts', function () {
 });
 
 it('falls back to TR/tr', function () {
-    expect(LegalDocuments::render('aydinlatma', [], 'DE', 'de'))->toBe(LegalDocuments::render('aydinlatma'));
+    expect(LegalDocuments::render('aydinlatma', [], 'DE', 'tr'))->toBe(LegalDocuments::render('aydinlatma'));
+});
+
+it('marks a legal text shown in Turkish on an English page', function () {
+    publicTenant()->update(['locale' => 'en']);
+
+    $this->get('/kadirberber/kvkk')->assertOk()
+        ->assertSee('This text is available in Turkish only.')->assertSee('veri sorumlusu');
+    expect(LegalDocuments::render('aydinlatma'))->not->toContain('This text is available in Turkish only.');
 });
 
 it('refuses an unknown document', function () {

@@ -1,0 +1,53 @@
+<?php
+
+return [
+    'title' => 'My page',
+    'saved' => 'Your page was updated.',
+    'days' => 'days',
+    'hours' => 'hours',
+    'sections' => [
+        'profile' => 'About',
+        'socials' => 'Social accounts',
+        'links' => 'Links',
+        'testimonials' => 'Reviews',
+        'booking' => 'Booking settings',
+    ],
+    'fields' => [
+        'headline' => 'Short intro (shown under your name)',
+        'bio' => 'About',
+        'address' => 'Address',
+        'map_url' => 'Map link',
+        'meeting_url' => 'Your online meeting link',
+        'whatsapp' => 'Your WhatsApp number',
+        'theme_color' => 'Page colour',
+        'locale' => 'Page language',
+        'link_label' => 'Title',
+        'link_url' => 'Link',
+        'author' => 'Written by',
+        'text' => 'Review',
+        'rating' => 'Rating',
+        'min_notice' => 'Minimum notice',
+        'max_advance' => 'Book up to how many days ahead',
+        'slot_step' => 'Time step',
+        'max_open_per_phone' => 'Most upcoming bookings per number',
+        'attempts_per_hour' => 'Most attempts per person per hour',
+        'cancel_notice_hours' => 'Free cancellation period',
+        'reschedule_max' => 'Most reschedules',
+    ],
+    'help' => [
+        'locale' => 'The page your customers see and the messages they get are in this language.',
+        'meeting_url' => 'Zoom, Meet or another fixed meeting link. Customers see it for online bookings. With Google Calendar connected, each booking gets its own Meet link.',
+        'max_open_per_phone' => 'How many future bookings one phone number can hold.',
+        'attempts_per_hour' => 'Against floods of fake bookings. Attempts from the same internet connection are counted.',
+        'cancel_notice_hours' => 'Cancellation is free up to this many hours before the booking. After that, a customer who cancels gets no refund and no session back.',
+        'reschedule_max' => 'How many times a customer can reschedule a booking. Enter 0 to turn rescheduling off.',
+    ],
+    'actions' => [
+        'add_link' => 'Add a link',
+        'add_testimonial' => 'Add a review',
+        'view' => 'View my page',
+    ],
+    'validation' => [
+        'url' => 'The link must start with https://.',
+    ],
+];

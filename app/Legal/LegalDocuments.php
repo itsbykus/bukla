@@ -43,11 +43,15 @@ final class LegalDocuments
     {
         self::document($key);
         $view = 'legal.'.strtolower($country).".{$locale}.{$key}";
+        $note = null;
         if (! view()->exists($view)) {
             $view = "legal.tr.tr.{$key}";
+            // e.g. an English page: the text is the Turkish one until a lawyer approves a translation.
+            $note = $locale === 'tr' ? null : __('legal.turkish_only', [], $locale);
         }
 
         $text = trim(view($view, $data + self::common())->render());
+        $text = $note === null ? $text : $note."\n\n".$text;
 
         return config('legal.draft') ? __('legal.draft_banner')."\n\n".$text : $text;
     }
