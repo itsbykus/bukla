@@ -69,7 +69,7 @@ it('creates every customer template in the tenant language and stores their stat
     expect(array_column($created, 'name'))->toBe(['bukla_randevu_onay', 'bukla_randevu_hatirlatma', 'bukla_randevu_erteleme', 'bukla_randevu_iptal', 'bukla_dosya_teslim', 'bukla_odeme_linki', 'bukla_uyelik_yenileme', 'bukla_paket_bakiyesi'])
         ->and(array_unique(array_column($created, 'locale')))->toBe(['tr'])
         ->and($created[0]['body'])->toContain('{{5}}')->and($created[0]['paramCount'])->toBe(5)
-        ->and(WhatsAppConnection::sole()->templates)->toHaveCount(8)->each->toBe('APPROVED');
+        ->and(WhatsAppConnection::sole()->templates)->toHaveCount(8)->toHaveKey('bukla_randevu_onay:tr')->each->toBe('APPROVED');
 });
 
 it('saves reminder hours and rejects out of range values', function () {
@@ -125,14 +125,19 @@ it('creates platform templates in every language', function () {
         ->and($statuses)->toHaveKey('bukla_dogrulama_kodu:en');
 });
 
-it('resets template statuses and queues a sync when the page language changes', function () {
-    $connection = app(CurrentTenant::class)->run($this->tenant, fn () => WhatsAppConnection::factory()->create(['templates' => ['bukla_randevu_onay' => 'APPROVED']]));
+it('keeps each language\'s statuses and queues a sync when the page language changes', function () {
+    $connection = app(CurrentTenant::class)->run($this->tenant, fn () => WhatsAppConnection::factory()->create(['templates' => ['bukla_randevu_onay:tr' => 'APPROVED']]));
 
     livewire(EditPage::class)->call('save');
     Queue::assertNotPushed(SyncTemplatesJob::class);
 
     livewire(EditPage::class)->fillForm(['locale' => 'en'])->call('save')->assertHasNoFormErrors();
 
-    expect($connection->fresh()->templates)->toBe([]);
     Queue::assertPushed(SyncTemplatesJob::class, fn (SyncTemplatesJob $job) => $job->tenantId === $this->tenant->id);
+    expect($this->tenant->fresh()->whatsappReady('bukla_randevu_onay'))->toBeFalse(); // the English copy is not approved yet
+
+    // Back to Turkish: Meta says "already exists" and sends no new event, so the stored approval must still count.
+    livewire(EditPage::class)->fillForm(['locale' => 'tr'])->call('save')->assertHasNoFormErrors();
+    expect($connection->fresh()->templates)->toBe(['bukla_randevu_onay:tr' => 'APPROVED'])
+        ->and($this->tenant->fresh()->whatsappReady('bukla_randevu_onay'))->toBeTrue();
 });

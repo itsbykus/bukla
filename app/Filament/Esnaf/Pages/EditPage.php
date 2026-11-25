@@ -175,10 +175,8 @@ class EditPage extends Page
 
         $tenant->update(collect($data)->only(self::TENANT_SETTINGS)->all());
 
-        // Templates are approved per language: the old language's statuses say nothing about the new copies.
-        $connection = WhatsAppConnection::query()->first();
-        if ($tenant->wasChanged('locale') && $connection?->isConnected()) {
-            $connection->update(['templates' => []]);
+        // Messages go out in the page language: its templates need creating (statuses are kept per language).
+        if ($tenant->wasChanged('locale') && WhatsAppConnection::query()->first()?->isConnected()) {
             SyncTemplatesJob::dispatch($tenant->id);
         }
 

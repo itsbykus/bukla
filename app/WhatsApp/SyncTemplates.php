@@ -23,8 +23,9 @@ final class SyncTemplates
                 return;
             }
 
-            $statuses = $this->create($connection->waba_id, (string) $connection->access_token, $tenant->locale, withOtp: false) + ($connection->templates ?? []);
-            $connection->update(['templates' => $statuses]);
+            $created = $this->create($connection->waba_id, (string) $connection->access_token, $tenant->locale, withOtp: false);
+            $statuses = collect($created)->mapWithKeys(fn (string $status, string $name) => [WhatsAppConnection::templateKey($name, $tenant->locale) => $status])->all();
+            $connection->update(['templates' => $statuses + ($connection->templates ?? [])]);
         });
     }
 

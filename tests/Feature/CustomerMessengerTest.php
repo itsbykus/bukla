@@ -164,3 +164,13 @@ it('lets a retried job send after a crash', function () {
     Mail::fake();
     expect(sendAs($tenant, $customer, 'confirmation:7')?->channel)->toBe('email');
 });
+
+// Meta 132001: the template does not exist in this language (e.g. not yet approved): the next channel still reaches the customer.
+it('moves on to the next channel when the template is missing in this language', function () {
+    [$tenant, $customer] = messaging('standart');
+    fakeWa()->failNext('sendTemplate', 132001);
+
+    $message = sendAs($tenant, $customer);
+
+    expect($message->channel)->toBe('email')->and($message->status)->toBe('sent');
+});

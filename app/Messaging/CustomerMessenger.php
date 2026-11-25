@@ -98,6 +98,9 @@ final class CustomerMessenger
         try {
             $id = $this->gateway->sendTemplate($connection->phone_number_id, (string) $connection->access_token, $customer->phone, $kind->template(), $tenant->locale, $params);
         } catch (WhatsAppError $e) {
+            if ($e->templateMissing()) {
+                return false; // try the next channel
+            }
             if (! $e->disconnects()) {
                 return $this->failed($message, 'tenant', $e);
             }
@@ -119,8 +122,8 @@ final class CustomerMessenger
             $id = $this->gateway->sendTemplate((string) config('whatsapp.platform.phone_number_id'), (string) config('whatsapp.platform.token'),
                 $customer->phone, $kind->template(), $tenant->locale, $params);
         } catch (WhatsAppError $e) {
-            if ($e->disconnects()) {
-                report($e); // our own number is in trouble: the customer still gets an e-mail
+            if ($e->disconnects() || $e->templateMissing()) {
+                report($e); // our own number or its template is in trouble: the customer still gets an e-mail
                 $message->update(['channel' => 'none', 'status' => 'queued']);
 
                 return false;

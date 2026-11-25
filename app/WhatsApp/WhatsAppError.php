@@ -19,4 +19,10 @@ final class WhatsAppError extends RuntimeException
     {
         return in_array($this->metaCode, self::DISCONNECTS, true);
     }
+
+    /** 132001: the template does not exist (or is not approved) in this language; another channel may still work (Doğrulanacak). */
+    public function templateMissing(): bool
+    {
+        return $this->metaCode === 132001;
+    }
 }

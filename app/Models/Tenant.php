@@ -156,7 +156,7 @@ class Tenant extends Model
     {
         $connection = app(CurrentTenant::class)->run($this, fn () => $this->whatsapp()->first());
 
-        return $connection?->isConnected() === true && ($connection->templates[$template] ?? null) === 'APPROVED';
+        return $connection?->isConnected() === true && $connection->templateStatus($template, $this->locale) === 'APPROVED';
     }
 
     public function profile(): HasOne

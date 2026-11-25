@@ -36,11 +36,11 @@ final class HandleWebhook
                         ? $this->onConnection($wabaId, fn (WhatsAppConnection $c) => $c->update([
                             'status' => 'disconnected', 'last_error' => (string) $value['event'], 'disconnected_at' => now(),
                         ])) : null,
-                    // Statuses are kept for the tenant's language only: an event for a copy in another language is not ours.
+                    // Each language's copy has its own status; without a language the event is about the tenant's current one.
                     'message_template_status_update' => isset($value['message_template_name'], $value['event'])
-                        ? $this->onConnection($wabaId, fn (WhatsAppConnection $c, Tenant $tenant) => isset($value['message_template_language']) && $value['message_template_language'] !== $tenant->locale
-                            ? null
-                            : $c->update(['templates' => [(string) $value['message_template_name'] => (string) $value['event']] + ($c->templates ?? [])])) : null,
+                        ? $this->onConnection($wabaId, fn (WhatsAppConnection $c, Tenant $tenant) => $c->update(['templates' => [
+                            WhatsAppConnection::templateKey((string) $value['message_template_name'], (string) ($value['message_template_language'] ?? $tenant->locale)) => (string) $value['event'],
+                        ] + ($c->templates ?? [])])) : null,
                     default => null,
                 };
             }

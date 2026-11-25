@@ -89,11 +89,11 @@ it('changes only the tenant that owns the WABA', function () {
 });
 
 it('stores template approvals', function () {
-    [$tenant, $connection] = connectedTenant(['waba_id' => '111', 'templates' => ['bukla_randevu_onay' => 'PENDING']]);
+    [$tenant, $connection] = connectedTenant(['waba_id' => '111', 'templates' => ['bukla_randevu_onay:tr' => 'PENDING']]);
 
     hook(change('111', 'message_template_status_update', ['event' => 'REJECTED', 'message_template_name' => 'bukla_randevu_onay']))->assertOk();
 
-    expect(app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh()->templates['bukla_randevu_onay']))->toBe('REJECTED');
+    expect(app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh()->templates['bukla_randevu_onay:tr']))->toBe('REJECTED');
 });
 
 it('shows the broken connection banner in the esnaf panel', function () {
@@ -122,14 +122,15 @@ it('lists broken connections for the superadmin', function () {
         ->assertCanSeeTableRecords([$broken])->assertCanNotSeeTableRecords([$fine]);
 });
 
-it('ignores a template event for another language', function () {
-    [$tenant, $connection] = connectedTenant(['waba_id' => '111', 'templates' => ['bukla_randevu_onay' => 'PENDING']]);
+it('keeps a template event to its own language', function () {
+    [$tenant, $connection] = connectedTenant(['waba_id' => '111', 'templates' => ['bukla_randevu_onay:en' => 'PENDING']]);
     $tenant->update(['locale' => 'en']);
-    $status = fn () => app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh()->templates['bukla_randevu_onay']);
+    $ready = fn () => $tenant->fresh()->whatsappReady('bukla_randevu_onay');
 
     hook(change('111', 'message_template_status_update', ['event' => 'APPROVED', 'message_template_name' => 'bukla_randevu_onay', 'message_template_language' => 'tr']))->assertOk();
-    expect($status())->toBe('PENDING');
+    expect($ready())->toBeFalse()
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => $connection->fresh()->templates))->toMatchArray(['bukla_randevu_onay:tr' => 'APPROVED', 'bukla_randevu_onay:en' => 'PENDING']);
 
     hook(change('111', 'message_template_status_update', ['event' => 'APPROVED', 'message_template_name' => 'bukla_randevu_onay', 'message_template_language' => 'en']))->assertOk();
-    expect($status())->toBe('APPROVED');
+    expect($ready())->toBeTrue();
 });

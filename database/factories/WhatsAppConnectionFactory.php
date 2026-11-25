@@ -18,7 +18,7 @@ class WhatsAppConnectionFactory extends Factory
             'display_phone' => '+90 532 111 22 33',
             'access_token' => 'tenant-token',
             'status' => 'connected',
-            'templates' => collect(config('whatsapp.templates'))->except('otp')->mapWithKeys(fn ($t) => [$t['name'] => 'APPROVED'])->all(),
+            'templates' => collect(config('whatsapp.templates'))->except('otp')->mapWithKeys(fn ($t) => [$t['name'].':tr' => 'APPROVED'])->all(),
             'connected_at' => now(),
         ];
     }

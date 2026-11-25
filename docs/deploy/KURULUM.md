@@ -101,7 +101,7 @@ Coolify'da `app` konteynerinin terminalinden:
 1. `php artisan bukla:superadmin <e-posta>`: superadmin hesabı. Tek kullanımlık parola bir kez gösterilir. İlk girişte 2FA kurulur.
 2. `php artisan db:seed --class=PlanSeeder`: paketler. Yalnızca boş veritabanında çalıştırılır; tekrar çalışırsa panelden değiştirilmiş fiyatları sıfırlar.
 3. `php artisan bukla:billing-sync`: paket fiyatları için iyzico ödeme planları.
-4. `php artisan bukla:whatsapp-platform-templates`: platform numarasının WhatsApp şablonları.
+4. `php artisan bukla:whatsapp-platform-templates`: platform numarasının WhatsApp şablonları, her dil için ayrı (şu an TR ve EN). Meta her dili ayrı onaylar. Onaylanana kadar o dildeki mesajlar e-postaya düşer. Yeni bir dil eklenince komut yeniden çalıştırılır.
 
 ## 6. Hata takibi
 

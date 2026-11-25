@@ -64,3 +64,11 @@ it('creates the platform templates including the authentication one', function (
         ->and(array_unique(array_column($created, 'wabaId')))->toBe(['900'])
         ->and(collect($created)->firstWhere('name', 'bukla_dogrulama_kodu')['category'])->toBe('AUTHENTICATION');
 });
+
+it('sends the code in the page language', function () {
+    app()->setLocale('en'); // what ResolvePublicTenant does for an English page
+
+    app(PhoneVerification::class)->send('+905321234567', '10.0.0.1');
+
+    expect(app(WhatsAppGateway::class)->callsTo('sendTemplate')[0]['locale'])->toBe('en');
+});

@@ -176,12 +176,13 @@ class WhatsAppSettings extends Page
     /** @return list<array{name: string, text: string, status: string}> */
     private function templateRows(): array
     {
-        $statuses = $this->connection()?->templates ?? [];
+        $connection = $this->connection();
+        $locale = $this->tenant()->locale;
 
         return collect(config('whatsapp.templates'))->except('otp')->map(fn (array $t, string $kind) => [
             'name' => __("whatsapp.subjects.{$kind}"),
             'text' => preg_replace_callback('/\{\{(\d+)\}\}/', fn ($m) => __('whatsapp.samples.'.$kind)[(int) $m[1] - 1] ?? '…', __("whatsapp.templates.{$kind}")),
-            'status' => __('whatsapp.template_status.'.($statuses[$t['name']] ?? 'none')),
+            'status' => __('whatsapp.template_status.'.($connection?->templateStatus($t['name'], $locale) ?? 'none')),
         ])->values()->all();
     }
 

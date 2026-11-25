@@ -35,4 +35,18 @@ class WhatsAppConnection extends Model
     {
         return $this->status === 'connected' && $this->access_token !== null;
     }
+
+    /**
+     * Meta approves each language's copy of a template on its own, so statuses are kept per language
+     * ("bukla_randevu_onay:tr"): switching the page language back and forth never loses an approval.
+     */
+    public static function templateKey(string $name, string $locale): string
+    {
+        return "{$name}:{$locale}";
+    }
+
+    public function templateStatus(string $name, string $locale): ?string
+    {
+        return $this->templates[self::templateKey($name, $locale)] ?? null;
+    }
 }

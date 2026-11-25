@@ -48,11 +48,15 @@ it('knows when a template is ready to use', function () {
 
     expect($ready())->toBeFalse();
 
-    $connection = app(CurrentTenant::class)->run($tenant, fn () => WhatsAppConnection::factory()->create(['templates' => ['bukla_randevu_onay' => 'PENDING']]));
+    $connection = app(CurrentTenant::class)->run($tenant, fn () => WhatsAppConnection::factory()->create(['templates' => ['bukla_randevu_onay:tr' => 'PENDING']]));
     expect($ready())->toBeFalse();
 
-    app(CurrentTenant::class)->run($tenant, fn () => $connection->update(['templates' => ['bukla_randevu_onay' => 'APPROVED']]));
+    app(CurrentTenant::class)->run($tenant, fn () => $connection->update(['templates' => ['bukla_randevu_onay:tr' => 'APPROVED']]));
     expect($ready())->toBeTrue();
+
+    $tenant->update(['locale' => 'en']); // approved in Turkish only
+    expect($ready())->toBeFalse();
+    $tenant->update(['locale' => 'tr']);
 
     app(CurrentTenant::class)->run($tenant, fn () => $connection->update(['status' => 'disconnected']));
     expect($ready())->toBeFalse();
