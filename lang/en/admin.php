@@ -1,0 +1,115 @@
+<?php
+
+return [
+    'tenants' => [
+        'label' => 'Business',
+        'plural_label' => 'Businesses',
+        'plan' => 'Plan',
+        'status' => 'Status',
+        'registered_at' => 'Registered on',
+        'statuses' => [
+            'active' => 'Active',
+            'suspended' => 'Suspended',
+        ],
+        'actions' => [
+            'suspend' => 'Suspend',
+            'activate' => 'Activate',
+            'impersonate' => 'View as owner',
+        ],
+        'impersonate_confirm' => 'You open the business panel as its owner. The start, the end and every change you make meanwhile are written to the audit log.',
+    ],
+    'impersonation' => [
+        'banner' => 'You\'re viewing as :name. Your changes are logged.',
+        'stop' => 'Exit',
+    ],
+    'stats' => [
+        'active_tenants' => 'Active businesses',
+        'new_this_month' => 'Signed up this month',
+    ],
+    'nav' => [
+        'payments' => 'Payments',
+        'system' => 'System',
+    ],
+    'orders' => [
+        'label' => 'Order',
+        'plural_label' => 'Orders',
+        'tenant' => 'Business',
+        'offer' => 'Offer',
+        'amount' => 'Charged',
+        'commission' => 'Commission',
+        'to_tenant' => 'To the business',
+        'status' => 'Status',
+        'payout' => 'Payout',
+        'account' => 'Account',
+        'accounts' => [
+            'platform' => 'Platform',
+            'own' => 'Business\'s own account',
+        ],
+        'paid_at' => 'Paid at',
+        'month' => 'Month',
+    ],
+    'refunds' => [
+        'label' => 'Refund',
+        'plural_label' => 'Refunds',
+        'order' => 'Order',
+        'amount' => 'Refunded',
+        'commission' => 'Commission returned',
+        'reason' => 'Started by',
+        'reasons' => [
+            'tenant' => 'Business',
+            'customer' => 'Customer',
+            'system' => 'System',
+        ],
+        'at' => 'Time',
+    ],
+    'subscriptions' => [
+        'label' => 'Subscription',
+        'plural_label' => 'Subscriptions',
+        'interval' => 'Period',
+        'intervals' => [
+            'monthly' => 'Monthly',
+            'yearly' => 'Yearly',
+        ],
+        'status' => 'Status',
+        'statuses' => [
+            'pending' => 'Not started',
+            'active' => 'Active',
+            'past_due' => 'Payment failed',
+            'cancelled' => 'Cancelled',
+            'expired' => 'Ended',
+        ],
+        'period_end' => 'Period ends',
+    ],
+    'whatsapp' => [
+        'label' => 'WhatsApp connection',
+        'plural_label' => 'WhatsApp connections',
+        'phone' => 'Number',
+        'last_error' => 'Last error',
+        'templates' => 'Templates',
+        'connected_at' => 'Connected',
+        'disconnected_at' => 'Broke',
+    ],
+    'support' => [
+        'plural_label' => 'Support requests',
+    ],
+    'audit' => [
+        'label' => 'Audit entry',
+        'plural_label' => 'Audit log',
+        'at' => 'Time',
+        'action' => 'Action',
+        'actor' => 'By',
+        'subject' => 'Record',
+        'meta' => 'Details',
+        'impersonation_all' => 'View as owner (all)',
+        'from' => 'From',
+        'until' => 'Until',
+    ],
+    'legal' => [
+        'title' => 'Legal texts',
+        'sample_business' => 'Sample Business',
+        'scopes' => [
+            'platform' => 'Platform text',
+            'tenant' => 'On behalf of the business',
+        ],
+    ],
+];

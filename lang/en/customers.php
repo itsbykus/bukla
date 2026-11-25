@@ -1,0 +1,57 @@
+<?php
+
+return [
+    'customer' => 'Customer',
+    'customers' => 'Customers',
+    'fields' => [
+        'name' => 'Full name',
+        'phone' => 'Phone',
+        'email' => 'E-mail',
+        'appointments' => 'Bookings',
+        'no_shows' => 'No-shows',
+    ],
+    'notes' => [
+        'title' => 'Notes',
+        'model' => 'Note',
+        'empty' => 'No notes yet.',
+        'body' => 'Note',
+        'author' => 'Written by',
+        'when' => 'Date',
+        'add' => 'Add a note',
+    ],
+    'packages' => [
+        'title' => 'Packages',
+        'model' => 'Package',
+        'empty' => 'No packages.',
+        'unlimited' => 'Unlimited',
+        'grant_submit' => 'Grant',
+        'name' => 'Package',
+        'left' => 'Sessions left',
+        'expires' => 'Last day',
+        'source' => 'Source',
+        'bought' => 'Bought',
+        'granted' => 'Granted by you',
+        'grant' => 'Grant a package',
+    ],
+    'messages' => [
+        'title' => 'Messages',
+        'model' => 'Message',
+        'empty' => 'No messages sent yet.',
+        'kind' => 'Message',
+        'channel' => 'Sent via',
+        'status' => 'Status',
+    ],
+    'channels' => [
+        'tenant' => 'Your WhatsApp number',
+        'platform' => "Bukla's WhatsApp number",
+        'email' => 'E-mail',
+        'none' => 'Couldn\'t be sent',
+    ],
+    'message_statuses' => [
+        'queued' => 'Queued',
+        'sent' => 'Sent',
+        'delivered' => 'Delivered',
+        'read' => 'Read',
+        'failed' => 'Failed',
+    ],
+];
