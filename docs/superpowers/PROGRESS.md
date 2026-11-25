@@ -6,9 +6,9 @@
 
 - **Aktif faz:** Faz 10: MVP sonrası (kalemler ayrı ayrı onaylanır)
 - **Faz durumu:** EN dili kalemi tamamlandı (2026-11-25, etiket faz-10-en-tamam). Kalan kalemler onay bekliyor: yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, PayTR.
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-25-faz-10-e-arsiv.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
 - **Son tamamlanan görev:** Faz 10 EN Task 7 (kalem kapısı)
-- **Sıradaki adım:** e-arşiv planında (docs/superpowers/plans/2026-11-25-faz-10-e-arsiv.md) ilk `[ ]` adım
+- **Sıradaki adım:** e-arşiv planında (docs/superpowers/plans/2026-11-26-faz-10-yapay-zeka-whatsapp.md) ilk `[ ]` adım
 - **Son commit:** `git log -1` (faz-10-en-tamam)
 - **Uygulama yöntemi:** Native (Faz 10 EN), ledger: .superpowers/sdd/2026-11-25-faz-10-en-dili/progress.md (silindi; kararlar aşağıda "Notlar"da)
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
@@ -26,7 +26,7 @@
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
 | 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
 | 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
-| 10 MVP sonrası | EN dili, PayTR tamamlandı; e-arşiv, yapay zekâ WhatsApp sürüyor | faz-10-en-tamam, faz-10-paytr-tamam |
+| 10 MVP sonrası | EN dili, PayTR, e-arşiv tamamlandı; yapay zekâ WhatsApp sürüyor | faz-10-en-tamam, faz-10-paytr-tamam, faz-10-e-arsiv-tamam |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -49,6 +49,7 @@
 - Faz 3 açık iş: iyzico sandbox doğrulaması yapılmadı (anahtar yok). Doğrulanacaklar: form sonucunda paymentTransactionId, reddedilen kartın yanıt biçimi, onaylanmış kalemin iadesi, iyziCommissionFee birimi, abonelik eklentisi + fiyat planı fiyat biçimi + abonelik yanıt biçimi, aynı üründe paket değiştirme, yeniden denemenin aynı orderReferenceCode'u kullanması, iyzico form JS'inin pencere içinde çalışması.
 - iyzico belgeleri (2026-11-23, docs.iyzico.com): Abonelik ve Kart Saklama aynı hesapta birlikte kullanılamaz; bu yüzden üyelikler aylık yenileme linkiyle tahsil edilir (Faz 7). iyzico'ya sorulacak: pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı çekim mümkün mü, ayrı bir hesapla mı? Sandbox'ta doğrulanacak: pazaryeri olmayan (esnafın kendi) hesapta ödeme formunda sepet kalemi alanları, BIN sorgusunun yanlış anahtara verdiği hata biçimi.
 - Faz 10 PayTR ertelenen küçükler: aynı sağlayıcıyla farklı mağazaya geçince eski siparişlerin iadesi yeni anahtarlarla denenir (satır başına anahtar değişiminde yeni satır gerekir); kötü hash'te PayTR sonsuz dener; 000001 geçişinin down()'ı iki satırlı işletmede çalışmaz; `Tenant::paymentAccount()` hâlâ hasOne.
+- Faz 10 e-arşiv ertelenen küçükler: fatura açma ödeme işleminin içinde (hata olursa ödeme geri alınır); Paraşüt bağlanırken ağ hatası 500 verir; bağlantı kopukken PDF "hazır değil" der; mesajsız iş hatası yalnızca `job_error`; iade edilmiş siparişte "Kesilemedi" görünür; kısmen iade edilmiş siparişe elle kesilen fatura tam tutarla kesilir; Paraşüt'ten boş `data.id` hata sayılmaz.
 - Faz 10 e-arşiv açık iş (Paraşüt staging'de doğrulanacak): `unit_price` KDV hariç mi (kod öyle varsayıyor, 4 ondalık); `POST /e_archives`'te `relationships.sales_invoice` (kılavuz) ile şemadaki boş `relationships` çelişkisi; `internet_sale` alanlarının zorunluluğu ve değerleri; tekrar kullanılan dış referans anahtarında 422 yanıtındaki `meta.sales_invoice_id`'nin yeri; Paraşüt'ün e-arşivi müşteriye e-postayla kendisi gönderip göndermediği; 11111111111 ile kişi kaydı; `GET /me` yanıtında şirket adının `included` içinde gelmesi; birden çok şirketi olan kullanıcıda ilk aktif şirketin seçilmesi. KDV yuvarlaması: net fiyatı ...5 ile biten bir tutarla (ör. ₺999,99, %20 → net 833,325) faturanın toplamı müşterinin ödediğine eşit mi.
 - Faz 10 PayTR açık iş (gerçek PayTR test mağazasıyla doğrulanacak): iFrame'in ok/fail yönlendirmesi iFrame içinde mi üst pencerede mi; Durum Sorgu tutar biçimi ("10,8" mi "10.80" mi) ve `test_mode`/`returns` alanları; uydurma sipariş no ile 004 dönmesi (anahtar doğrulama); iade yanıtında `reference_no`; Bildirim URL'inin esnaf panelinde https ile girilmesi.
 - Faz 3 ertelenen küçükler: ledger'daki "minor (deferred)" satırları (M1, M2, M4, M5, M7, M8, M10).
