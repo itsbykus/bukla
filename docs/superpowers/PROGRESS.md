@@ -6,9 +6,9 @@
 
 - **Aktif faz:** Faz 10: MVP sonrası (kalemler ayrı ayrı onaylanır)
 - **Faz durumu:** EN dili kalemi tamamlandı (2026-11-25, etiket faz-10-en-tamam). Kalan kalemler onay bekliyor: yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, PayTR.
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-25-faz-10-paytr.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-25-faz-10-e-arsiv.md (kullanıcı kararı 2026-11-25: Faz 10 durmadan bitirilir; sıra PayTR → e-arşiv → yapay zekâ WhatsApp)
 - **Son tamamlanan görev:** Faz 10 EN Task 7 (kalem kapısı)
-- **Sıradaki adım:** PayTR planında ilk `[ ]` adım
+- **Sıradaki adım:** e-arşiv planında (docs/superpowers/plans/2026-11-25-faz-10-e-arsiv.md) ilk `[ ]` adım
 - **Son commit:** `git log -1` (faz-10-en-tamam)
 - **Uygulama yöntemi:** Native (Faz 10 EN), ledger: .superpowers/sdd/2026-11-25-faz-10-en-dili/progress.md (silindi; kararlar aşağıda "Notlar"da)
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
@@ -26,7 +26,7 @@
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
 | 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
 | 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
-| 10 MVP sonrası | EN dili tamamlandı; diğer kalemler onay bekliyor | faz-10-en-tamam |
+| 10 MVP sonrası | EN dili, PayTR tamamlandı; e-arşiv, yapay zekâ WhatsApp sürüyor | faz-10-en-tamam, faz-10-paytr-tamam |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -47,6 +47,7 @@
 - Faz 9 açık iş: imajlar, yedek ve CI yalnızca GitHub Actions'ta denendi (yerelde Docker yok). Canlıda ilk kez denenecekler: Coolify Caddy on-demand TLS etiketleri, Storage Box SFTP (known_hosts), S3 yedek reposu, Coolify deploy webhook'u. Ertelenen küçükler: taban imaj etiketi sabitlenmedi (`serversideup/php:8.4-fpm-nginx`, şu an v5.2.2; CI yakalar); `LEGAL_DRAFT` kapısı canlı denemeleri bekletir (KURULUM'da `APP_ENV=staging` notu); `archive-push-queue-max` yok (uzun repo kesintisinde WAL diski doldurur). `v1.0.0` son inceleme düzeltmelerinden önceki commit'te (43abbdb).
 - Faz 3 açık iş: iyzico sandbox doğrulaması yapılmadı (anahtar yok). Doğrulanacaklar: form sonucunda paymentTransactionId, reddedilen kartın yanıt biçimi, onaylanmış kalemin iadesi, iyziCommissionFee birimi, abonelik eklentisi + fiyat planı fiyat biçimi + abonelik yanıt biçimi, aynı üründe paket değiştirme, yeniden denemenin aynı orderReferenceCode'u kullanması, iyzico form JS'inin pencere içinde çalışması.
 - iyzico belgeleri (2026-11-23, docs.iyzico.com): Abonelik ve Kart Saklama aynı hesapta birlikte kullanılamaz; bu yüzden üyelikler aylık yenileme linkiyle tahsil edilir (Faz 7). iyzico'ya sorulacak: pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı çekim mümkün mü, ayrı bir hesapla mı? Sandbox'ta doğrulanacak: pazaryeri olmayan (esnafın kendi) hesapta ödeme formunda sepet kalemi alanları, BIN sorgusunun yanlış anahtara verdiği hata biçimi.
+- Faz 10 PayTR ertelenen küçükler: aynı sağlayıcıyla farklı mağazaya geçince eski siparişlerin iadesi yeni anahtarlarla denenir (satır başına anahtar değişiminde yeni satır gerekir); kötü hash'te PayTR sonsuz dener; 000001 geçişinin down()'ı iki satırlı işletmede çalışmaz; `Tenant::paymentAccount()` hâlâ hasOne.
 - Faz 10 PayTR açık iş (gerçek PayTR test mağazasıyla doğrulanacak): iFrame'in ok/fail yönlendirmesi iFrame içinde mi üst pencerede mi; Durum Sorgu tutar biçimi ("10,8" mi "10.80" mi) ve `test_mode`/`returns` alanları; uydurma sipariş no ile 004 dönmesi (anahtar doğrulama); iade yanıtında `reference_no`; Bildirim URL'inin esnaf panelinde https ile girilmesi.
 - Faz 3 ertelenen küçükler: ledger'daki "minor (deferred)" satırları (M1, M2, M4, M5, M7, M8, M10).
 - Karar bekleyen: küçük kaporalarda Profesyonel paketin %3 kesintisi iyzico ücretinin (~%2,99 + ₺0,25) altında kalabilir.
