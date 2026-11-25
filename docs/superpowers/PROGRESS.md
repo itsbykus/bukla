@@ -6,9 +6,9 @@
 
 - **Aktif faz:** Faz 10: MVP sonrası (onay bekliyor)
 - **Faz durumu:** Faz 9 tamamlandı (2026-11-25, etiket faz-09-tamam). Sistem kuruluma hazır; sunucu, alan adı, e-posta ve canlı açılış şirket kurulumundan sonra `docs/deploy/KURULUM.md` ile (kullanıcı kararı). Faz 10 kalemleri ayrı ayrı onaylanır.
-- **Aktif plan dosyası:** yok
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-25-faz-10-en-dili.md (onay bekliyor)
 - **Son tamamlanan görev:** Faz 9 Task 7 (faz kapısı)
-- **Sıradaki adım:** Kullanıcı onayı → Faz 10 kalemi seçimi ve planı
+- **Sıradaki adım:** Kullanıcı EN dili planını onaylayınca Task 1
 - **Son commit:** `git log -1` (faz-09-tamam)
 - **Uygulama yöntemi:** Native (Faz 9), ledger: .superpowers/sdd/2026-11-25-faz-09-yayin-hazirligi/progress.md
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
