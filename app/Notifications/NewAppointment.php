@@ -17,10 +17,10 @@ class NewAppointment extends PanelNotification
     protected function content(Tenant $tenant): array
     {
         $appointment = Appointment::query()->with(['customer', 'offer'])->findOrFail($this->appointmentId);
-        $local = $appointment->starts_at->setTimezone($tenant->timezone)->locale($tenant->locale);
+        $local = $appointment->starts_at->setTimezone($tenant->timezone)->locale(app()->getLocale());
 
         return [
-            'title' => __('panel.notifications.new_appointment', [], $tenant->locale),
+            'title' => __('panel.notifications.new_appointment'),
             'body' => implode(', ', [
                 $appointment->booked_name ?: $appointment->customer->name,
                 $appointment->offer->name,

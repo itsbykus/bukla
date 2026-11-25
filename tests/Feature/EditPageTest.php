@@ -80,3 +80,15 @@ it('keeps the booking abuse limits within sane bounds', function () {
     livewire(EditPage::class)->fillForm(pageForm(['booking_attempts_per_hour' => 0, 'booking_max_open_per_phone' => 21]))
         ->call('save')->assertHasFormErrors(['booking_attempts_per_hour', 'booking_max_open_per_phone']);
 });
+
+it('saves the page language', function () {
+    livewire(EditPage::class)->fillForm(pageForm(['locale' => 'en']))->call('save')->assertHasNoFormErrors();
+
+    expect($this->tenant->fresh()->locale)->toBe('en');
+});
+
+it('rejects an unsupported page language', function () {
+    livewire(EditPage::class)->fillForm(pageForm(['locale' => 'xx']))->call('save')->assertHasFormErrors(['locale']);
+
+    expect($this->tenant->fresh()->locale)->toBe('tr');
+});

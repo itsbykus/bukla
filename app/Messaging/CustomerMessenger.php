@@ -154,7 +154,7 @@ final class CustomerMessenger
             return false;
         }
 
-        Mail::to($customer->email)->send(new CustomerMessageMail(
+        Mail::to($customer->email)->locale($tenant->locale)->send(new CustomerMessageMail(
             __("whatsapp.subjects.{$kind->value}", [], $tenant->locale),
             self::render($kind, $params, $tenant->locale),
             $tenant->name,

@@ -7,6 +7,7 @@ use App\Auth\RequireOwnerMfa;
 use App\Filament\Esnaf\Pages\Auth\Register;
 use App\Filament\Esnaf\Pages\RegisterTenant;
 use App\Filament\Esnaf\Pages\WhatsAppSettings;
+use App\Filament\Pages\EditProfile;
 use App\Http\Middleware\SetLocale;
 use App\Livewire\TenantDatabaseNotifications;
 use App\Models\Tenant;
@@ -59,7 +60,7 @@ class EsnafPanelProvider extends PanelProvider
             ])
             ->passwordReset()
             ->emailVerification()
-            ->profile()
+            ->profile(EditProfile::class)
             // "Required" only for whom RequireOwnerMfa says (owners with payout details), not for everyone.
             ->multiFactorAuthentication([
                 AppAuthentication::make()->recoverable(),

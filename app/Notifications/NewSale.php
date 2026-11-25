@@ -20,8 +20,8 @@ class NewSale extends PanelNotification
         $order = Order::query()->with('offer')->findOrFail($this->orderId);
 
         return [
-            'title' => __('panel.notifications.new_sale', [], $tenant->locale),
-            'body' => $order->offer->name.', '.Money::of($order->amount_minor, $order->currency)->format($tenant->locale),
+            'title' => __('panel.notifications.new_sale'),
+            'body' => $order->offer->name.', '.Money::of($order->amount_minor, $order->currency)->format(app()->getLocale()),
             'url' => Earnings::getUrl(panel: 'esnaf', tenant: $tenant),
         ];
     }

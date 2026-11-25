@@ -19,8 +19,8 @@ class NewDataRequest extends PanelNotification
         $request = DataRequest::query()->with('customer')->findOrFail($this->requestId);
 
         return [
-            'title' => __('kvkk.panel.notification_title', [], $tenant->locale),
-            'body' => __('kvkk.panel.notification_body', ['name' => $request->customer->name, 'days' => config('legal.request_days')], $tenant->locale),
+            'title' => __('kvkk.panel.notification_title'),
+            'body' => __('kvkk.panel.notification_body', ['name' => $request->customer->name, 'days' => config('legal.request_days')]),
             'url' => DataRequestResource::getUrl(panel: 'esnaf', tenant: $tenant),
             'customer_id' => $request->customer_id,
         ];

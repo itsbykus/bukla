@@ -2,6 +2,7 @@
 
 namespace App\Filament\Esnaf\Pages;
 
+use App\Filament\Pages\EditProfile;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
 use App\Support\BrandTokens;
@@ -22,6 +23,7 @@ use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Validation\Rule;
 
 /**
  * "Sayfam": what visitors see on the Bio view, plus the tenant's booking settings.
@@ -48,9 +50,10 @@ class EditPage extends Page
         return __('page.title');
     }
 
-    private const BOOKING_SETTINGS = [
+    private const TENANT_SETTINGS = [
         'booking_min_notice_minutes', 'booking_max_advance_days', 'booking_slot_step_minutes',
         'booking_attempts_per_hour', 'booking_max_open_per_phone', 'cancel_notice_hours', 'reschedule_max',
+        'locale',
     ];
 
     public function mount(): void
@@ -63,7 +66,7 @@ class EditPage extends Page
             'socials' => array_merge(array_fill_keys(['instagram', 'tiktok', 'youtube', 'facebook', 'website'], null), $profile->socials ?? []),
             'links' => $profile->links ?? [],
             'testimonials' => $profile->testimonials ?? [],
-            ...$tenant->only(self::BOOKING_SETTINGS),
+            ...$tenant->only(self::TENANT_SETTINGS),
         ]);
     }
 
@@ -93,6 +96,8 @@ class EditPage extends Page
                 Select::make('theme_color')->label(__('page.fields.theme_color'))->placeholder(BrandTokens::tenantThemes()['cini']['name'])
                     ->options(collect(BrandTokens::tenantThemes())->map(fn (array $t, string $id) => '<span style="display:inline-block;width:.85em;height:.85em;border-radius:var(--radius-pill);vertical-align:-.1em;margin-inline-end:.4em;background:'.$t['light']['bukla'].'"></span>'.e($t['name']))->all())
                     ->allowHtml()->native(false),
+                Select::make('locale')->label(__('page.fields.locale'))->helperText(__('page.help.locale'))->required()
+                    ->selectablePlaceholder(false)->options(EditProfile::localeOptions())->rule(Rule::in(config('bukla.locales'))),
             ]),
             Section::make(__('page.sections.socials'))->columns(2)->schema(
                 collect(['instagram', 'tiktok', 'youtube', 'facebook', 'website'])
@@ -166,7 +171,7 @@ class EditPage extends Page
             'testimonials' => array_values($data['testimonials'] ?? []),
         ])->save();
 
-        $tenant->update(collect($data)->only(self::BOOKING_SETTINGS)->all());
+        $tenant->update(collect($data)->only(self::TENANT_SETTINGS)->all());
 
         Notification::make()->success()->title(__('page.saved'))->send();
     }

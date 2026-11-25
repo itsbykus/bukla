@@ -19,7 +19,7 @@ class SupportReplied extends PanelNotification
         $ticket = SupportTicket::query()->findOrFail($this->ticketId);
 
         return [
-            'title' => __('support.notification_title', [], $tenant->locale),
+            'title' => __('support.notification_title'),
             'body' => $ticket->subject,
             'url' => ViewSupportTicket::getUrl(['record' => $ticket], panel: 'esnaf', tenant: $tenant),
         ];

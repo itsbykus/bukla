@@ -1,8 +1,13 @@
 <?php
 
+use App\Filament\Esnaf\Pages\RegisterTenant;
+use App\Filament\Pages\EditProfile;
 use App\Models\Tenant;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Support\Arr;
+
+use function Pest\Livewire\livewire;
 
 it('falls back to Turkish when an English key is missing', function () {
     app()->setLocale('en');
@@ -68,4 +73,33 @@ it('has Turkish framework messages', function () {
         $en = Arr::dot(require base_path("vendor/laravel/framework/src/Illuminate/Translation/lang/en/{$file}.php"));
         expect(array_keys(Arr::dot(require lang_path("tr/{$file}.php"))))->toEqualCanonicalizing(array_keys($en));
     }
+});
+
+it('saves the panel language from the profile', function () {
+    $tenant = Tenant::factory()->create();
+    $user = actAsEsnafFor($tenant);
+
+    livewire(EditProfile::class)->fillForm(['locale' => 'en'])->call('save')->assertHasNoFormErrors();
+
+    expect($user->fresh()->locale)->toBe('en');
+});
+
+it('rejects an unsupported panel language', function () {
+    $tenant = Tenant::factory()->create();
+    $user = actAsEsnafFor($tenant);
+
+    livewire(EditProfile::class)->fillForm(['locale' => 'xx'])->call('save')->assertHasFormErrors(['locale']);
+
+    expect($user->fresh()->locale)->toBe('tr');
+});
+
+it('opens a new business in the owner\'s language', function () {
+    Filament::setCurrentPanel('esnaf');
+    $this->actingAs(User::factory()->create(['locale' => 'en']));
+
+    livewire(RegisterTenant::class)
+        ->fillForm(['name' => 'Kadir Berber', 'profession' => 'berber', 'slug' => 'kadirberber'])
+        ->call('register')->assertHasNoFormErrors();
+
+    expect(Tenant::where('slug', 'kadirberber')->sole()->locale)->toBe('en');
 });

@@ -90,6 +90,7 @@ class RegisterTenant extends BaseRegisterTenant
                 'name' => $data['name'],
                 'profession' => $data['profession'],
                 'slug' => $data['slug'],
+                'locale' => auth()->user()->preferredLocale(),
             ]));
         } catch (UniqueConstraintViolationException) {
             // Someone took the slug between validation and insert.

@@ -2,6 +2,9 @@
 
 // Esnaf panel screens (Faz 6). Voice: "sen", short.
 return [
+    'profile' => [
+        'locale' => 'Panel dili',
+    ],
     'mfa' => [
         'payout_note' => 'Ödeme bilgilerini korumak için önce iki aşamalı doğrulamayı kur.',
     ],

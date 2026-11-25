@@ -20,6 +20,7 @@ return [
         'meeting_url' => 'Online görüşme linkin',
         'whatsapp' => 'WhatsApp numaran',
         'theme_color' => 'Sayfa rengi',
+        'locale' => 'Sayfa dili',
         'link_label' => 'Başlık',
         'link_url' => 'Link',
         'author' => 'Kim yazdı',
@@ -34,6 +35,7 @@ return [
         'reschedule_max' => 'En fazla erteleme',
     ],
     'help' => [
+        'locale' => 'Müşterinin gördüğü sayfa ve ona giden mesajlar bu dilde olur.',
         'meeting_url' => 'Zoom, Meet ya da başka bir sabit görüşme linki. Online randevularda müşterine gösterilir. Google Takvim bağlıysa her randevuya ayrı Meet linki açılır.',
         'max_open_per_phone' => 'Aynı telefonla tutulabilecek ileri tarihli randevu sayısı.',
         'attempts_per_hour' => 'Sahte randevu yağmuruna karşı. Aynı internet bağlantısından gelen denemeler sayılır.',

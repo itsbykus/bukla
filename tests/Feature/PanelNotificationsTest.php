@@ -233,3 +233,14 @@ it('prints new VAPID keys without a .env file (production: entered in Coolify)',
         ->expectsOutputToContain('VAPID_PRIVATE_KEY=')
         ->assertSuccessful();
 });
+
+it('sends panel notifications in the recipient\'s language', function () {
+    [$tenant, $offer, $owner] = notifyFixture();
+    $tenant->update(['locale' => 'en']); // the page (and the customer) are English, the owner's panel is Turkish
+
+    bookAt($tenant, $offer, '2027-01-05 08:00:00');
+
+    $data = $owner->notifications()->sole()->data;
+    expect($data['title'])->toBe('Yeni randevu')
+        ->and($data['body'])->toBe('Zeynep Kaya, '.$offer->name.', 5 Ocak 11.00');
+});

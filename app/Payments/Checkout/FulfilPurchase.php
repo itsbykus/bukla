@@ -47,7 +47,7 @@ final class FulfilPurchase
                 (string) $order->customer->name, $offer->tenant->name, $offer->name, $order->downloadUrl(),
             ], order: $order, dedupeKey: "digital:{$order->id}");
             if (filled($order->customer->email)) {
-                Mail::to($order->customer->email)->queue(new DigitalDelivery($order, $offer->tenant));
+                Mail::to($order->customer->email)->locale($offer->tenant->locale)->queue(new DigitalDelivery($order, $offer->tenant));
             }
         }
 

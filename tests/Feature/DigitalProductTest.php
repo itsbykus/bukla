@@ -185,3 +185,12 @@ it('sends the delivery e-mail from the queue without a tenant context', function
 
     expect($html)->toContain('Beslenme Rehberi')->toContain('/indir/'.$order->id);
 });
+
+it('queues the file e-mail in the tenant\'s language', function () {
+    [$tenant, $offer] = digitalFixture();
+    $tenant->update(['locale' => 'en']);
+
+    buyFile($tenant->fresh(), $offer, 'zeynep@example.com');
+
+    Mail::assertQueued(DigitalDelivery::class, fn (DigitalDelivery $mail) => $mail->locale === 'en');
+});
