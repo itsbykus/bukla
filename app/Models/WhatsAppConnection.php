@@ -15,7 +15,7 @@ class WhatsAppConnection extends Model
 
     protected $fillable = [
         'waba_id', 'phone_number_id', 'display_phone', 'access_token', 'coexistence', 'status', 'last_error',
-        'templates', 'connected_at', 'disconnected_at',
+        'templates', 'connected_at', 'disconnected_at', 'ai_enabled',
     ];
 
     protected $hidden = ['access_token'];
@@ -25,6 +25,7 @@ class WhatsAppConnection extends Model
         return [
             'access_token' => 'encrypted',
             'coexistence' => 'boolean',
+            'ai_enabled' => 'boolean',
             'templates' => 'array',
             'connected_at' => 'immutable_datetime',
             'disconnected_at' => 'immutable_datetime',

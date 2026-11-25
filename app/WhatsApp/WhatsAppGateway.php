@@ -23,4 +23,7 @@ interface WhatsAppGateway
 
     /** @return string Meta's status, e.g. PENDING | APPROVED | REJECTED */
     public function createTemplate(string $wabaId, string $token, string $name, string $category, string $locale, string $body, int $paramCount): string;
+
+    /** A free-text reply inside the 24-hour window the customer opened by writing (no template). Returns the message id. */
+    public function sendText(string $phoneNumberId, string $token, string $to, string $body): string;
 }

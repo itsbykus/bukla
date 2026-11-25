@@ -2,6 +2,7 @@
 
 namespace App\WhatsApp;
 
+use App\Assistant\ReceiveCustomerMessage;
 use App\Models\CustomerMessage;
 use App\Models\Tenant;
 use App\Models\WhatsAppConnection;
@@ -31,7 +32,7 @@ final class HandleWebhook
             foreach ((array) ($entry['changes'] ?? []) as $change) {
                 $value = (array) ($change['value'] ?? []);
                 match ($change['field'] ?? null) {
-                    'messages' => $this->statuses((array) ($value['statuses'] ?? [])),
+                    'messages' => $this->messages($wabaId, $value),
                     'account_update' => in_array($value['event'] ?? null, self::DISCONNECT_EVENTS, true)
                         ? $this->onConnection($wabaId, fn (WhatsAppConnection $c) => $c->update([
                             'status' => 'disconnected', 'last_error' => (string) $value['event'], 'disconnected_at' => now(),
@@ -44,6 +45,26 @@ final class HandleWebhook
                     default => null,
                 };
             }
+        }
+    }
+
+    /** The "messages" field: delivery statuses of what we sent, and customers writing in (Faz 10). */
+    private function messages(string $wabaId, array $value): void
+    {
+        $this->statuses((array) ($value['statuses'] ?? []));
+        $this->inbound($wabaId, (array) ($value['messages'] ?? []));
+    }
+
+    /** Customers writing to a tenant's own number (Faz 10): the booking assistant, where it is on. */
+    private function inbound(string $wabaId, array $messages): void
+    {
+        foreach ($messages as $message) {
+            if (! isset($message['from'], $message['id'])) {
+                continue;
+            }
+            $text = ($message['type'] ?? null) === 'text' ? (string) ($message['text']['body'] ?? '') : null;
+            $this->onConnection($wabaId, fn (WhatsAppConnection $c, Tenant $tenant) => app(ReceiveCustomerMessage::class)
+                ->handle($c, $tenant, (string) $message['from'], (string) $message['id'], $text));
         }
     }
 

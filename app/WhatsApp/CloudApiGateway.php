@@ -45,6 +45,18 @@ final class CloudApiGateway implements WhatsAppGateway
         return (string) ($json['messages'][0]['id'] ?? '');
     }
 
+    public function sendText(string $phoneNumberId, string $token, string $to, string $body): string
+    {
+        $json = $this->call(fn () => $this->client($token)->post("/{$phoneNumberId}/messages", [
+            'messaging_product' => 'whatsapp',
+            'to' => ltrim($to, '+'),
+            'type' => 'text',
+            'text' => ['body' => $body, 'preview_url' => true],
+        ]));
+
+        return (string) ($json['messages'][0]['id'] ?? '');
+    }
+
     public function exchangeCode(string $code): string
     {
         $json = $this->call(fn () => Http::baseUrl($this->baseUrl)->acceptJson()->get('/oauth/access_token', [

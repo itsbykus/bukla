@@ -118,3 +118,10 @@ it('never puts the transport error text, with the app secret, into the error', f
         expect($e->getMessage())->not->toContain('secret-1')->and($e->metaCode)->toBe(0);
     }
 });
+
+it('sends a free text message', function () {
+    Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.T1']]])]);
+
+    expect(graph()->sendText('222', 'tok', '+905321234567', 'Merhaba'))->toBe('wamid.T1');
+    Http::assertSent(fn ($r) => $r['to'] === '905321234567' && $r['type'] === 'text' && $r['text']['body'] === 'Merhaba');
+});

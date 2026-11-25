@@ -38,7 +38,7 @@ it('connects a Paraşüt company and stores encrypted tokens', function () {
 
     expect([$connection->provider, $connection->status, $connection->company_id, $connection->company_name])->toBe(['parasut', 'connected', FakeInvoiceProvider::COMPANY_ID, FakeInvoiceProvider::COMPANY_NAME])
         ->and($connection->vat_rate)->toBe(20)->and($connection->auto_issue)->toBeTrue()
-        ->and(DB::table('invoice_connections')->value('refresh_token'))->not->toBe($connection->refresh_token); // encrypted at rest
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => DB::table('invoice_connections')->value('refresh_token')))->toBeString()->not->toBe($connection->refresh_token); // encrypted at rest
     livewire(InvoiceSettings::class)->assertSee(FakeInvoiceProvider::COMPANY_NAME)->assertDontSee($connection->access_token);
 });
 

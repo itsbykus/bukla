@@ -51,11 +51,11 @@
 - Produces: `HandleWebhook` `messages` alanında `value.messages[]` için WABA id'si ile bağlantıyı bulur, `ReceiveCustomerMessage`'ı tenant içinde çağırır; `statuses` işlemesi aynen sürer.
 - Produces: WhatsApp ayarlarında (yalnızca Profesyonel'de görünür) `Toggle ai_enabled` + yardım metni.
 
-- [ ] **Step 1: Failing tests** (`AssistantInboxTest`, `Queue::fake`): `it('stores a customer text and queues an answer')`; `it('ignores a message delivered twice')`; `it('stays silent below Profesyonel or when turned off')` (Standart → kayıt yok; `ai_enabled` false → kayıt yok; bağlantı kopuk → kayıt yok); `it('does not answer a paused conversation')` (mesaj saklanır, iş yok); `it('queues an answer for a non-text message too')`; `it('turns the assistant on from the WhatsApp page on Profesyonel only')`. `CloudApiGatewayTest`: `it('sends a free text message')`.
-- [ ] **Step 2:** → FAIL.
-- [ ] **Step 3:** Uygula.
-- [ ] **Step 4:** → PASS; tüm takım → PASS.
-- [ ] **Step 5:** Commit `feat: whatsapp gelen mesajlar ve yapay zekâ anahtarı`, push.
+- [x] **Step 1: Failing tests** (`AssistantInboxTest`, `Queue::fake`): `it('stores a customer text and queues an answer')`; `it('ignores a message delivered twice')`; `it('stays silent below Profesyonel or when turned off')` (Standart → kayıt yok; `ai_enabled` false → kayıt yok; bağlantı kopuk → kayıt yok); `it('does not answer a paused conversation')` (mesaj saklanır, iş yok); `it('queues an answer for a non-text message too')`; `it('turns the assistant on from the WhatsApp page on Profesyonel only')`. `CloudApiGatewayTest`: `it('sends a free text message')`.
+- [x] **Step 2:** → FAIL.
+- [x] **Step 3:** Uygula.
+- [x] **Step 4:** → PASS; tüm takım → PASS.
+- [x] **Step 5:** Commit `feat: whatsapp gelen mesajlar ve yapay zekâ anahtarı`, push.
 
 ---
 

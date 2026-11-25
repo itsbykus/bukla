@@ -40,6 +40,13 @@ final class FakeWhatsApp implements WhatsAppGateway
         return 'wamid.fake-'.(++$this->sent);
     }
 
+    public function sendText(string $phoneNumberId, string $token, string $to, string $body): string
+    {
+        $this->record(__FUNCTION__, compact('phoneNumberId', 'token', 'to', 'body'));
+
+        return 'wamid.fake-'.(++$this->sent);
+    }
+
     public function exchangeCode(string $code): string
     {
         $this->record(__FUNCTION__, compact('code'));

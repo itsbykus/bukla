@@ -14,6 +14,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -67,7 +68,7 @@ class WhatsAppSettings extends Page
     public function mount(): void
     {
         $hours = $this->tenant()->reminder_hours ?? [];
-        $this->form->fill(['reminder_first' => $hours[0] ?? null, 'reminder_second' => $hours[1] ?? null]);
+        $this->form->fill(['reminder_first' => $hours[0] ?? null, 'reminder_second' => $hours[1] ?? null, 'ai_enabled' => (bool) $this->connection()?->ai_enabled]);
     }
 
     public function form(Schema $schema): Schema
@@ -80,6 +81,10 @@ class WhatsAppSettings extends Page
                 $hour('reminder_first', __('whatsapp.fields.reminder_first')),
                 $hour('reminder_second', __('whatsapp.fields.reminder_second')),
             ]),
+            // Faz 10: the booking assistant answers on the tenant's own number (Profesyonel).
+            Section::make(__('assistant.title'))->description(__('assistant.help.toggle'))
+                ->visible(fn () => app(Entitlements::class)->can($this->tenant(), Feature::AiWhatsappBooking))
+                ->schema([Toggle::make('ai_enabled')->label(__('assistant.fields.enabled'))]),
         ]);
     }
 
@@ -142,6 +147,9 @@ class WhatsAppSettings extends Page
             [$data['reminder_first'] ?? null, $data['reminder_second'] ?? null],
             fn ($h) => $h !== null && $h !== '',
         ))]);
+        if (app(Entitlements::class)->can($this->tenant(), Feature::AiWhatsappBooking)) {
+            $this->connection()?->update(['ai_enabled' => (bool) ($data['ai_enabled'] ?? false)]);
+        }
 
         Notification::make()->success()->title(__('whatsapp.saved'))->send();
     }
