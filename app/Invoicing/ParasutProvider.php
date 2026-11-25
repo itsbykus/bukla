@@ -135,7 +135,7 @@ final class ParasutProvider implements InvoiceProvider
     private function token(array $fields): Tokens
     {
         try {
-            $response = Http::asForm()->timeout(20)->post((string) config('invoicing.parasut.token_url'), $fields + [
+            $response = Http::asForm()->timeout(15)->post((string) config('invoicing.parasut.token_url'), $fields + [
                 'client_id' => config('invoicing.parasut.client_id'),
                 'client_secret' => config('invoicing.parasut.client_secret'),
             ]);
@@ -155,7 +155,7 @@ final class ParasutProvider implements InvoiceProvider
 
     private function api(string $accessToken): PendingRequest
     {
-        return Http::withToken($accessToken)->acceptJson()->timeout(30);
+        return Http::withToken($accessToken)->acceptJson()->timeout(15);
     }
 
     private function check(Response $response): Response

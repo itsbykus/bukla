@@ -13,6 +13,7 @@ use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Tenant;
 use App\Tenancy\CurrentTenant;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Queue;
 
@@ -63,7 +64,7 @@ it('issues an e-archive when an order is paid', function () {
     expect($invoice->status)->toBe('issued')->and($invoice->document_number)->toBe(FakeInvoiceProvider::DOCUMENT_NUMBER)
         ->and($invoice->issued_at)->not->toBeNull();
     expect(collect(['createContact', 'createSalesInvoice', 'startEArchive', 'jobStatus', 'activeDocument'])->map(fn ($m) => count(invoiceProvider()->callsTo($m)))->all())
-        ->toBe([1, 1, 1, 1, 1]);
+        ->toBe([1, 1, 1, 1, 2]); // activeDocument: once before asking (a lost answer), once when done
     $draft = invoiceProvider()->callsTo('createSalesInvoice')[0]['draft'];
     expect($draft->issueDate)->toBe('2027-01-04')->and($draft->vatRate)->toBe(20)->and($draft->netUnitPrice)->toBe('375.0000')
         ->and($draft->lineDescription)->toBe('5 Seans Paketi')->and($draft->contactName)->toBe('Zeynep Kaya')
@@ -162,4 +163,65 @@ it('does not invoice an order refunded before the job ran', function () {
 
     expect(invoiceOf($tenant, $order)->status)->toBe('failed')->and(invoiceOf($tenant, $order)->error)->toBe('order_not_paid')
         ->and(invoiceProvider()->callsTo('createSalesInvoice'))->toBe([]);
+});
+
+// Final review I2: a job that dies must not leave the invoice "issuing" with no retry button.
+it('marks the invoice failed when its job dies', function () {
+    Queue::fake();
+    [$tenant, $order] = invoiceFixture();
+    payOrder($tenant, $order);
+    $invoice = invoiceOf($tenant, $order);
+
+    (new IssueInvoiceJob($invoice->id, $tenant->id))->failed(new RuntimeException('worker timed out'));
+
+    expect(invoiceOf($tenant, $order)->status)->toBe('failed')->and(invoiceOf($tenant, $order)->error)->toContain('worker timed out');
+});
+
+// Final review I3: the e-arşiv was accepted but the answer was lost: retry finds the document instead of posting again.
+it('finds an e-archive issued before a lost answer', function () {
+    Queue::fake();
+    [$tenant, $order] = invoiceFixture();
+    payOrder($tenant, $order);
+    $invoice = invoiceOf($tenant, $order);
+    app(CurrentTenant::class)->run($tenant, fn () => $invoice->update(['contact_ref' => 'contact-1', 'sales_invoice_ref' => 'si-9', 'company_id' => '115']));
+    invoiceProvider()->documentExists('si-9');
+
+    app(CurrentTenant::class)->run($tenant, fn () => app(IssueInvoice::class)->handle($invoice->fresh()));
+
+    expect(invoiceOf($tenant, $order)->status)->toBe('issued')->and(invoiceProvider()->callsTo('startEArchive'))->toBe([]);
+});
+
+// Final review I4: after reconnecting to another Paraşüt company, contacts of the old company are not reused.
+it('does not reuse a contact from another Paraşüt company', function () {
+    [$tenant, $order] = invoiceFixture();
+    payOrder($tenant, $order);
+    app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::query()->update(['company_id' => '999']));
+    $second = app(CurrentTenant::class)->run($tenant, fn () => Order::factory()->create(['offer_id' => $order->offer_id, 'customer_id' => $order->customer_id, 'status' => OrderStatus::Pending]));
+
+    payOrder($tenant, $second);
+
+    expect(invoiceProvider()->callsTo('createContact'))->toHaveCount(2)
+        ->and(invoiceOf($tenant, $second)->company_id)->toBe('999')->and(invoiceOf($tenant, $order)->company_id)->toBe('115');
+});
+
+// Final review I5: a passing problem at Paraşüt (429, 5xx, network) is retried later, not failed.
+it('retries a temporary Paraşüt error later', function () {
+    Queue::fake();
+    [$tenant, $order] = invoiceFixture();
+    payOrder($tenant, $order);
+    $invoice = invoiceOf($tenant, $order);
+    invoiceProvider()->failNext('createSalesInvoice', new InvoiceError('Paraşüt 503', 'http_503', retryable: true));
+
+    app(CurrentTenant::class)->run($tenant, fn () => app(IssueInvoice::class)->handle($invoice->fresh()));
+
+    expect(invoiceOf($tenant, $order)->status)->toBe('issuing');
+    Queue::assertPushed(IssueInvoiceJob::class, fn (IssueInvoiceJob $job) => $job->delay !== null);
+});
+
+// Final review I6: two workers never run the same invoice at once.
+it('never runs two jobs for the same invoice at once', function () {
+    $middleware = (new IssueInvoiceJob(7, 'tenant'))->middleware();
+
+    expect($middleware[0])->toBeInstanceOf(WithoutOverlapping::class)
+        ->and($middleware[0]->key)->toBe('7');
 });

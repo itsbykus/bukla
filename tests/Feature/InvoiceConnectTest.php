@@ -119,3 +119,21 @@ it('refuses to connect a suspended business', function () {
 
     $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->assertForbidden();
 });
+
+// Final review I1: another process refreshed first (rotating refresh token): use its tokens, do not disconnect.
+it('uses tokens another process just refreshed instead of disconnecting', function () {
+    [$tenant] = invoiceOwner();
+    $stale = connectParasut($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => $stale->update(['token_expires_at' => now()->subMinute()]));
+    $stale = app(CurrentTenant::class)->run($tenant, fn () => $stale->fresh());
+    // Meanwhile a web request refreshed and stored new tokens.
+    app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::query()->update([
+        'access_token' => encrypt('fresh-access', false), 'refresh_token' => encrypt('fresh-refresh', false), 'token_expires_at' => now()->addMinutes(5),
+    ]));
+    app(InvoiceProvider::class)->failNext('refresh', new InvoiceError('invalid_grant', 'invalid_grant', disconnects: true));
+
+    $token = app(CurrentTenant::class)->run($tenant, fn () => app(Connections::class)->accessToken($stale));
+
+    expect($token)->toBe('fresh-access')
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::sole()->status))->toBe('connected');
+});

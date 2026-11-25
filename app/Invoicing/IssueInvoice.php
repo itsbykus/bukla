@@ -37,12 +37,23 @@ final class IssueInvoice
             return;
         }
 
+        // An invoice lives in the Paraşüt company it was started in; before its sales invoice exists it may move.
+        $company = (string) $connection->company_id;
+        if ($invoice->company_id !== null && $invoice->company_id !== $company) {
+            if ($invoice->sales_invoice_ref !== null) {
+                $this->fail($invoice, 'company_changed');
+
+                return;
+            }
+            $invoice->contact_ref = null;
+        }
+        $invoice->company_id = $company;
+
         try {
             $token = $this->connections->accessToken($connection);
-            $company = (string) $connection->company_id;
             $draft = InvoiceDraft::for($invoice->order, $connection);
 
-            $invoice->contact_ref ??= Invoice::query()->whereNotNull('contact_ref')->whereKeyNot($invoice->id)
+            $invoice->contact_ref ??= Invoice::query()->whereNotNull('contact_ref')->whereKeyNot($invoice->id)->where('company_id', $company)
                 ->whereHas('order', fn ($q) => $q->where('customer_id', $invoice->order->customer_id))->value('contact_ref')
                 ?? $this->provider->createContact($token, $company, $draft);
             $invoice->save();
@@ -51,17 +62,25 @@ final class IssueInvoice
             $invoice->save();
 
             if ($invoice->job_ref === null) {
+                // The e-arşiv may have been accepted before a lost answer: never ask for a second one.
+                $issued = $this->provider->activeDocument($token, $company, $invoice->sales_invoice_ref);
+                if ($issued !== null) {
+                    $this->issued($invoice, $issued);
+
+                    return;
+                }
                 $invoice->fill(['job_ref' => $this->provider->startEArchive($token, $company, $invoice->sales_invoice_ref, $draft), 'status' => 'issuing', 'polls' => 0])->save();
             }
 
             $job = $this->provider->jobStatus($token, $company, $invoice->job_ref);
             $document = $job['status'] === 'done' ? $this->provider->activeDocument($token, $company, $invoice->sales_invoice_ref) : null;
         } catch (InvoiceError $e) {
-            $this->fail($invoice, $e->providerCode.' '.$e->getMessage());
+            // A passing problem (429, 5xx) is asked again later; anything else needs the owner.
+            $e->retryable ? $this->askAgainLater($invoice) : $this->fail($invoice, $e->providerCode.' '.$e->getMessage());
 
             return;
-        } catch (ConnectionException $e) {
-            $this->fail($invoice, 'network '.$e->getMessage());
+        } catch (ConnectionException) {
+            $this->askAgainLater($invoice);
 
             return;
         }
@@ -78,6 +97,12 @@ final class IssueInvoice
             return;
         }
 
+        $this->issued($invoice, $document);
+    }
+
+    /** @param array{id: string, number: ?string} $document */
+    private function issued(Invoice $invoice, array $document): void
+    {
         $invoice->update(['status' => 'issued', 'document_ref' => $document['id'], 'document_number' => $document['number'], 'error' => null, 'issued_at' => now()]);
     }
 

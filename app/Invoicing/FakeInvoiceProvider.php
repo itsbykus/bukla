@@ -65,10 +65,22 @@ final class FakeInvoiceProvider implements InvoiceProvider
     /** @var array<string, string> external key => sales invoice id */
     private array $salesInvoices = [];
 
+    /** @var array<string, string> job id => sales invoice id */
+    private array $jobs = [];
+
+    /** @var array<string, true> sales invoices that have an issued e-arşiv */
+    private array $documents = [];
+
     /** @param list<string> $statuses */
     public function jobStatusesNext(array $statuses): void
     {
         $this->jobStatuses = $statuses;
+    }
+
+    /** That sales invoice already has its e-arşiv (accepted before an answer was lost). */
+    public function documentExists(string $salesInvoiceRef): void
+    {
+        $this->documents[$salesInvoiceRef] = true;
     }
 
     public function createContact(string $accessToken, string $companyId, InvoiceDraft $draft): string
@@ -89,13 +101,19 @@ final class FakeInvoiceProvider implements InvoiceProvider
     {
         $this->record(__FUNCTION__, compact('companyId', 'salesInvoiceRef', 'draft'));
 
-        return 'job-'.count($this->callsTo(__FUNCTION__));
+        $job = 'job-'.count($this->callsTo(__FUNCTION__));
+        $this->jobs[$job] = $salesInvoiceRef;
+
+        return $job;
     }
 
     public function jobStatus(string $accessToken, string $companyId, string $jobRef): array
     {
         $this->record(__FUNCTION__, compact('companyId', 'jobRef'));
         $status = array_shift($this->jobStatuses) ?? 'done';
+        if ($status === 'done' && isset($this->jobs[$jobRef])) {
+            $this->documents[$this->jobs[$jobRef]] = true;
+        }
 
         return ['status' => $status, 'errors' => $status === 'error' ? [self::JOB_ERROR] : []];
     }
@@ -104,7 +122,7 @@ final class FakeInvoiceProvider implements InvoiceProvider
     {
         $this->record(__FUNCTION__, compact('companyId', 'salesInvoiceRef'));
 
-        return ['id' => 'ea-'.$salesInvoiceRef, 'number' => self::DOCUMENT_NUMBER];
+        return isset($this->documents[$salesInvoiceRef]) ? ['id' => 'ea-'.$salesInvoiceRef, 'number' => self::DOCUMENT_NUMBER] : null;
     }
 
     public function pdfUrl(string $accessToken, string $companyId, string $documentRef): ?string

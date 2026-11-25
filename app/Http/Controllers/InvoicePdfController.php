@@ -33,7 +33,7 @@ final class InvoicePdfController
             $connection = InvoiceConnection::query()->first();
             try {
                 $url = $connection?->isConnected()
-                    ? $provider->pdfUrl($connections->accessToken($connection), (string) $connection->company_id, (string) $row->document_ref)
+                    ? $provider->pdfUrl($connections->accessToken($connection), (string) ($row->company_id ?? $connection->company_id), (string) $row->document_ref)
                     : null;
             } catch (InvoiceError|ConnectionException $e) {
                 report($e);

@@ -16,7 +16,7 @@ class Invoice extends Model
     use BelongsToTenant;
 
     protected $fillable = [
-        'order_id', 'status', 'contact_ref', 'sales_invoice_ref', 'job_ref', 'document_ref', 'document_number', 'error', 'polls', 'issued_at',
+        'order_id', 'company_id', 'status', 'contact_ref', 'sales_invoice_ref', 'job_ref', 'document_ref', 'document_number', 'error', 'polls', 'issued_at',
     ];
 
     protected function casts(): array
