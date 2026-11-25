@@ -327,7 +327,7 @@ git commit -m "ci: testler, imaj derleme, yedek denemesi, Coolify deploy"
 **Interfaces:**
 - Consumes: Task 1–5'in bütün adları (`bukla:preflight`, `bukla-backup`, `bukla-restore-test`, compose dosyaları, `COOLIFY_WEBHOOK_URL`, `COOLIFY_TOKEN`).
 
-- [ ] **Step 1: `docs/deploy/KURULUM.md` yaz (Türkçe, sırayla yapılacak adımlar)**
+- [x] **Step 1: `docs/deploy/KURULUM.md` yaz (Türkçe, sırayla yapılacak adımlar)**
 
 1. **Sunucular:** Hetzner'de iki sunucu aynı özel ağda açılır: uygulama ve veritabanı. Konum Almanya ya da Finlandiya (aydınlatma metinlerinde böyle yazıyor). Ayrıca Storage Box ve Object Storage açılır. Object Storage'da iki bucket olur: dijital dosyalar (özel) ve veritabanı yedeği.
 2. **Coolify:** Uygulama sunucusuna kurulur. Veritabanı sunucusu Coolify'a uzak sunucu olarak eklenir. Proxy olarak Caddy seçilir.
@@ -374,19 +374,19 @@ git commit -m "ci: testler, imaj derleme, yedek denemesi, Coolify deploy"
     5. İşlem geçmişine not düşülür.
     Komut yok. Kullanılan ekranların adları superadmin panelinden okunur.
 
-- [ ] **Step 2: Bütün testler ve biçim denetimi**
+- [x] **Step 2: Bütün testler ve biçim denetimi**
 
 Run: `export OPENSSL_CONF="$(dirname "$(php -r 'echo PHP_BINARY;')")/extras/ssl/openssl.cnf" && php artisan test && vendor/bin/pint --test`
 Expected: tüm testler PASS, pint temiz
 
-- [ ] **Step 3: Commit**
+- [x] **Step 3: Commit**
 
 ```bash
 git add docs/deploy/KURULUM.md README.md docs/superpowers/plans/2026-11-22-00-yol-haritasi.md
 git commit -m "docs: kurulum ve açılış rehberi"
 ```
 
-- [ ] **Step 4: Push öncesi sır taraması**
+- [x] **Step 4: Push öncesi sır taraması**
 
 Run: `git ls-files | grep -E '(^|/)\.env$|\.local/|\.pem$|id_ed25519|pg-.*\.txt'` → boş olmalı.
 Run: `git grep -nE '(sk_live|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|JBSWY3DPEHPK3PXP)' -- . ':!docs/superpowers/PROGRESS.md'` → boş olmalı. Deneme 2FA anahtarı yalnızca PROGRESS.md'deki yerel notta bulunur; o not "yalnızca yerel deneme verisi" diye işaretlidir.
