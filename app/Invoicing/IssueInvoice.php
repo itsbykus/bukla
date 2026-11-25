@@ -1,0 +1,92 @@
+<?php
+
+namespace App\Invoicing;
+
+use App\Models\Invoice;
+use App\Models\InvoiceConnection;
+use Illuminate\Http\Client\ConnectionException;
+
+/**
+ * Issues one order's e-arşiv step by step (contact → sales invoice → e-arşiv job → document), saving
+ * each id at once. A running job is asked again later; an error leaves the sales invoice and forgets
+ * the job, so "retry" starts again from the e-arşiv step. Runs inside the tenant.
+ */
+final class IssueInvoice
+{
+    public function __construct(
+        private readonly InvoiceProvider $provider,
+        private readonly Connections $connections,
+    ) {}
+
+    public function handle(Invoice $invoice): void
+    {
+        if (! in_array($invoice->status, ['pending', 'issuing'], true)) {
+            return;
+        }
+        $connection = InvoiceConnection::query()->first();
+        if ($connection === null || ! $connection->isConnected()) {
+            $this->fail($invoice, 'not_connected');
+
+            return;
+        }
+
+        try {
+            $token = $this->connections->accessToken($connection);
+            $company = (string) $connection->company_id;
+            $draft = InvoiceDraft::for($invoice->order, $connection);
+
+            $invoice->contact_ref ??= Invoice::query()->whereNotNull('contact_ref')->whereKeyNot($invoice->id)
+                ->whereHas('order', fn ($q) => $q->where('customer_id', $invoice->order->customer_id))->value('contact_ref')
+                ?? $this->provider->createContact($token, $company, $draft);
+            $invoice->save();
+
+            $invoice->sales_invoice_ref ??= $this->provider->createSalesInvoice($token, $company, $invoice->contact_ref, $draft);
+            $invoice->save();
+
+            if ($invoice->job_ref === null) {
+                $invoice->fill(['job_ref' => $this->provider->startEArchive($token, $company, $invoice->sales_invoice_ref, $draft), 'status' => 'issuing', 'polls' => 0])->save();
+            }
+
+            $job = $this->provider->jobStatus($token, $company, $invoice->job_ref);
+            $document = $job['status'] === 'done' ? $this->provider->activeDocument($token, $company, $invoice->sales_invoice_ref) : null;
+        } catch (InvoiceError $e) {
+            $this->fail($invoice, $e->providerCode.' '.$e->getMessage());
+
+            return;
+        } catch (ConnectionException $e) {
+            $this->fail($invoice, 'network '.$e->getMessage());
+
+            return;
+        }
+
+        if ($job['status'] === 'error') {
+            $invoice->update(['job_ref' => null]);
+            $this->fail($invoice, implode(' ', $job['errors']) ?: 'job_error');
+
+            return;
+        }
+        if ($document === null) { // still running (or done but the document is not linked yet)
+            $this->askAgainLater($invoice);
+
+            return;
+        }
+
+        $invoice->update(['status' => 'issued', 'document_ref' => $document['id'], 'document_number' => $document['number'], 'error' => null, 'issued_at' => now()]);
+    }
+
+    private function askAgainLater(Invoice $invoice): void
+    {
+        if ($invoice->polls >= config('invoicing.max_polls')) {
+            $this->fail($invoice, 'timeout');
+
+            return;
+        }
+        $invoice->update(['status' => 'issuing', 'polls' => $invoice->polls + 1]);
+        IssueInvoiceJob::dispatch($invoice->id, (string) $invoice->tenant_id)->delay(now()->addSeconds((int) config('invoicing.poll_seconds')));
+    }
+
+    private function fail(Invoice $invoice, string $error): void
+    {
+        $invoice->update(['status' => 'failed', 'error' => mb_substr($error, 0, 500)]);
+    }
+}

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\MembershipRole;
 use App\Filament\Esnaf\Pages\InvoiceSettings;
 use App\Invoicing\InvoiceError;
 use App\Invoicing\InvoiceProvider;
@@ -75,8 +74,9 @@ final class ParasutOAuthController
         return redirect($back);
     }
 
+    /** The same gate as the panel (an active business) plus ownership. */
     private function isOwner(Request $request, Tenant $tenant): bool
     {
-        return $request->user()->tenants()->whereKey($tenant->id)->wherePivot('role', MembershipRole::Owner->value)->exists();
+        return $request->user()->canAccessTenant($tenant) && $request->user()->isOwnerOf($tenant);
     }
 }

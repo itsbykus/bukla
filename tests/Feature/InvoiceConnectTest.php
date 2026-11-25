@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\TenantStatus;
 use App\Filament\Esnaf\Pages\InvoiceSettings;
 use App\Invoicing\Connections;
 use App\Invoicing\FakeInvoiceProvider;
@@ -109,5 +110,12 @@ it('hides the page from staff', function () {
     Filament::setTenant($tenant);
 
     expect(InvoiceSettings::canAccess())->toBeFalse();
+    $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->assertForbidden();
+});
+
+it('refuses to connect a suspended business', function () {
+    [$tenant] = invoiceOwner();
+    $tenant->changeStatus(TenantStatus::Suspended);
+
     $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->assertForbidden();
 });

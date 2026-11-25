@@ -55,6 +55,65 @@ final class FakeInvoiceProvider implements InvoiceProvider
         return [['id' => self::COMPANY_ID, 'name' => self::COMPANY_NAME]];
     }
 
+    public const DOCUMENT_NUMBER = 'GIB2027000000001';
+
+    public const JOB_ERROR = 'Fatura kesilemedi (deneme)';
+
+    /** @var list<string> job statuses to answer next, then "done" */
+    private array $jobStatuses = [];
+
+    /** @var array<string, string> external key => sales invoice id */
+    private array $salesInvoices = [];
+
+    /** @param list<string> $statuses */
+    public function jobStatusesNext(array $statuses): void
+    {
+        $this->jobStatuses = $statuses;
+    }
+
+    public function createContact(string $accessToken, string $companyId, InvoiceDraft $draft): string
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'draft'));
+
+        return 'contact-'.count($this->callsTo(__FUNCTION__));
+    }
+
+    public function createSalesInvoice(string $accessToken, string $companyId, string $contactRef, InvoiceDraft $draft): string
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'contactRef', 'draft'));
+
+        return $this->salesInvoices[$draft->externalKey] ??= 'si-'.count($this->salesInvoices) + 1;
+    }
+
+    public function startEArchive(string $accessToken, string $companyId, string $salesInvoiceRef, InvoiceDraft $draft): string
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'salesInvoiceRef', 'draft'));
+
+        return 'job-'.count($this->callsTo(__FUNCTION__));
+    }
+
+    public function jobStatus(string $accessToken, string $companyId, string $jobRef): array
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'jobRef'));
+        $status = array_shift($this->jobStatuses) ?? 'done';
+
+        return ['status' => $status, 'errors' => $status === 'error' ? [self::JOB_ERROR] : []];
+    }
+
+    public function activeDocument(string $accessToken, string $companyId, string $salesInvoiceRef): ?array
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'salesInvoiceRef'));
+
+        return ['id' => 'ea-'.$salesInvoiceRef, 'number' => self::DOCUMENT_NUMBER];
+    }
+
+    public function pdfUrl(string $accessToken, string $companyId, string $documentRef): ?string
+    {
+        $this->record(__FUNCTION__, compact('companyId', 'documentRef'));
+
+        return 'https://example.test/e-arsiv/'.$documentRef.'.pdf';
+    }
+
     private function tokens(): Tokens
     {
         return new Tokens('fake-access-'.Str::random(8), 'fake-refresh-'.Str::random(8), CarbonImmutable::now()->addMinutes(5));

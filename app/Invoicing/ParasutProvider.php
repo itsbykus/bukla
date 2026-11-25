@@ -50,6 +50,87 @@ final class ParasutProvider implements InvoiceProvider
             ->map(fn (string $id) => ['id' => $id, 'name' => $names[$id]])->values()->all();
     }
 
+    public function createContact(string $accessToken, string $companyId, InvoiceDraft $draft): string
+    {
+        return (string) $this->post($accessToken, "/{$companyId}/contacts", ['data' => ['type' => 'contacts', 'attributes' => array_filter([
+            'name' => $draft->contactName,
+            'account_type' => 'customer',
+            'contact_type' => 'person',
+            'tax_number' => config('invoicing.final_consumer_tax_number'),
+            'email' => $draft->contactEmail,
+            'phone' => $draft->contactPhone,
+        ], fn ($v) => $v !== null)]])->json('data.id');
+    }
+
+    public function createSalesInvoice(string $accessToken, string $companyId, string $contactRef, InvoiceDraft $draft): string
+    {
+        $response = $this->api($accessToken)->post($this->url("/{$companyId}/sales_invoices"), ['data' => [
+            'type' => 'sales_invoices',
+            'attributes' => ['item_type' => 'invoice', 'description' => $draft->description, 'issue_date' => $draft->issueDate, 'currency' => 'TRL'],
+            'relationships' => [
+                'contact' => ['data' => ['type' => 'contacts', 'id' => $contactRef]],
+                'details' => ['data' => [['type' => 'sales_invoice_details', 'attributes' => [
+                    'quantity' => 1, 'unit_price' => $draft->netUnitPrice, 'vat_rate' => $draft->vatRate, 'description' => $draft->lineDescription,
+                ]]]],
+                'external_reference_key' => ['data' => ['type' => 'external_reference_keys', 'attributes' => ['key' => $draft->externalKey]]],
+            ],
+        ]]);
+        // The external key was used before (a retry after a lost answer): that invoice is ours.
+        $existing = $response->json('meta.sales_invoice_id') ?? $response->json('errors.0.meta.sales_invoice_id');
+        if ($response->status() === 422 && $existing !== null) {
+            return (string) $existing;
+        }
+
+        return (string) $this->check($response)->json('data.id');
+    }
+
+    public function startEArchive(string $accessToken, string $companyId, string $salesInvoiceRef, InvoiceDraft $draft): string
+    {
+        return (string) $this->post($accessToken, "/{$companyId}/e_archives", ['data' => [
+            'type' => 'e_archives',
+            'attributes' => ['internet_sale' => [
+                'url' => $draft->saleUrl, 'payment_type' => 'KREDIKARTI/BANKAKARTI', 'payment_platform' => $draft->paymentPlatform, 'payment_date' => $draft->issueDate,
+            ]],
+            'relationships' => ['sales_invoice' => ['data' => ['type' => 'sales_invoices', 'id' => $salesInvoiceRef]]],
+        ]])->json('data.id');
+    }
+
+    public function jobStatus(string $accessToken, string $companyId, string $jobRef): array
+    {
+        $attributes = (array) $this->check($this->api($accessToken)->get($this->url("/{$companyId}/trackable_jobs/".rawurlencode($jobRef))))->json('data.attributes');
+
+        return ['status' => (string) ($attributes['status'] ?? 'running'), 'errors' => array_map('strval', (array) ($attributes['errors'] ?? []))];
+    }
+
+    public function activeDocument(string $accessToken, string $companyId, string $salesInvoiceRef): ?array
+    {
+        $body = $this->check($this->api($accessToken)->get($this->url("/{$companyId}/sales_invoices/".rawurlencode($salesInvoiceRef).'?include=active_e_document')))->json();
+        $ref = $body['data']['relationships']['active_e_document']['data'] ?? null;
+        if (! is_array($ref) || ($ref['type'] ?? null) !== 'e_archives') {
+            return null;
+        }
+        $document = collect($body['included'] ?? [])->first(fn (array $i) => $i['type'] === 'e_archives' && (string) $i['id'] === (string) $ref['id']);
+
+        return ['id' => (string) $ref['id'], 'number' => $document['attributes']['invoice_number'] ?? null];
+    }
+
+    public function pdfUrl(string $accessToken, string $companyId, string $documentRef): ?string
+    {
+        $response = $this->check($this->api($accessToken)->get($this->url("/{$companyId}/e_archives/".rawurlencode($documentRef).'/pdf')));
+
+        return $response->status() === 204 ? null : ($response->json('data.attributes.url') ?? null);
+    }
+
+    private function url(string $path): string
+    {
+        return config('invoicing.parasut.api_url').$path;
+    }
+
+    private function post(string $accessToken, string $path, array $body): Response
+    {
+        return $this->check($this->api($accessToken)->post($this->url($path), $body));
+    }
+
     /** @param array<string, string> $fields */
     private function token(array $fields): Tokens
     {

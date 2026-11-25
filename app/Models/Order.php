@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Facades\URL;
 
 /** One paid offer (no basket). Amounts in minor units; amount = commission + to_tenant. */
@@ -26,6 +27,7 @@ class Order extends Model
         static::updated(function (Order $order) {
             if ($order->wasChanged('status') && $order->status === OrderStatus::Paid && $order->getOriginal('status') !== OrderStatus::PartiallyRefunded) {
                 app(RecordOrderEntries::class)->paid($order);
+                Invoice::forPaidOrder($order); // e-arşiv in the tenant's name, when connected (Faz 10)
             }
         });
     }
@@ -92,6 +94,12 @@ class Order extends Model
     public function offer(): BelongsTo
     {
         return $this->belongsTo(Offer::class);
+    }
+
+    /** The e-arşiv invoice in the tenant's name (Faz 10), if one was opened. */
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(Invoice::class);
     }
 
     /** The tenant's own account the order was opened with (provider_account = own). */
