@@ -4,13 +4,13 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 10: MVP sonrası (onay bekliyor)
-- **Faz durumu:** Faz 9 tamamlandı (2026-11-25, etiket faz-09-tamam). Sistem kuruluma hazır; sunucu, alan adı, e-posta ve canlı açılış şirket kurulumundan sonra `docs/deploy/KURULUM.md` ile (kullanıcı kararı). Faz 10 kalemleri ayrı ayrı onaylanır.
-- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-25-faz-10-en-dili.md (onay bekliyor)
-- **Son tamamlanan görev:** Faz 9 Task 7 (faz kapısı)
-- **Sıradaki adım:** Kullanıcı EN dili planını onaylayınca Task 1
-- **Son commit:** `git log -1` (faz-09-tamam)
-- **Uygulama yöntemi:** Native (Faz 9), ledger: .superpowers/sdd/2026-11-25-faz-09-yayin-hazirligi/progress.md
+- **Aktif faz:** Faz 10: MVP sonrası (kalemler ayrı ayrı onaylanır)
+- **Faz durumu:** EN dili kalemi tamamlandı (2026-11-25, etiket faz-10-en-tamam). Kalan kalemler onay bekliyor: yapay zekâ ile WhatsApp randevusu (Pro), esnaf adına e-arşiv fatura, PayTR.
+- **Aktif plan dosyası:** yok (son: docs/superpowers/plans/2026-11-25-faz-10-en-dili.md)
+- **Son tamamlanan görev:** Faz 10 EN Task 7 (kalem kapısı)
+- **Sıradaki adım:** Kullanıcı onayı → sıradaki Faz 10 kalemi seçimi ve planı
+- **Son commit:** `git log -1` (faz-10-en-tamam)
+- **Uygulama yöntemi:** Native (Faz 10 EN), ledger: .superpowers/sdd/2026-11-25-faz-10-en-dili/progress.md (silindi; kararlar aşağıda "Notlar"da)
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
 
 ## Fazlar
@@ -26,7 +26,7 @@
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
 | 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
 | 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
-| 10 MVP sonrası | onay bekliyor | — |
+| 10 MVP sonrası | EN dili tamamlandı; diğer kalemler onay bekliyor | faz-10-en-tamam |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -35,6 +35,7 @@
 - [ ] iyzico pazaryeri başvurusu ve sorular (bireysel alt üye, tekrarlı çekim, oranlar)
 - [ ] iyzico sandbox hesabı + IYZICO_API_KEY / IYZICO_SECRET_KEY / IYZICO_MERCHANT_ID anahtarlar.env'ye (Faz 3 Task 11 için; pazaryeri + Abonelik eklentisi açık olmalı)
 - [ ] Marka adı + alan adı
+- [ ] Avukat: yasal metinlerin İngilizce çevirisi gerekirse (şimdilik EN sayfada Türkçe metin "yalnızca Türkçe" notuyla gösteriliyor)
 - [ ] Avukat: Faz 8'de yazılan taslak metinlerin kontrolü (`resources/views/legal/tr/tr/`, sorular `docs/superpowers/kvkk-guvenlik-kontrol-listesi.md`'de); üyelik (aylık yenilenen) maddesi de
 - [ ] KVKK: yurt dışı aktarım için standart sözleşme + 5 iş günü içinde Kurul'a bildirim, VERBİS; ETBİS (şirket kurulunca)
 - [ ] Google Cloud: OAuth istemcisi (yönlendirme adresi `/panel/google/donus`), takvim kapsamları için Google uygulama doğrulaması (hassas kapsam, haftalar sürebilir). Anahtarlar.env'ye: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
@@ -65,3 +66,7 @@
 
 - Faz 2 sonrası ekler (kullanıcı kararı 2026-11-22): randevu kötüye kullanım sınırları işletme ayarı oldu (59a6203); esnaf tema rengi listesi Claude tarafından belirlendi (tokens.json color.tenantThemes, 8 renk) ve Sayfam'a eklendi.
 - Superadmin hesabı açılmıştı; yerel veritabanı sıfırlandığı için yeniden açılmalı (yukarıya bak). İlk girişte MFA kurulacak.
+
+- Faz 10 EN (2026-11-25): panel dili profilde, sayfa dili Sayfam'da. Müşteriye giden her şey işletmenin dilinde, panel bildirimleri alıcının dilinde. WhatsApp şablon durumları dil başına saklanıyor (`ad:dil`). Platform şablonları her dilde oluşturuluyor. Önceden kalma bir hata da düzeltildi: Türkçe doğrulama metinleri yoktu, form hatalarında `validation.required` görünüyordu.
+- Faz 10 EN ertelenen küçükler: WhatsApp ayarlarındaki şablon önizlemesi panel dilinde (sayfa dilinde olmalı); ödeme sözleşmesi onayında EN sayfada "yalnızca Türkçe" notu yok (`ConsentDocuments` 'tr' sabit); TR ve EN şablon gövdeleri değişkenle bitiyor, Meta reddedebilir (ilk canlı şablonda doğrula); `SyncTemplates` eski durumları geri yazabiliyor (önceden vardı, webhook APPROVED'u PENDING ezebilir); dil değişiminden hemen önce kuyruğa giren mesaj eski dilin parametreleriyle yeni dil koduyla gidebilir.
+- Faz 10 EN kararları: superadmin "Gözünden bak"ta paneli sahibin dilinde görür; tutar biçimi her dilde "₺450" (EN'de "₺1,234.56"); giriş ekranında dil seçimi yok; eski (dilsiz) şablon durum anahtarları için veri geçişi yapılmadı (canlıda veri yok).
