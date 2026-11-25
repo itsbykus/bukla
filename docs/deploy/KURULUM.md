@@ -67,6 +67,7 @@ WAL arşivi sürekli çalışır (`archive_command`, en geç 60 saniyede bir: `a
    - iyzico (canlı): `IYZICO_API_KEY`, `IYZICO_SECRET_KEY`, `IYZICO_MERCHANT_ID`.
    - WhatsApp: `WHATSAPP_*`. Google: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
    - e-Arşiv (esnafın kendi Paraşüt hesabı, Faz 10): `INVOICING_DRIVER=parasut`, `PARASUT_CLIENT_ID`, `PARASUT_CLIENT_SECRET`. Paraşüt geliştirici uygulamasında (devhub.parasut.com) yönlendirme adresi `https://bukla.app/panel/parasut/donus`.
+   - Yapay zekâ ile WhatsApp randevusu (Faz 10, Profesyonel): `ASSISTANT_DRIVER=claude`, `ANTHROPIC_API_KEY` (Anthropic Console'dan, faturalandırma açık hesap).
    - PayTR: `PAYTR_TEST_MODE` boş kalır (canlıda test ödemesi kabul edilmez). Esnaf kendi PayTR mağaza panelinde Bildirim URL'ini `https://bukla.app/webhooks/paytr` yapar; ayar ekranı bunu ona söyler.
    - VAPID (panel bildirimleri): ilk deploy'dan önce bir kez üretilir. Geliştirme bilgisayarında `php artisan bukla:vapid --show` çalıştırılır (Windows'ta önce CLAUDE.md'deki `OPENSSL_CONF` ayarı). Çıkan iki satır `VAPID_PUBLIC_KEY` ve `VAPID_PRIVATE_KEY` olarak girilir, ayrıca `VAPID_SUBJECT=mailto:destek@bukla.app`. Anahtarlar bir daha değiştirilmez; değişirse bütün tarayıcılar bildirimi yeniden açmak zorunda kalır.
    - Yasal: avukat onayından sonra `LEGAL_DRAFT=false`, ayrıca `LEGAL_COMPANY_NAME`, `LEGAL_COMPANY_ADDRESS`, `LEGAL_COMPANY_EMAIL`.

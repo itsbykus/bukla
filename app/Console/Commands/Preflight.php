@@ -61,6 +61,8 @@ class Preflight extends Command
             [config('invoicing.driver') === 'parasut', 'INVOICING_DRIVER must be parasut'],
             [$filled('invoicing.parasut.client_id'), 'PARASUT_CLIENT_ID must be set'],
             [$filled('invoicing.parasut.client_secret'), 'PARASUT_CLIENT_SECRET must be set'],
+            [config('assistant.driver') === 'claude', 'ASSISTANT_DRIVER must be claude'],
+            [$filled('services.anthropic.key'), 'ANTHROPIC_API_KEY must be set'],
             // Tenant and RLS bypass settings live on the connection; a persistent one would leak them (Faz 1 M1).
             [empty(config('database.connections.pgsql.options')[PDO::ATTR_PERSISTENT] ?? false), 'DB connection must not be persistent'],
             [config('payments.driver') === 'iyzico', 'PAYMENT_DRIVER must be iyzico'],

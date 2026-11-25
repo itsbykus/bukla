@@ -36,6 +36,11 @@ return [
     ],
 
     // Web Push for panel notifications (Faz 6). Keys: php artisan bukla:vapid
+    // Claude for the WhatsApp booking assistant (Faz 10).
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+    ],
+
     'webpush' => [
         'public_key' => env('VAPID_PUBLIC_KEY'),
         'private_key' => env('VAPID_PRIVATE_KEY'),

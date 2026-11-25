@@ -4,6 +4,8 @@ use App\Booking\CustomerData;
 use App\Customers\Privacy\AnonymizeCustomer;
 use App\Customers\Privacy\CustomerHasOpenItems;
 use App\Customers\Privacy\ExportCustomerData;
+use App\Models\AiConversation;
+use App\Models\AiMessage;
 use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\Customer;
@@ -187,4 +189,37 @@ it('deletes panel notifications that name the erased customer', function () {
 
     expect($owner->notifications()->count())->toBe(1)
         ->and($owner->notifications()->sole()->data['tenant_id'])->toBe($other->id);
+});
+
+// Faz 10: the booking assistant's conversation is personal data too (kept by phone).
+it('erases the assistant conversation of an erased customer', function () {
+    [$tenant, $customer] = privacyFixture();
+    inPrivacyTenant($tenant, function () {
+        foreach (['+905321234567', '+905339999999'] as $phone) {
+            $conversation = AiConversation::create(['phone' => $phone]);
+            AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'Yarın boş musunuz?']);
+        }
+    });
+
+    inPrivacyTenant($tenant, fn () => app(AnonymizeCustomer::class)->handle($customer, null));
+
+    inPrivacyTenant($tenant, fn () => expect(AiConversation::query()->pluck('phone')->all())->toBe(['+905339999999'])
+        ->and(AiMessage::count())->toBe(1));
+});
+
+it('prunes assistant messages past retention', function () {
+    [$tenant] = privacyFixture();
+    [$old, $recent] = inPrivacyTenant($tenant, function () {
+        $conversation = AiConversation::create(['phone' => '+905321234567']);
+
+        $old = AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'eski']);
+        $old->forceFill(['created_at' => now()->subMonths(25)])->save();
+
+        return [$old, AiMessage::create(['ai_conversation_id' => $conversation->id, 'role' => 'customer', 'body' => 'yeni'])];
+    });
+
+    app(CurrentTenant::class)->clear();
+    $this->artisan('bukla:prune')->assertSuccessful();
+
+    inPrivacyTenant($tenant, fn () => expect(AiMessage::query()->pluck('body')->all())->toBe(['yeni']));
 });

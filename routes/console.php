@@ -44,8 +44,9 @@ Artisan::command('bukla:prune', function () {
     $deleted = Rls::bypass(fn () => [
         DB::table('customer_messages')->where('created_at', '<', now()->subMonths($months['messages_months']))->delete(),
         DB::table('notifications')->where('created_at', '<', now()->subMonths($months['notifications_months']))->delete(),
+        DB::table('ai_messages')->where('created_at', '<', now()->subMonths($months['messages_months']))->delete(), // Faz 10 assistant
     ]);
-    $this->info("Pruned {$deleted[0]} messages, {$deleted[1]} notifications.");
+    $this->info("Pruned {$deleted[0]} messages, {$deleted[1]} notifications, {$deleted[2]} assistant messages.");
 })->purpose('Delete customer messages and notifications past their retention period');
 Schedule::command('bukla:prune')->name('prune-retention')->dailyAt('04:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 

@@ -52,6 +52,8 @@
 |---|---|---|---|
 | Esnaf veri sorumlusu, platform veri işleyen; veri işleme sözleşmesinde ve aydınlatma metinlerinde | §14 | kodda | `veri-isleme`, `aydinlatma`, `musteri-aydinlatma` metinleri |
 | Yurt dışı aktarım (Hetzner, Almanya/Finlandiya): standart sözleşme + 5 iş günü içinde Kurul'a bildirim | §3 | kullanıcı işi | Şirket kurulunca |
+| Yapay zekâ ile WhatsApp randevusu (Faz 10): esnafın numarasına yazan müşterinin mesajları Anthropic'e (ABD) gider. Müşteri aydınlatma metnine ve yurt dışı aktarım bildirimine eklenmeli; Anthropic ile veri işleme sözleşmesi | §3, §14 | kullanıcı işi | Mesaj gövdeleri şifreli (`AiMessage`), `bukla:prune` ile silinir, müşteri silinince konuşma da silinir (`CustomerPrivacyTest`); model not, ödeme ve başka müşteri görmez (`BookingAssistantTest`) |
+| Paraşüt (Faz 10 e-arşiv): müşteri adı, e-postası, telefonu esnafın Paraşüt hesabına gider | §14 | kullanıcı işi | Esnafın kendi hesabı; müşteri aydınlatma metnine "fatura için muhasebe yazılımı" alıcısı eklenmeli |
 | VERBİS kaydı (platform ve gerekiyorsa esnaflar için bilgilendirme) | §14 | kullanıcı işi | Avukat |
 | ETBİS ve aracı hizmet sağlayıcı yükümlülükleri | §17 | kullanıcı işi | Avukat |
 | Alt işleyenlerle sözleşmeler (iyzico, Meta, Google, Hetzner, e-posta sağlayıcısı) | §14 | kullanıcı işi | Şirket kurulunca |

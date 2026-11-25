@@ -4,6 +4,7 @@ namespace App\Customers\Privacy;
 
 use App\Audit\AuditLogger;
 use App\Enums\AppointmentStatus;
+use App\Models\AiConversation;
 use App\Models\Appointment;
 use App\Models\Customer;
 use App\Models\CustomerPackage;
@@ -25,6 +26,8 @@ final class AnonymizeCustomer
         DB::transaction(function () use ($customer, $by) {
             $customer = Customer::query()->lockForUpdate()->findOrFail($customer->id);
             $this->refuseOpenItems($customer);
+            // The booking assistant keeps its conversation by phone (Faz 10): it goes with the customer.
+            AiConversation::query()->where('phone', $customer->phone)->delete();
 
             $customer->forceFill(['name' => __('kvkk.erased_name'), 'phone' => "silindi-{$customer->id}", 'email' => null])->save();
             Appointment::query()->where('customer_id', $customer->id)->update(['booked_name' => null, 'notes' => null]);

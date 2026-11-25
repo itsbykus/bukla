@@ -41,6 +41,7 @@
 - [ ] Google Cloud: OAuth istemcisi (yönlendirme adresi `/panel/google/donus`), takvim kapsamları için Google uygulama doğrulaması (hassas kapsam, haftalar sürebilir). Anahtarlar.env'ye: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 - [ ] iyzico'ya sor: pazaryerinde kayıtlı kartla alt üye kırılımlı tekrarlı çekim (üyelik otomatik tahsilatı için)
 - [ ] Paraşüt geliştirici uygulaması (devhub.parasut.com): confidential istemci, yönlendirme adresi `/panel/parasut/donus`, önce staging'de (`id-staging.parasut.com`, e-belgeler "Dummy Integration" ile GİB'e gitmez) dene. Anahtarlar.env'ye: PARASUT_CLIENT_ID, PARASUT_CLIENT_SECRET
+- [ ] Anthropic API anahtarı (yapay zekâ ile WhatsApp randevusu, Faz 10): Anthropic Console'da hesap + faturalandırma; anahtarlar.env'ye ANTHROPIC_API_KEY. Avukat: aydınlatma metnine yapay zekâ ve Anthropic (ABD) alıcısı
 - [ ] Yayın (Faz 9 rehberi `docs/deploy/KURULUM.md`): Hetzner 2 sunucu + Storage Box + Object Storage, Coolify (Caddy), DNS (`bukla.app`, `*.bukla.app`, `getbukla.com`), Google Workspace e-posta + uygulama parolası, GlitchTip; ardından açılış kontrol listesi (§9)
 
 ## Notlar / yarım kalanlar
