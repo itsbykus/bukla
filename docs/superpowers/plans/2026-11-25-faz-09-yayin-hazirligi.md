@@ -109,27 +109,27 @@ git commit -m "feat: bukla:preflight üretim ayar denetimi"
 - Consumes: Task 1 (`Preflight`, S3 bucket koşulu)
 - Produces: `config('sentry.send_default_pii') === false`; DSN boşken Sentry hiçbir şey göndermez.
 
-- [ ] **Step 1: Failing testleri yaz**
+- [x] **Step 1: Failing testleri yaz**
 
 `tests/Feature/ProductionServicesTest.php`:
 - `builds the s3 disk for digital files`: `Storage::build(['driver' => 's3', 'key' => 'k', 'secret' => 's', 'region' => 'eu-central', 'bucket' => 'b', 'endpoint' => 'https://fsn1.your-objectstorage.com', 'use_path_style_endpoint' => true])` bir `Illuminate\Filesystem\AwsS3V3Adapter` döner (ağa çıkmaz).
 - `never sends personal data to error tracking`: `expect(config('sentry.send_default_pii'))->toBeFalse()`.
 
-- [ ] **Step 2: Testi çalıştır, kırmızı olduğunu gör**
+- [x] **Step 2: Testi çalıştır, kırmızı olduğunu gör**
 
 Run: `php artisan test --filter=ProductionServicesTest`
 Expected: FAIL (S3 adaptörü yok, `sentry` config yok)
 
-- [ ] **Step 3: Paketleri kur ve bağla**
+- [x] **Step 3: Paketleri kur ve bağla**
 
 `composer require league/flysystem-aws-s3-v3 sentry/sentry-laravel`, ardından `php artisan sentry:publish --dsn=` (DSN'siz; `.env`'ye değer yazdırma) ya da `vendor:publish` ile `config/sentry.php`. `send_default_pii` `false`. `bootstrap/app.php`'ye `Sentry\Laravel\Integration::handles($exceptions);`.
 
-- [ ] **Step 4: Testleri çalıştır**
+- [x] **Step 4: Testleri çalıştır**
 
 Run: `php artisan test --filter="ProductionServicesTest|PreflightTest"`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add composer.json composer.lock config/sentry.php bootstrap/app.php .env.example tests/Feature/ProductionServicesTest.php
