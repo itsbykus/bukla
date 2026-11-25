@@ -55,3 +55,17 @@ it('ignores an unsupported user locale', function () {
 
     expect(app()->getLocale())->toBe('tr');
 });
+
+it('has Turkish framework messages', function () {
+    app()->setLocale('tr');
+
+    expect(__('validation.required', ['attribute' => 'ad']))->toBe('ad alanı zorunludur.')
+        ->and(__('validation.max.string', ['attribute' => 'ad', 'max' => 60]))->toBe('ad en fazla 60 karakter olabilir.')
+        ->and(__('auth.failed'))->toBe('E-posta ya da şifre hatalı.')
+        ->and(__('passwords.sent'))->toBe('Şifre sıfırlama linkini e-postana gönderdik.');
+
+    foreach (['validation', 'auth', 'passwords', 'pagination'] as $file) {
+        $en = Arr::dot(require base_path("vendor/laravel/framework/src/Illuminate/Translation/lang/en/{$file}.php"));
+        expect(array_keys(Arr::dot(require lang_path("tr/{$file}.php"))))->toEqualCanonicalizing(array_keys($en));
+    }
+});
