@@ -106,11 +106,11 @@
 - Produces: `ClaudeAssistantModel` (`Anthropic\Client`): `$client->messages->create(model, maxTokens, system: [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]], tools, messages, outputConfig: ['effort' => 'low'])`; transcript → SDK mesajları (`customer` → `user`, `assistant` → `assistant` metin, `model` → `['role' => 'assistant', 'content' => $raw]`, `tool_results` → `user` içinde `tool_result` blokları, `toolUseID`); yanıttan `text` blokları ve `ToolUseBlock`'lar; `stopReason`. SDK istisnaları (`APIStatusException`, bağlantı) → `AssistantError` (iş yeniden dener).
 - Testte HTTP sahte (SDK'nın HTTP istemcisi Laravel `Http` değil): SDK istemcisine sahte PSR-18 istemcisi ya da `baseUrl` ile `Http::fake` edilmiş yerel uç; hangisi SDK'da belgeliyse.
 
-- [ ] **Step 1:** `composer require anthropic-ai/sdk` (kullanıcı izni gerekir). Failing tests: `it('sends the system prompt cached, strict tools and low effort')`, `it('reads text and tool calls from the response')`, `it('maps the transcript to Claude messages')`; preflight `'fake assistant'`, `'no anthropic key'`; prune `it('prunes assistant messages past retention')`.
-- [ ] **Step 2:** → FAIL.
-- [ ] **Step 3:** Uygula; KURULUM'a `ASSISTANT_DRIVER=claude`, `ANTHROPIC_API_KEY`; KVKK listesine "Yapay zekâ: müşteri mesajları Anthropic'e (ABD) gider; aydınlatma metnine ve yurt dışı aktarım bildirimine eklenmeli (avukat)".
-- [ ] **Step 4:** → PASS; tüm takım → PASS.
-- [ ] **Step 5:** Commit `feat: claude sürücüsü, üretim ayarları`, push.
+- [x] **Step 1:** `composer require anthropic-ai/sdk` (kullanıcı izni gerekir). Failing tests: `it('sends the system prompt cached, strict tools and low effort')`, `it('reads text and tool calls from the response')`, `it('maps the transcript to Claude messages')`; preflight `'fake assistant'`, `'no anthropic key'`; prune `it('prunes assistant messages past retention')`.
+- [x] **Step 2:** → FAIL.
+- [x] **Step 3:** Uygula; KURULUM'a `ASSISTANT_DRIVER=claude`, `ANTHROPIC_API_KEY`; KVKK listesine "Yapay zekâ: müşteri mesajları Anthropic'e (ABD) gider; aydınlatma metnine ve yurt dışı aktarım bildirimine eklenmeli (avukat)".
+- [x] **Step 4:** → PASS; tüm takım → PASS.
+- [x] **Step 5:** Commit `feat: claude sürücüsü, üretim ayarları`, push.
 
 ---
 

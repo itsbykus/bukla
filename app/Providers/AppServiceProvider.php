@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use Anthropic\Client as AnthropicClient;
 use App\Assistant\AssistantModel;
+use App\Assistant\ClaudeAssistantModel;
 use App\Assistant\FakeAssistantModel;
 use App\Auth\CaseInsensitiveUserProvider;
 use App\Auth\Impersonation;
@@ -70,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
             default => throw new InvalidArgumentException('Unknown INVOICING_DRIVER: '.config('invoicing.driver')),
         });
         $this->app->singleton(AssistantModel::class, fn () => match (config('assistant.driver')) {
+            'claude' => new ClaudeAssistantModel(new AnthropicClient(apiKey: (string) config('services.anthropic.key'), requestOptions: ['timeout' => 60, 'maxRetries' => 2])),
             'fake' => app()->isProduction()
                 ? throw new InvalidArgumentException('ASSISTANT_DRIVER=fake is not allowed in production.')
                 : new FakeAssistantModel,
