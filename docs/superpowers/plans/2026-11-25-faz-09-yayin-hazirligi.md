@@ -418,14 +418,14 @@ git push origin v1.0.0
 
 ### Task 7: Faz kapısı
 
-- [ ] `php artisan test` → tüm testler geçer (kullanıcıya özet)
-- [ ] `vendor/bin/pint --test` → temiz
-- [ ] Bu plandaki tüm kutular `[x]`
-- [ ] `git tag faz-09-tamam` ve `git push origin faz-09-tamam`
-- [ ] `PROGRESS.md`:
+- [x] `php artisan test` → tüm testler geçer (kullanıcıya özet)
+- [x] `vendor/bin/pint --test` → temiz
+- [x] Bu plandaki tüm kutular `[x]`
+- [x] `git tag faz-09-tamam` ve `git push origin faz-09-tamam`
+- [x] `PROGRESS.md`:
   - Faz 9 "tamamlandı (sunucu kurulumu şirketten sonra, `KURULUM.md`)".
   - Kullanıcı işlerine "Sunucular + Coolify + DNS + Google Workspace SMTP" maddesi eklenir.
   - Çalışma kuralı güncellenir: artık her commit `main`'e push edilir.
   - Faz 10 "onay bekliyor".
-- [ ] `CLAUDE.md` "GitHub yok" kuralı güncellenir: "MVP yüklendi; `main`'e push → CI → (webhook tanımlıysa) Coolify deploy."
-- [ ] Kullanıcıya faz özeti verilir, sonra **DUR**.
+- [x] `CLAUDE.md` "GitHub yok" kuralı güncellenir: "MVP yüklendi; `main`'e push → CI → (webhook tanımlıysa) Coolify deploy."
+- [x] Kullanıcıya faz özeti verilir, sonra **DUR**.

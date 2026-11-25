@@ -4,13 +4,14 @@
 
 ## Şu an
 
-- **Aktif faz:** Faz 9: Yayın hazırlığı
-- **Faz durumu:** Faz 9 onaylandı (2026-11-25). Kapsam: yalnızca yayın hazırlığı; sunucu, alan adı, SMTP şirket kurulumundan sonra. Depo: ornek-hesap/Bukla (özel, boş).
-- **Aktif plan dosyası:** `docs/superpowers/plans/2026-11-25-faz-09-yayin-hazirligi.md` (kullanıcı incelemesi bekliyor)
-- **Son tamamlanan görev:** Faz 8 Task 11
-- **Sıradaki adım:** Plan incelemesi + uygulama yöntemi seçimi → Task 1
-- **Son commit:** `git log -1` (faz-08-tamam)
-- **Uygulama yöntemi:** Native (Faz 8), ledger: .superpowers/sdd/2026-11-24-faz-08-kvkk-guvenlik/progress.md
+- **Aktif faz:** Faz 10: MVP sonrası (onay bekliyor)
+- **Faz durumu:** Faz 9 tamamlandı (2026-11-25, etiket faz-09-tamam). Sistem kuruluma hazır; sunucu, alan adı, e-posta ve canlı açılış şirket kurulumundan sonra `docs/deploy/KURULUM.md` ile (kullanıcı kararı). Faz 10 kalemleri ayrı ayrı onaylanır.
+- **Aktif plan dosyası:** yok
+- **Son tamamlanan görev:** Faz 9 Task 7 (faz kapısı)
+- **Sıradaki adım:** Kullanıcı onayı → Faz 10 kalemi seçimi ve planı
+- **Son commit:** `git log -1` (faz-09-tamam)
+- **Uygulama yöntemi:** Native (Faz 9), ledger: .superpowers/sdd/2026-11-25-faz-09-yayin-hazirligi/progress.md
+- **Depo:** https://github.com/ornek-hesap/Bukla (özel). Artık her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
 
 ## Fazlar
 
@@ -24,7 +25,8 @@
 | 6 Esnaf paneli tamamı | tamamlandı (gerçek telefonda push denemesi açık) | faz-06-tamam |
 | 7 Standart/Pro özellikleri | tamamlandı (Google, gerçek alan adı ve kendi iyzico anahtarlarıyla deneme açık) | faz-07-tamam |
 | 8 KVKK, yasal, güvenlik | tamamlandı (yasal metinler taslak, avukat onayı açık) | faz-08-tamam |
-| 9 MVP yayını (GitHub v1.0.0 + otomatik deploy) | onay bekliyor | — |
+| 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
+| 10 MVP sonrası | onay bekliyor | — |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
@@ -37,9 +39,11 @@
 - [ ] KVKK: yurt dışı aktarım için standart sözleşme + 5 iş günü içinde Kurul'a bildirim, VERBİS; ETBİS (şirket kurulunca)
 - [ ] Google Cloud: OAuth istemcisi (yönlendirme adresi `/panel/google/donus`), takvim kapsamları için Google uygulama doğrulaması (hassas kapsam, haftalar sürebilir). Anahtarlar.env'ye: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
 - [ ] iyzico'ya sor: pazaryerinde kayıtlı kartla alt üye kırılımlı tekrarlı çekim (üyelik otomatik tahsilatı için)
+- [ ] Yayın (Faz 9 rehberi `docs/deploy/KURULUM.md`): Hetzner 2 sunucu + Storage Box + Object Storage, Coolify (Caddy), DNS (`bukla.app`, `*.bukla.app`, `getbukla.com`), Google Workspace e-posta + uygulama parolası, GlitchTip; ardından açılış kontrol listesi (§9)
 
 ## Notlar / yarım kalanlar
 
+- Faz 9 açık iş: imajlar, yedek ve CI yalnızca GitHub Actions'ta denendi (yerelde Docker yok). Canlıda ilk kez denenecekler: Coolify Caddy on-demand TLS etiketleri, Storage Box SFTP (known_hosts), S3 yedek reposu, Coolify deploy webhook'u. Ertelenen küçükler: taban imaj etiketi sabitlenmedi (`serversideup/php:8.4-fpm-nginx`, şu an v5.2.2; CI yakalar); `LEGAL_DRAFT` kapısı canlı denemeleri bekletir (KURULUM'da `APP_ENV=staging` notu); `archive-push-queue-max` yok (uzun repo kesintisinde WAL diski doldurur). `v1.0.0` son inceleme düzeltmelerinden önceki commit'te (43abbdb).
 - Faz 3 açık iş: iyzico sandbox doğrulaması yapılmadı (anahtar yok). Doğrulanacaklar: form sonucunda paymentTransactionId, reddedilen kartın yanıt biçimi, onaylanmış kalemin iadesi, iyziCommissionFee birimi, abonelik eklentisi + fiyat planı fiyat biçimi + abonelik yanıt biçimi, aynı üründe paket değiştirme, yeniden denemenin aynı orderReferenceCode'u kullanması, iyzico form JS'inin pencere içinde çalışması.
 - iyzico belgeleri (2026-11-23, docs.iyzico.com): Abonelik ve Kart Saklama aynı hesapta birlikte kullanılamaz; bu yüzden üyelikler aylık yenileme linkiyle tahsil edilir (Faz 7). iyzico'ya sorulacak: pazaryerinde kayıtlı kartla (cardUserKey/cardToken) alt üye kırılımlı çekim mümkün mü, ayrı bir hesapla mı? Sandbox'ta doğrulanacak: pazaryeri olmayan (esnafın kendi) hesapta ödeme formunda sepet kalemi alanları, BIN sorgusunun yanlış anahtara verdiği hata biçimi.
 - Faz 3 ertelenen küçükler: ledger'daki "minor (deferred)" satırları (M1, M2, M4, M5, M7, M8, M10).

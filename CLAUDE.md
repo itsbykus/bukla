@@ -12,7 +12,7 @@
 - **Faz kapısı:** Her faz sonunda DUR, özet ver, onay iste. Kullanıcı "devam" demeden sonraki faza geçme. Yeni fazın ayrıntılı planı faz başında writing-plans ile yazılır.
 - **"Kaldığın yerden devam et":** PROGRESS.md → aktif plan dosyası → `git status` + `git log -3` → yarım değişiklik varsa incele ve testleri çalıştır → ilk `[ ]` adımdan devam et.
 - Biten her adımın kutusunu `[x]` yap. Biten her görevden sonra yerel commit at ve PROGRESS.md'yi güncelle.
-- **GitHub yok (MVP'ye kadar):** remote ekleme, push yapma. MVP'de `v1.0.0` etiketiyle GitHub'a yüklenir. Ondan sonra main'e push → testler → Coolify otomatik deploy.
+- **GitHub:** MVP yüklendi (`https://github.com/ornek-hesap/Bukla`, özel, `v1.0.0`). Biten her görevin commit'i `main`'e push edilir → GitHub Actions (testler, imaj, yedek denemesi) → depoda `COOLIFY_WEBHOOK_URL` tanımlıysa Coolify deploy. Kurulum: `docs/deploy/KURULUM.md`.
 - n8n, Supabase, Cloudflare kullanılmaz.
 - Gizli değerler: `~/.secrets/anahtarlar.env` okunmaz. Gerekenler komutla `.env`'ye kopyalanır. `.env` git dışında kalır, adlar `.env.example`'da tutulur.
 - Kullanıcıyla Türkçe konuş.
