@@ -7,16 +7,6 @@ services:
     build:
       context: .
     restart: unless-stopped
-    command:
-      - postgres
-      - -c
-      - wal_level=replica
-      - -c
-      - archive_mode=on
-      - -c
-      - archive_command=pgbackrest --stanza=bukla archive-push %p
-      - -c
-      - max_wal_size=2GB
     ports:
       - "${DB_PRIVATE_IP:?DB_PRIVATE_IP must be the private network address}:5432:5432"
     shm_size: 256mb

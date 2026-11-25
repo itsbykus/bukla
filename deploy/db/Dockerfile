@@ -11,3 +11,6 @@ RUN apt-get update \
 COPY initdb/ /docker-entrypoint-initdb.d/
 COPY bin/ /usr/local/bin/
 RUN chmod 755 /usr/local/bin/bukla-backup /usr/local/bin/bukla-restore-test
+
+# The settings production runs with live in the image, so CI tests exactly these (compose sets no command).
+CMD ["postgres", "-c", "wal_level=replica", "-c", "archive_mode=on", "-c", "archive_command=pgbackrest --stanza=bukla archive-push %p", "-c", "max_wal_size=2GB"]
