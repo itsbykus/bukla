@@ -66,28 +66,28 @@
 - Produces: `php artisan bukla:preflight`. Her sorun ayrı satırda yazılır, sorun varsa çıkış kodu 1, yoksa `Preflight OK` yazılır ve kod 0 olur. Ortama bakmaz, her ortamda denetler; üretimde zorlamayı Task 3'ün başlangıç betiği yapar.
 - Produces: `App\Console\Commands\Preflight::problems(): list<string>` (public; test ve komut kullanır).
 
-- [ ] **Step 1: Failing testleri yaz**
+- [x] **Step 1: Failing testleri yaz**
 
 `tests/Feature/PreflightTest.php`:
 - `passes with a complete production config`: `beforeEach` içinde Global Constraints'teki bütün koşulları sağlayan bir `config([...])` kurulur (ör. `app.debug=false`, `app.url=https://bukla.app`, `legal.draft=false`, şirket alanları gerçek metin, `mail.default=smtp`, `bukla.digital_disk=s3`, `filesystems.disks.s3.bucket=bukla-digital`, VAPID üçlüsü dolu, `session.domain=null`, `bukla.tls_ask_ips=['127.0.0.1', '10.0.0.2']`, `bukla.custom_domain_target=domains.bukla.app`, `queue.default=database`, `payments.driver=iyzico` + canlı iyzico adresi, `whatsapp.driver=cloud`, `bukla.otp.driver=whatsapp`, `services.google.driver=google`). `artisan('bukla:preflight')->expectsOutputToContain('Preflight OK')->assertExitCode(0)`.
 - `fails on each condition`: dataset, Global Constraints listesindeki her koşul için bir bozuk değer içerir (ör. `['app.debug', true]`, `['legal.company.name', '[Şirket unvanı]']`, `['mail.default', 'log']`, `['session.domain', '.bukla.app']`, `['database.connections.pgsql.options', [PDO::ATTR_PERSISTENT => true]]`, iyzico adresi sandbox). Her biri için `Preflight::problems()` boş değildir ve komut 1 ile çıkar.
 - `lists every problem at once`: `app.debug=true`, `legal.draft=true`, `mail.default=log` birlikte verilir. `problems()` sayısı 3'tür, komut çıktısı üçünü de içerir.
 
-- [ ] **Step 2: Testi çalıştır, kırmızı olduğunu gör**
+- [x] **Step 2: Testi çalıştır, kırmızı olduğunu gör**
 
 Run: `php artisan test --filter=PreflightTest`
 Expected: FAIL (`bukla:preflight` komutu yok)
 
-- [ ] **Step 3: `Preflight` komutunu yaz**
+- [x] **Step 3: `Preflight` komutunu yaz**
 
 `problems()`, her koşul için `[bool $ok, string $message]` dizisini süzer. Mesajlar İngilizcedir, kod logları gibi (ör. `APP_DEBUG must be false`, `LEGAL_DRAFT must be false (lawyer approval)`). Mesajlarda değer olmaz, yalnızca değişken adı olur (sır sızmaz). Komut `$this->error()` ile listeler.
 
-- [ ] **Step 4: Testi çalıştır, yeşil olduğunu gör**
+- [x] **Step 4: Testi çalıştır, yeşil olduğunu gör**
 
 Run: `php artisan test --filter=PreflightTest`
 Expected: PASS
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add app/Console/Commands/Preflight.php tests/Feature/PreflightTest.php
