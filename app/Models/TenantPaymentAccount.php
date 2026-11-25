@@ -6,14 +6,16 @@ use App\Tenancy\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A Profesyonel tenant's own iyzico account (spec §10): no marketplace split, no commission.
- * Removing it keeps the row (removed_at): orders opened with these keys are refunded with them.
+ * A Profesyonel tenant's own payment account (spec §10): no marketplace split, no commission.
+ * One row per provider (iyzico: api_key + secret_key; PayTR: merchant_id + api_key = merchant_key +
+ * secret_key = merchant_salt); only the active one takes new orders. Removing it keeps the row
+ * (removed_at): orders opened with these keys are refunded with them (orders.payment_account_id).
  */
 class TenantPaymentAccount extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['provider', 'api_key', 'secret_key', 'verified_at', 'removed_at'];
+    protected $fillable = ['provider', 'merchant_id', 'api_key', 'secret_key', 'verified_at', 'removed_at'];
 
     protected $hidden = ['api_key', 'secret_key'];
 

@@ -48,11 +48,11 @@ function connectOwnAccount(Tenant $tenant): FakeGateway
     app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::query()->updateOrCreate([], [
         'headline' => $tenant->name, 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
     ]));
-    app(CurrentTenant::class)->run($tenant, fn () => TenantPaymentAccount::create([
+    $account = app(CurrentTenant::class)->run($tenant, fn () => TenantPaymentAccount::create([
         'provider' => 'iyzico', 'api_key' => 'own-api-key-1234', 'secret_key' => 'own-secret', 'verified_at' => now(),
     ]));
 
-    return app(PaymentGateways::class)->own('own-api-key-1234', 'own-secret');
+    return app(PaymentGateways::class)->own($account);
 }
 
 /** Opens and pays the package as the customer, the way the return URL completes it. */
@@ -73,7 +73,7 @@ it('saves own iyzico keys only after the provider accepts them', function () {
         'headline' => 'x', 'address' => 'Moda Cd. 5, Kadıköy', 'whatsapp_phone' => '+905321110000',
     ]));
 
-    app(PaymentGateways::class)->own('wrong-key', 'wrong-secret')->failNext('verifyCredentials');
+    app(PaymentGateways::class)->own(new TenantPaymentAccount(['provider' => 'iyzico', 'api_key' => 'wrong-key']))->failNext('verifyCredentials');
     livewire(OwnPaymentSettings::class)->fillForm(['api_key' => 'wrong-key', 'secret_key' => 'wrong-secret'])->call('save')
         ->assertHasFormErrors(['api_key']);
     expect(TenantPaymentAccount::count())->toBe(0);
@@ -182,4 +182,27 @@ it('names the seller in the contract when selling on the own account', function 
         ->render($tenant, $package->fresh(), null, $package->fresh()->amountDueNow()));
 
     expect($text)->toContain('Moda Cd. 5, Kadıköy')->toContain('+905321110000')->toContain('sahip@example.test');
+});
+
+it('refunds an order through the account it was opened with', function () {
+    [$tenant, $customer, $package] = ownFixture();
+    $iyzico = connectOwnAccount($tenant);
+    $first = buyOwn($tenant, $customer, $package, $iyzico);
+
+    // The tenant moves to PayTR: the iyzico row is retired, a PayTR row takes new orders.
+    $paytrAccount = app(CurrentTenant::class)->run($tenant, function () {
+        TenantPaymentAccount::query()->update(['removed_at' => now()]);
+
+        return TenantPaymentAccount::create(['provider' => 'paytr', 'merchant_id' => '123', 'api_key' => 'paytr-key', 'secret_key' => 'paytr-salt', 'verified_at' => now()]);
+    });
+    $paytr = app(PaymentGateways::class)->own($paytrAccount);
+    $second = buyOwn($tenant, $customer, $package, $paytr);
+
+    app(CurrentTenant::class)->run($tenant, fn () => app(RefundOrder::class)->handle($first->fresh(), Money::of(45000, 'TRY'), 'test'));
+
+    expect($iyzico->callsTo('refundItem'))->toHaveCount(1)
+        ->and($paytr->callsTo('refundItem'))->toBe([])
+        ->and($paytr->callsTo('startCheckout'))->toHaveCount(1)
+        ->and($second->payment_account_id)->toBe($paytrAccount->id)
+        ->and($first->payment_account_id)->not->toBe($paytrAccount->id);
 });

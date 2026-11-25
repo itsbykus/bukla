@@ -60,7 +60,7 @@ final class StartCheckout
     {
         $tenant = $offer->tenant;
         $amount = $offer->amountDueNow();
-        [$gateway, $account] = $this->gateways->forTenant($tenant);
+        [$gateway, $account, $ownAccount] = $this->gateways->forTenant($tenant);
         $bps = $this->entitlements->commissionBps($tenant, ownProvider: $account === 'own');
         $split = CommissionSplit::of($amount, $bps);
 
@@ -76,6 +76,7 @@ final class StartCheckout
             'to_tenant_minor' => $split->toTenant->amount,
             'provider' => (string) config('payments.driver'),
             'provider_account' => $account,
+            'payment_account_id' => $ownAccount?->id,
             'consent_version' => $this->documents->version(),
             'consent_text' => $consentText,
             'consented_at' => now(),

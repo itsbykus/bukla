@@ -35,7 +35,7 @@ class Order extends Model
         'commission_bps', 'commission_minor', 'to_tenant_minor', 'provider_fee_minor', 'refunded_minor',
         'provider', 'provider_token', 'provider_payment_id', 'provider_transaction_id',
         'payout_status', 'payout_approved_at', 'consent_version', 'consent_text', 'consented_at', 'consent_ip',
-        'paid_at', 'failure_reason', 'refund_due_minor', 'provider_account',
+        'paid_at', 'failure_reason', 'refund_due_minor', 'provider_account', 'payment_account_id',
     ];
 
     protected $attributes = ['status' => 'pending', 'payout_status' => 'none', 'refunded_minor' => 0];
@@ -92,6 +92,12 @@ class Order extends Model
     public function offer(): BelongsTo
     {
         return $this->belongsTo(Offer::class);
+    }
+
+    /** The tenant's own account the order was opened with (provider_account = own). */
+    public function paymentAccount(): BelongsTo
+    {
+        return $this->belongsTo(TenantPaymentAccount::class);
     }
 
     public function customer(): BelongsTo

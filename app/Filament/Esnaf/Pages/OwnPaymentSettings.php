@@ -105,7 +105,7 @@ class OwnPaymentSettings extends Page
             throw ValidationException::withMessages(['data.api_key' => __('own_payment.errors.seller')]);
         }
 
-        if (! $gateways->own(trim($apiKey), trim($secretKey))->verifyCredentials()) {
+        if (! $gateways->own(new TenantPaymentAccount(['provider' => 'iyzico', 'api_key' => trim($apiKey), 'secret_key' => trim($secretKey)]))->verifyCredentials()) {
             throw ValidationException::withMessages(['data.api_key' => __('own_payment.errors.invalid')]);
         }
 

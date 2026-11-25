@@ -10,10 +10,11 @@ use App\Models\TenantPaymentAccount;
 use App\Payments\Fake\FakeGateway;
 use App\Payments\Iyzico\IyzicoClient;
 use App\Payments\Iyzico\IyzicoGateway;
+use App\Payments\Paytr\PaytrGateway;
 
 /**
- * Which provider account a payment goes through (spec §10). New orders use the tenant's own iyzico
- * account while it is connected and the plan allows it; an existing order always goes back to
+ * Which provider account a payment goes through (spec §10). New orders use the tenant's own (iyzico or
+ * PayTR) account while it is connected and the plan allows it; an existing order always goes back to
  * the account it was opened with (paying, checking, refunding), whatever the plan is now.
  * Call inside the tenant's context.
  */
@@ -27,12 +28,12 @@ final class PaymentGateways
         private readonly Entitlements $entitlements,
     ) {}
 
-    /** @return array{0: PaymentGateway, 1: string} the gateway and the order's provider_account */
+    /** @return array{0: PaymentGateway, 1: string, 2: ?TenantPaymentAccount} the gateway, the order's provider_account and its own account */
     public function forTenant(Tenant $tenant): array
     {
         $account = $this->entitlements->can($tenant, Feature::OwnPaymentProvider) ? TenantPaymentAccount::active() : null;
 
-        return $account ? [$this->own($account->api_key, $account->secret_key), 'own'] : [$this->platform, 'platform'];
+        return $account ? [$this->own($account), 'own', $account] : [$this->platform, 'platform', null];
     }
 
     public function forOrder(Order $order): PaymentGateway
@@ -40,18 +41,23 @@ final class PaymentGateways
         if ($order->provider_account !== 'own') {
             return $this->platform;
         }
-        $account = TenantPaymentAccount::query()->firstOrFail();
+        // Orders from before payment_account_id (Faz 10) had the tenant's only row.
+        $account = $order->paymentAccount ?? TenantPaymentAccount::query()->oldest('id')->firstOrFail();
 
-        return $this->own($account->api_key, $account->secret_key);
+        return $this->own($account);
     }
 
-    /** A gateway on someone's own keys (also used to check keys before they are saved). */
-    public function own(string $apiKey, string $secretKey): PaymentGateway
+    /** A gateway on someone's own keys (also used to check keys before they are saved, on an unsaved row). */
+    public function own(TenantPaymentAccount $account): PaymentGateway
     {
         if (config('payments.driver') === 'fake') {
-            return $this->fakes[$apiKey] ??= new FakeGateway;
+            return $this->fakes[$account->api_key] ??= new FakeGateway;
         }
 
-        return new IyzicoGateway(new IyzicoClient($apiKey, $secretKey, rtrim((string) config('payments.iyzico.base_url'), '/')));
+        return match ($account->provider) {
+            'paytr' => new PaytrGateway((string) $account->merchant_id, $account->api_key, $account->secret_key,
+                rtrim((string) config('payments.paytr.base_url'), '/'), (bool) config('payments.paytr.test_mode')),
+            default => new IyzicoGateway(new IyzicoClient($account->api_key, $account->secret_key, rtrim((string) config('payments.iyzico.base_url'), '/'))),
+        };
     }
 }
