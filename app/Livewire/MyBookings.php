@@ -347,7 +347,7 @@ class MyBookings extends Component
             return [
                 'date' => $day->format('Y-m-d'),
                 'label' => $day->translatedFormat('D j'),
-                'available' => app(AvailabilityService::class)->slots($appointment->offer, $day, $appointment->staffMember) !== [],
+                'available' => app(AvailabilityService::class)->slots($appointment->offer, $day, $appointment->staffMember, ignoreAppointmentId: $appointment->id) !== [],
             ];
         })->all();
     }
@@ -359,7 +359,7 @@ class MyBookings extends Component
 
         return array_map(
             fn ($slot) => ['time' => $slot->start->setTimezone($tz)->format('H:i'), 'full' => false],
-            app(AvailabilityService::class)->slots($appointment->offer, CarbonImmutable::parse($this->rescheduleDate, $tz), $appointment->staffMember),
+            app(AvailabilityService::class)->slots($appointment->offer, CarbonImmutable::parse($this->rescheduleDate, $tz), $appointment->staffMember, ignoreAppointmentId: $appointment->id),
         );
     }
 }

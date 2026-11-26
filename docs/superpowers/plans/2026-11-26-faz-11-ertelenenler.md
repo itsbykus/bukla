@@ -68,13 +68,13 @@
 **Interfaces:**
 - Produces: `AvailabilityService::slots(Offer $offer, CarbonImmutable $localDate, ?StaffMember $staff = null, ?CarbonImmutable $now = null, ?int $minNoticeMinutes = null, ?int $ignoreAppointmentId = null): array` ve `isOffered(..., ?int $minNoticeMinutes = null, ?int $ignoreAppointmentId = null): bool`. Son parametre verilince o randevu meşgul sayılmaz (`busyIntervals` sorgusunda `whereKeyNot`).
 
-- [ ] **Step 1: Failing test** `CancelRescheduleTest`: `it('moves an appointment to a time that overlaps its own current slot')` — 60 dk hizmet, 10:00'daki randevu 10:30'a ertelenir; `starts_at` yerel 10:30, `reschedule_count` 1.
-- [ ] **Step 2: Failing test** aynı dosyada `it('still refuses a time that overlaps another appointment while ignoring its own')` — 10:00 randevusu ve 11:00'de başka randevu; 10:30'a erteleme `SlotNotOffered` atar.
-- [ ] **Step 3:** `php artisan test --filter=CancelRescheduleTest` → ilk test FAIL (SlotNotOffered), ikincisi PASS.
-- [ ] **Step 4:** Parametreyi ekle; `RescheduleAppointment` `$appointment->id`'yi geçirir; `MyBookings::rescheduleDates/rescheduleTimes` de `$appointment->id`'yi geçirir (müşteri listede o saati görsün).
-- [ ] **Step 5: Test** `MyBookingsTest`: `it('offers times that overlap the appointment being moved')` — erteleme açıkken `times` listesinde randevunun 30 dk sonrası var.
-- [ ] **Step 6:** `php artisan test --filter="CancelRescheduleTest|MyBookingsTest|Availability"` → PASS.
-- [ ] **Step 7:** Commit: `fix: erteleme randevunun kendi saatiyle çakışan saati kabul eder`
+- [x] **Step 1: Failing test** `CancelRescheduleTest`: `it('moves an appointment to a time that overlaps its own current slot')` — 60 dk hizmet, 10:00'daki randevu 10:30'a ertelenir; `starts_at` yerel 10:30, `reschedule_count` 1.
+- [x] **Step 2: Failing test** aynı dosyada `it('still refuses a time that overlaps another appointment while ignoring its own')` — 10:00 randevusu ve 11:00'de başka randevu; 10:30'a erteleme `SlotNotOffered` atar.
+- [x] **Step 3:** `php artisan test --filter=CancelRescheduleTest` → ilk test FAIL (SlotNotOffered), ikincisi PASS.
+- [x] **Step 4:** Parametreyi ekle; `RescheduleAppointment` `$appointment->id`'yi geçirir; `MyBookings::rescheduleDates/rescheduleTimes` de `$appointment->id`'yi geçirir (müşteri listede o saati görsün).
+- [x] **Step 5: Test** `MyBookingsTest`: `it('offers times that overlap the appointment being moved')` — erteleme açıkken `times` listesinde randevunun 30 dk sonrası var.
+- [x] **Step 6:** `php artisan test --filter="CancelRescheduleTest|MyBookingsTest|Availability"` → PASS.
+- [x] **Step 7:** Commit: `fix: erteleme randevunun kendi saatiyle çakışan saati kabul eder`
 
 ### Task 3: Personel değişince Google etkinliği eskinin takviminden silinsin
 

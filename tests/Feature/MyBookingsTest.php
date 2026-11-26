@@ -167,6 +167,14 @@ it('reschedules within the limit', function () {
         ->and($moved->reschedule_count)->toBe(1);
 });
 
+it('offers times that overlap the appointment being moved', function () {
+    [$fx, $order] = myRecords(); // Wednesday 11.00–11.30 Istanbul
+
+    $page = signIn(myPage($fx[0]))->call('startReschedule', $order->appointment_id)->set('rescheduleDate', '2027-01-06');
+
+    expect(collect($page->viewData('times'))->pluck('time'))->toContain('11:00');
+});
+
 it('links to my bookings from the done screen', function () {
     [$tenant, , $offer] = bookingFixture();
     Carbon::setTestNow('2027-01-04 06:00:00');

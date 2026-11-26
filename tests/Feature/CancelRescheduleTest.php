@@ -138,6 +138,27 @@ it('moves the appointment and counts it', function () {
         ->and(app(CurrentTenant::class)->run($fx[0], fn () => $order->fresh()->appointment_id))->toBe($moved->id);
 });
 
+it('moves an appointment to a time that overlaps its own current slot', function () {
+    $fx = paidFixture();
+    app(CurrentTenant::class)->run($fx[0], fn () => $fx[2]->update(['duration_minutes' => 60]));
+    $order = paidOrder($fx, utc: '2027-01-06 08:00:00'); // 11.00–12.00 Istanbul
+
+    $moved = app(CurrentTenant::class)->run($fx[0], fn () => app(RescheduleAppointment::class)->handle($order->appointment->fresh(), CarbonImmutable::parse('2027-01-06 08:30:00')));
+
+    expect($moved->starts_at->setTimezone('Europe/Istanbul')->format('H:i'))->toBe('11:30')
+        ->and($moved->reschedule_count)->toBe(1);
+});
+
+it('still refuses a time that overlaps another appointment while ignoring its own', function () {
+    $fx = paidFixture();
+    app(CurrentTenant::class)->run($fx[0], fn () => $fx[2]->update(['duration_minutes' => 60]));
+    $order = paidOrder($fx, utc: '2027-01-06 08:00:00');
+    paidOrder($fx, '+905329990000', '2027-01-06 09:00:00');
+
+    expect(fn () => app(CurrentTenant::class)->run($fx[0], fn () => app(RescheduleAppointment::class)->handle($order->appointment->fresh(), CarbonImmutable::parse('2027-01-06 08:30:00'))))
+        ->toThrow(SlotNotOffered::class);
+});
+
 it('refuses a reschedule past the limit or the deadline', function () {
     $fx = paidFixture();
     $order = paidOrder($fx, utc: '2027-01-06 08:00:00');
