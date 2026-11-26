@@ -52,10 +52,10 @@
 **Files:**
 - Modify: `composer.lock`
 
-- [ ] **Step 1:** `composer update league/csv --with-dependencies`
-- [ ] **Step 2:** `composer audit` → "No security vulnerability advisories found".
-- [ ] **Step 3:** `php artisan test --filter=Export` (Excel/CSV dışa aktarma testleri) → PASS.
-- [ ] **Step 4:** Commit: `chore: league/csv güvenlik güncellemesi`
+- [x] **Step 1:** `composer update league/csv --with-dependencies`
+- [x] **Step 2:** `composer audit` → "No security vulnerability advisories found".
+- [x] **Step 3:** `php artisan test --filter=Export` (Excel/CSV dışa aktarma testleri) → PASS.
+- [x] **Step 4:** Commit: `chore: league/csv güvenlik güncellemesi`
 
 ### Task 2: Erteleme kendi saatini engellemesin
 
