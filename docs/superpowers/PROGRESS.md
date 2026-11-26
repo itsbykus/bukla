@@ -4,11 +4,11 @@
 
 ## Şu an
 
-- **Aktif faz:** yok — Faz 11 (ertelenen küçük işler) tamamlandı (2026-11-26, etiket faz-11-tamam).
+- **Aktif faz:** Faz 12 (canlıya çıkış) — planlandı, şirket kurulunca başlar. Faz 11 tamamlandı (2026-11-26, etiket faz-11-tamam).
 - **Faz durumu:** Kod tarafı tamam. Canlıya çıkış ve dış hesaplarla doğrulamalar kullanıcı işlerinde (aşağıda) ve "Notlar"da listeli.
-- **Aktif plan dosyası:** yok (son: docs/superpowers/plans/2026-11-26-faz-11-ertelenenler.md)
+- **Aktif plan dosyası:** docs/superpowers/plans/2026-11-26-faz-12-canliya-cikis.md (başlamadı)
 - **Son tamamlanan görev:** Faz 11 Task 8 (faz kapısı)
-- **Sıradaki adım:** Kullanıcı kararı: şirket kurulumu sonrası canlıya çıkış (`docs/deploy/KURULUM.md`) ya da yeni bir faz/iş
+- **Sıradaki adım:** Kullanıcı şirket kurulduğunu ve ön koşulları söyleyince Faz 12 Task 0. Ön koşul tablosu planda; her görev kendi ön koşulu tamamsa başlar.
 - **Son commit:** `git log -1` (faz-11-tamam)
 - **Uygulama yöntemi:** Native; ledger'lar silindi, kararlar aşağıda "Notlar"da
 - **Depo:** https://github.com/ornek-hesap/Bukla (özel). Her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
@@ -28,6 +28,7 @@
 | 9 MVP yayını (yayın hazırlığı) | tamamlandı (sunucu kurulumu ve canlı açılış şirketten sonra, KURULUM.md) | v1.0.0, faz-09-tamam |
 | 10 MVP sonrası | tamamlandı (EN dili, PayTR, e-arşiv, yapay zekâ WhatsApp; dış hesaplarla doğrulamalar açık) | faz-10-tamam (+ kalem etiketleri) |
 | 11 Ertelenen küçük işler | tamamlandı | faz-11-tamam |
+| 12 Canlıya çıkış | planlandı (şirket kurulunca) | — |
 
 ## Kullanıcının işleri (şirket kurulduktan sonra; geliştirme iyzico sandbox + Meta test uygulamasıyla ilerler)
 
