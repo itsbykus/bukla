@@ -6,12 +6,15 @@ use App\Invoicing\Connections;
 use App\Invoicing\FakeInvoiceProvider;
 use App\Invoicing\InvoiceError;
 use App\Invoicing\InvoiceProvider;
+use App\Invoicing\ParasutProvider;
 use App\Models\InvoiceConnection;
 use App\Models\Tenant;
 use App\Models\User;
 use App\Tenancy\CurrentTenant;
 use Filament\Facades\Filament;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 use function Pest\Livewire\livewire;
 
@@ -40,6 +43,25 @@ it('connects a Paraşüt company and stores encrypted tokens', function () {
         ->and($connection->vat_rate)->toBe(20)->and($connection->auto_issue)->toBeTrue()
         ->and(app(CurrentTenant::class)->run($tenant, fn () => DB::table('invoice_connections')->value('refresh_token')))->toBeString()->not->toBe($connection->refresh_token); // encrypted at rest
     livewire(InvoiceSettings::class)->assertSee(FakeInvoiceProvider::COMPANY_NAME)->assertDontSee($connection->access_token);
+});
+
+it('shows a message instead of a server error when Paraşüt is unreachable on connect', function () {
+    [$tenant] = invoiceOwner();
+    app()->instance(InvoiceProvider::class, app(ParasutProvider::class));
+    $asked = [];
+    Http::fake(function ($request) use (&$asked) {
+        $asked[] = $request->url();
+
+        return str_contains($request->url(), '/openid-connect/token')
+            ? Http::response(['access_token' => 'at-1', 'refresh_token' => 'rt-1', 'expires_in' => 300])
+            : throw new ConnectionException('timeout');
+    });
+    parse_str((string) parse_url((string) $this->get(route('parasut.connect', ['tenant' => $tenant->slug]))->headers->get('Location'), PHP_URL_QUERY), $q);
+
+    $this->get(route('parasut.callback', ['state' => $q['state'], 'code' => 'code-1']))->assertRedirect(InvoiceSettings::getUrl(tenant: $tenant));
+
+    expect(app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::count()))->toBe(0)
+        ->and(collect($asked)->contains(fn (string $url) => str_contains($url, '/v4/me')))->toBeTrue(); // the API call failed, not the token
 });
 
 it('refuses a callback with a wrong state or for another tenant', function () {

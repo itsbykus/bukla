@@ -3,6 +3,7 @@
 use App\Invoicing\InvoiceDraft;
 use App\Invoicing\InvoiceError;
 use App\Invoicing\ParasutProvider;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -53,6 +54,17 @@ it('turns invalid_grant into a disconnecting error', function () {
     }
 });
 
+it('turns a network error on an api call into a retryable invoice error', function () {
+    Http::fake(fn () => throw new ConnectionException('timeout'));
+
+    try {
+        app(ParasutProvider::class)->companies('at-1');
+        $this->fail('no error');
+    } catch (InvoiceError $e) {
+        expect($e->providerCode)->toBe('network')->and($e->retryable)->toBeTrue()->and($e->disconnects)->toBeFalse();
+    }
+});
+
 it('lists the user\'s companies', function () {
     Http::fake([PARASUT_API.'/me*' => Http::response([
         'data' => ['id' => '7', 'type' => 'users', 'relationships' => ['companies' => ['data' => [['id' => '115', 'type' => 'companies']]]]],
@@ -79,6 +91,12 @@ it('creates a person contact for the final consumer', function () {
     Http::assertSent(fn (Request $r) => $r['data']['type'] === 'contacts' && $r['data']['attributes']['contact_type'] === 'person'
         && $r['data']['attributes']['account_type'] === 'customer' && $r['data']['attributes']['tax_number'] === '11111111111'
         && $r['data']['attributes']['name'] === 'Zeynep Kaya' && $r['data']['attributes']['email'] === 'zeynep@example.com');
+});
+
+it('treats an empty id as an error', function () {
+    Http::fake([PARASUT_API.'/115/contacts' => Http::response(['data' => []], 201)]);
+
+    expect(fn () => app(ParasutProvider::class)->createContact('at', '115', draft()))->toThrow(InvoiceError::class);
 });
 
 it('creates a sales invoice with a description line and the external key', function () {

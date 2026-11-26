@@ -95,14 +95,15 @@ class Earnings extends Page implements HasTable
                 TextColumn::make('payout_status')->label(__('earnings.fields.payout'))->badge()
                     ->formatStateUsing(fn (PayoutStatus $state) => __("earnings.payouts.{$state->value}")),
                 TextColumn::make('invoice_state')->label(__('invoicing.column'))->visible($invoicing !== null)
-                    ->state(fn (Order $record) => match ($record->invoice?->status) {
+                    // A fully refunded order has nothing to invoice unless it already was: not "failed".
+                    ->state(fn (Order $record) => match ($record->status === OrderStatus::Refunded && $record->invoice?->status !== 'issued' ? null : $record->invoice?->status) {
                         'issued' => $record->invoice->document_number ?? __('invoicing.states.issued'),
                         'pending', 'issuing' => __('invoicing.states.issuing'),
                         'failed' => __('invoicing.states.failed'),
                         default => __('invoicing.states.none'),
                     })
                     ->description(fn (Order $record) => match (true) {
-                        $record->invoice?->status === 'failed' => mb_substr((string) $record->invoice->error, 0, 120),
+                        $record->invoice?->status === 'failed' && $record->status !== OrderStatus::Refunded => mb_substr((string) $record->invoice->error, 0, 120),
                         $record->invoice?->status === 'issued' && in_array($record->status, [OrderStatus::Refunded, OrderStatus::PartiallyRefunded], true) => __('invoicing.refund_note'),
                         default => null,
                     }),

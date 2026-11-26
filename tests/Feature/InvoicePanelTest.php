@@ -97,6 +97,15 @@ it('warns about the invoice of a refunded order', function () {
     livewire(Earnings::class)->assertSee(__('invoicing.refund_note'));
 });
 
+it('shows not issued, not failed, for a fully refunded order without an invoice', function () {
+    [$tenant, $order] = invoicePanel();
+    invoiceRow($tenant, $order, ['status' => 'failed', 'error' => 'order_not_paid']);
+    app(CurrentTenant::class)->run($tenant, fn () => $order->fresh()->update(['status' => OrderStatus::Refunded, 'refunded_minor' => 45000]));
+
+    livewire(Earnings::class)->assertSee(__('invoicing.states.none'))->assertDontSee(__('invoicing.states.failed'))
+        ->assertDontSee('order_not_paid')->assertTableActionHidden('retry_invoice', $order);
+});
+
 it('offers no invoice actions without a Paraşüt connection', function () {
     [$tenant, $order] = invoicePanel();
     app(CurrentTenant::class)->run($tenant, fn () => InvoiceConnection::query()->delete());

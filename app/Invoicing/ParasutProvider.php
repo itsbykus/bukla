@@ -4,7 +4,6 @@ namespace App\Invoicing;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
@@ -40,7 +39,7 @@ final class ParasutProvider implements InvoiceProvider
 
     public function companies(string $accessToken): array
     {
-        $body = $this->check($this->api($accessToken)->get(config('invoicing.parasut.api_url').'/me?include=companies'))->json();
+        $body = $this->check($this->send($accessToken, 'get', '/me?include=companies'))->json();
         $names = collect($body['included'] ?? [])->where('type', 'companies')
             ->filter(fn (array $c) => ($c['attributes']['is_active'] ?? true) !== false)
             ->mapWithKeys(fn (array $c) => [(string) $c['id'] => (string) ($c['attributes']['name'] ?? '')]);
@@ -52,19 +51,19 @@ final class ParasutProvider implements InvoiceProvider
 
     public function createContact(string $accessToken, string $companyId, InvoiceDraft $draft): string
     {
-        return (string) $this->post($accessToken, "/{$companyId}/contacts", ['data' => ['type' => 'contacts', 'attributes' => array_filter([
+        return $this->id($this->post($accessToken, "/{$companyId}/contacts", ['data' => ['type' => 'contacts', 'attributes' => array_filter([
             'name' => $draft->contactName,
             'account_type' => 'customer',
             'contact_type' => 'person',
             'tax_number' => config('invoicing.final_consumer_tax_number'),
             'email' => $draft->contactEmail,
             'phone' => $draft->contactPhone,
-        ], fn ($v) => $v !== null)]])->json('data.id');
+        ], fn ($v) => $v !== null)]]));
     }
 
     public function createSalesInvoice(string $accessToken, string $companyId, string $contactRef, InvoiceDraft $draft): string
     {
-        $response = $this->api($accessToken)->post($this->url("/{$companyId}/sales_invoices"), ['data' => [
+        $response = $this->send($accessToken, 'post', "/{$companyId}/sales_invoices", ['data' => [
             'type' => 'sales_invoices',
             'attributes' => ['item_type' => 'invoice', 'description' => $draft->description, 'issue_date' => $draft->issueDate, 'currency' => 'TRL'],
             'relationships' => [
@@ -81,30 +80,30 @@ final class ParasutProvider implements InvoiceProvider
             return (string) $existing;
         }
 
-        return (string) $this->check($response)->json('data.id');
+        return $this->id($this->check($response));
     }
 
     public function startEArchive(string $accessToken, string $companyId, string $salesInvoiceRef, InvoiceDraft $draft): string
     {
-        return (string) $this->post($accessToken, "/{$companyId}/e_archives", ['data' => [
+        return $this->id($this->post($accessToken, "/{$companyId}/e_archives", ['data' => [
             'type' => 'e_archives',
             'attributes' => ['internet_sale' => [
                 'url' => $draft->saleUrl, 'payment_type' => 'KREDIKARTI/BANKAKARTI', 'payment_platform' => $draft->paymentPlatform, 'payment_date' => $draft->issueDate,
             ]],
             'relationships' => ['sales_invoice' => ['data' => ['type' => 'sales_invoices', 'id' => $salesInvoiceRef]]],
-        ]])->json('data.id');
+        ]]));
     }
 
     public function jobStatus(string $accessToken, string $companyId, string $jobRef): array
     {
-        $attributes = (array) $this->check($this->api($accessToken)->get($this->url("/{$companyId}/trackable_jobs/".rawurlencode($jobRef))))->json('data.attributes');
+        $attributes = (array) $this->check($this->send($accessToken, 'get', "/{$companyId}/trackable_jobs/".rawurlencode($jobRef)))->json('data.attributes');
 
         return ['status' => (string) ($attributes['status'] ?? 'running'), 'errors' => array_map('strval', (array) ($attributes['errors'] ?? []))];
     }
 
     public function activeDocument(string $accessToken, string $companyId, string $salesInvoiceRef): ?array
     {
-        $body = $this->check($this->api($accessToken)->get($this->url("/{$companyId}/sales_invoices/".rawurlencode($salesInvoiceRef).'?include=active_e_document')))->json();
+        $body = $this->check($this->send($accessToken, 'get', "/{$companyId}/sales_invoices/".rawurlencode($salesInvoiceRef).'?include=active_e_document'))->json();
         $ref = $body['data']['relationships']['active_e_document']['data'] ?? null;
         if (! is_array($ref) || ($ref['type'] ?? null) !== 'e_archives') {
             return null;
@@ -116,19 +115,14 @@ final class ParasutProvider implements InvoiceProvider
 
     public function pdfUrl(string $accessToken, string $companyId, string $documentRef): ?string
     {
-        $response = $this->check($this->api($accessToken)->get($this->url("/{$companyId}/e_archives/".rawurlencode($documentRef).'/pdf')));
+        $response = $this->check($this->send($accessToken, 'get', "/{$companyId}/e_archives/".rawurlencode($documentRef).'/pdf'));
 
         return $response->status() === 204 ? null : ($response->json('data.attributes.url') ?? null);
     }
 
-    private function url(string $path): string
-    {
-        return config('invoicing.parasut.api_url').$path;
-    }
-
     private function post(string $accessToken, string $path, array $body): Response
     {
-        return $this->check($this->api($accessToken)->post($this->url($path), $body));
+        return $this->check($this->send($accessToken, 'post', $path, $body));
     }
 
     /** @param array<string, string> $fields */
@@ -153,9 +147,22 @@ final class ParasutProvider implements InvoiceProvider
         return new Tokens((string) $body['access_token'], (string) $body['refresh_token'], CarbonImmutable::now()->addSeconds((int) ($body['expires_in'] ?? 300)));
     }
 
-    private function api(string $accessToken): PendingRequest
+    /** A dropped connection is passing trouble, like a 503: the caller retries later. */
+    private function send(string $accessToken, string $method, string $path, array $body = []): Response
     {
-        return Http::withToken($accessToken)->acceptJson()->timeout(15);
+        try {
+            return Http::withToken($accessToken)->acceptJson()->timeout(15)->{$method}(config('invoicing.parasut.api_url').$path, ...($body === [] ? [] : [$body])); // an empty array would wipe a GET's ?query
+        } catch (ConnectionException $e) {
+            throw new InvoiceError('Paraşüt unreachable: '.$e->getMessage(), 'network', retryable: true);
+        }
+    }
+
+    /** The id of what was just created; an answer without one is not a success. */
+    private function id(Response $response): string
+    {
+        $id = (string) $response->json('data.id');
+
+        return $id !== '' ? $id : throw new InvoiceError('Paraşüt: answer without an id', 'empty_id', retryable: true);
     }
 
     private function check(Response $response): Response

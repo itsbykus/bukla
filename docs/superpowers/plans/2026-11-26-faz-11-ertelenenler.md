@@ -122,16 +122,16 @@
 
 Bütün API çağrıları (`get`/`post`) `ConnectionException`'ı `token()` ile aynı biçimde çevirir: `new InvoiceError('Paraşüt unreachable: ...', 'network', retryable: true)`. Tek bir özel yardımcı yeter: `private function send(Closure $call): Response`. Kayıt oluşturan üç çağrı boş `data.id` dönerse `new InvoiceError('Paraşüt: empty id', 'empty_id', retryable: true)` atar.
 
-- [ ] **Step 1: Failing test** `ParasutProviderTest`: `it('turns a network error on an api call into a retryable invoice error')` — `Http::fake(fn () => throw new ConnectionException('timeout'))`; `companies()` `InvoiceError` atar, `code === 'network'`, `retryable === true`.
-- [ ] **Step 2: Failing test** `it('treats an empty id as an error')` — `contacts` 201 ve `{"data":{}}` döner; `createContact()` `InvoiceError` atar.
-- [ ] **Step 3: Failing test** `InvoiceConnectTest`: `it('shows a message instead of a server error when paraşüt is unreachable on connect')` — geri dönüşte `/me` ağ hatası; yanıt yönlendirme (500 değil), bağlantı kaydı yok.
-- [ ] **Step 4:** `php artisan test --filter="ParasutProviderTest|InvoiceConnectTest"` → üç test FAIL.
-- [ ] **Step 5:** Uygula.
-- [ ] **Step 6: Koruma testi** `IssueInvoiceTest`: `it('retries an invoice after a network error without disconnecting')` — iş içinde ağ hatası; bağlantı `connected` kalır, fatura `failed` değil. (`IssueInvoice` bugün `ConnectionException`'ı ayrıca yakalıyor; çeviri sonrası `retryable` yoluna düştüğünü sabitler, baştan geçebilir.)
-- [ ] **Step 7: Failing test** `EarningsPageTest`: `it('shows not issued, not failed, for a fully refunded order without an invoice')` — sipariş `Refunded`, faturası `failed` + `order_not_paid`; sütun "Kesilmedi", açıklama yok, "Yeniden dene" görünmez.
-- [ ] **Step 8:** Earnings sütununda: sipariş `Refunded` ve fatura `issued` değilse `states.none`, açıklama null. `retry_invoice` görünürlüğüne `$record->status !== OrderStatus::Refunded` eklenir.
-- [ ] **Step 9:** `php artisan test --filter="Parasut|Invoice|EarningsPageTest"` → PASS.
-- [ ] **Step 10:** Commit: `fix: paraşüt ağ hatası 500 vermez, boş yanıt hata sayılır, iade edilen siparişte kesilemedi görünmez`
+- [x] **Step 1: Failing test** `ParasutProviderTest`: `it('turns a network error on an api call into a retryable invoice error')` — `Http::fake(fn () => throw new ConnectionException('timeout'))`; `companies()` `InvoiceError` atar, `code === 'network'`, `retryable === true`.
+- [x] **Step 2: Failing test** `it('treats an empty id as an error')` — `contacts` 201 ve `{"data":{}}` döner; `createContact()` `InvoiceError` atar.
+- [x] **Step 3: Failing test** `InvoiceConnectTest`: `it('shows a message instead of a server error when paraşüt is unreachable on connect')` — geri dönüşte `/me` ağ hatası; yanıt yönlendirme (500 değil), bağlantı kaydı yok.
+- [x] **Step 4:** `php artisan test --filter="ParasutProviderTest|InvoiceConnectTest"` → üç test FAIL.
+- [x] **Step 5:** Uygula.
+- [x] **Step 6: Koruma testi** `IssueInvoiceTest`: `it('retries an invoice after a network error without disconnecting')` — iş içinde ağ hatası; bağlantı `connected` kalır, fatura `failed` değil. (`IssueInvoice` bugün `ConnectionException`'ı ayrıca yakalıyor; çeviri sonrası `retryable` yoluna düştüğünü sabitler, baştan geçebilir.)
+- [x] **Step 7: Failing test** `EarningsPageTest`: `it('shows not issued, not failed, for a fully refunded order without an invoice')` — sipariş `Refunded`, faturası `failed` + `order_not_paid`; sütun "Kesilmedi", açıklama yok, "Yeniden dene" görünmez.
+- [x] **Step 8:** Earnings sütununda: sipariş `Refunded` ve fatura `issued` değilse `states.none`, açıklama null. `retry_invoice` görünürlüğüne `$record->status !== OrderStatus::Refunded` eklenir.
+- [x] **Step 9:** `php artisan test --filter="Parasut|Invoice|EarningsPageTest"` → PASS.
+- [x] **Step 10:** Commit: `fix: paraşüt ağ hatası 500 vermez, boş yanıt hata sayılır, iade edilen siparişte kesilemedi görünmez`
 
 ### Task 6: Küçük panel ve sayfa düzeltmeleri
 
