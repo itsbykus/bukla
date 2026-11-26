@@ -96,7 +96,8 @@ it('creates a person contact for the final consumer', function () {
 it('treats an empty id as an error', function () {
     Http::fake([PARASUT_API.'/115/contacts' => Http::response(['data' => []], 201)]);
 
-    expect(fn () => app(ParasutProvider::class)->createContact('at', '115', draft()))->toThrow(InvoiceError::class);
+    // Not retried: a contact has no idempotency key, so each retry would open another one.
+    expect(fn () => app(ParasutProvider::class)->createContact('at', '115', draft()))->toThrow(fn (InvoiceError $e) => expect($e->retryable)->toBeFalse());
 });
 
 it('creates a sales invoice with a description line and the external key', function () {

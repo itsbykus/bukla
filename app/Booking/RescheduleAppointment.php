@@ -34,7 +34,9 @@ final class RescheduleAppointment
                 if ($appointment->reschedule_count >= $appointment->tenant->reschedule_max) {
                     throw new CancellationNotAllowed('reschedule_limit');
                 }
-                if (! $this->availability->isOffered($appointment->offer, $newStartUtc, $appointment->staffMember, $now, ignoreAppointmentId: $appointment->id)) {
+                // The same time is no move: it would only use up one of the customer's reschedules.
+                if ($newStartUtc->equalTo($appointment->starts_at)
+                    || ! $this->availability->isOffered($appointment->offer, $newStartUtc, $appointment->staffMember, $now, ignoreAppointmentId: $appointment->id)) {
                     throw new SlotNotOffered(SlotNotOffered::TIME);
                 }
 

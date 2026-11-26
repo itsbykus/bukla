@@ -93,3 +93,18 @@ it('shows overdue requests to the superadmin', function () {
     livewire(AdminListDataRequests::class)->assertCanSeeTableRecords($all)->assertDontSee('Zeynep Kaya')
         ->filterTable('overdue')->assertCanSeeTableRecords([$late])->assertCanNotSeeTableRecords([$fresh]);
 });
+
+// Faz 11 final review: the due date sits next to the requested date, so both are in Istanbul time.
+it('shows the due date in Istanbul time to the superadmin', function () {
+    [$tenant] = bookingFixture();
+    $request = erasureRequest($tenant);
+    app(CurrentTenant::class)->run($tenant, fn () => $request->update(['requested_at' => '2027-01-04 23:30:00'])); // UTC
+    $due = CarbonImmutable::parse('2027-01-04 23:30:00', 'UTC')->addDays((int) config('legal.request_days'));
+    app(CurrentTenant::class)->clear();
+    Filament::setCurrentPanel('admin');
+    $this->actingAs(User::factory()->create(['is_superadmin' => true]), 'admin');
+    Rls::setBypass(true);
+
+    livewire(AdminListDataRequests::class)->assertSee($due->setTimezone('Europe/Istanbul')->format('d.m.Y'))
+        ->assertDontSee($due->format('d.m.Y'));
+});

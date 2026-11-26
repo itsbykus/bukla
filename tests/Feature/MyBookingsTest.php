@@ -167,12 +167,16 @@ it('reschedules within the limit', function () {
         ->and($moved->reschedule_count)->toBe(1);
 });
 
-it('offers times that overlap the appointment being moved', function () {
-    [$fx, $order] = myRecords(); // Wednesday 11.00–11.30 Istanbul
+it('offers times that overlap the appointment being moved, but not its own time', function () {
+    [$fx, $order] = myRecords(); // Wednesday 11.00 Istanbul
+    app(CurrentTenant::class)->run($fx[0], function () use ($fx, $order) {
+        $fx[2]->update(['duration_minutes' => 60]);
+        $order->appointment->update(['ends_at' => $order->appointment->starts_at->addHour(), 'blocked_until' => $order->appointment->starts_at->addHour()]);
+    });
 
     $page = signIn(myPage($fx[0]))->call('startReschedule', $order->appointment_id)->set('rescheduleDate', '2027-01-06');
 
-    expect(collect($page->viewData('times'))->pluck('time'))->toContain('11:00');
+    expect(collect($page->viewData('times'))->pluck('time'))->toContain('11:30')->not->toContain('11:00');
 });
 
 it('links to my bookings from the done screen', function () {

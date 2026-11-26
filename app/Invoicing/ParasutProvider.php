@@ -162,7 +162,7 @@ final class ParasutProvider implements InvoiceProvider
     {
         $id = (string) $response->json('data.id');
 
-        return $id !== '' ? $id : throw new InvoiceError('Paraşüt: answer without an id', 'empty_id', retryable: true);
+        return $id !== '' ? $id : throw new InvoiceError('Paraşüt: answer without an id', 'empty_id'); // not retried: a contact has no idempotency key
     }
 
     private function check(Response $response): Response

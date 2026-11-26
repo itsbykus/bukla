@@ -149,6 +149,16 @@ it('moves an appointment to a time that overlaps its own current slot', function
         ->and($moved->reschedule_count)->toBe(1);
 });
 
+// Faz 11 final review: "moving" to the same time would only use up a reschedule.
+it('refuses a reschedule to the time it already has', function () {
+    $fx = paidFixture();
+    $order = paidOrder($fx, utc: '2027-01-06 08:00:00');
+
+    expect(fn () => app(CurrentTenant::class)->run($fx[0], fn () => app(RescheduleAppointment::class)->handle($order->appointment->fresh(), CarbonImmutable::parse('2027-01-06 08:00:00'))))
+        ->toThrow(SlotNotOffered::class);
+    expect(app(CurrentTenant::class)->run($fx[0], fn () => $order->appointment->fresh()->reschedule_count))->toBe(0);
+});
+
 it('still refuses a time that overlaps another appointment while ignoring its own', function () {
     $fx = paidFixture();
     app(CurrentTenant::class)->run($fx[0], fn () => $fx[2]->update(['duration_minutes' => 60]));

@@ -357,9 +357,12 @@ class MyBookings extends Component
     {
         $tz = $this->tenant->timezone;
 
-        return array_map(
+        return array_values(array_map(
             fn ($slot) => ['time' => $slot->start->setTimezone($tz)->format('H:i'), 'full' => false],
-            app(AvailabilityService::class)->slots($appointment->offer, CarbonImmutable::parse($this->rescheduleDate, $tz), $appointment->staffMember, ignoreAppointmentId: $appointment->id),
-        );
+            array_filter( // its own time is not a move
+                app(AvailabilityService::class)->slots($appointment->offer, CarbonImmutable::parse($this->rescheduleDate, $tz), $appointment->staffMember, ignoreAppointmentId: $appointment->id),
+                fn ($slot) => ! $slot->start->equalTo($appointment->starts_at),
+            ),
+        ));
     }
 }
