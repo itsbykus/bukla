@@ -78,6 +78,8 @@
 
 ### Task 3: Personel değişince Google etkinliği eskinin takviminden silinsin
 
+> **Atlandı (uygulama sırasında karar):** Kodda randevunun `staff_member_id`'sini değiştiren bir yol yok (panelde yalnızca oluşturma sayfası, takvim salt görüntü, müşteri ertelemesi aynı personelde). Hata bugün oluşamaz. Personel taşıma özelliği eklenirse bu görev o özellikle birlikte yapılır.
+
 **Files:**
 - Modify: `app/Google/SyncAppointmentEvent.php`
 - Modify: `app/Messaging/AppointmentObserver.php` (`updated`, `syncCalendar`)
@@ -104,12 +106,12 @@
 
 `messages()` `$value['metadata']['phone_number_id'] ?? null` değerini `inbound()`'a geçirir. `onConnection` geri çağrısında değer doluysa ve `$c->phone_number_id` ile eşit değilse mesaj atlanır. Değer yoksa eskisi gibi işlenir.
 
-- [ ] **Step 1: Failing test** `it('ignores customer messages sent to another number of the same business account')` — `metadata.phone_number_id` bağlantınınkinden farklı; `ai_messages` boş, iş kuyruğa girmez.
-- [ ] **Step 2: Test** `it('still answers when the payload has no metadata')` — eski yük; mesaj işlenir.
-- [ ] **Step 3:** `php artisan test --filter=WhatsAppWebhookTest` → ilk test FAIL.
-- [ ] **Step 4:** Uygula.
-- [ ] **Step 5:** `php artisan test --filter="WhatsAppWebhookTest|AssistantInboxTest"` → PASS.
-- [ ] **Step 6:** Commit: `fix: asistan aynı hesaptaki başka numaraya gelen mesajı yanıtlamaz`
+- [x] **Step 1: Failing test** `it('ignores customer messages sent to another number of the same business account')` — `metadata.phone_number_id` bağlantınınkinden farklı; `ai_messages` boş, iş kuyruğa girmez.
+- [x] **Step 2: Test** `it('still answers when the payload has no metadata')` — eski yük; mesaj işlenir.
+- [x] **Step 3:** `php artisan test --filter=WhatsAppWebhookTest` → ilk test FAIL.
+- [x] **Step 4:** Uygula.
+- [x] **Step 5:** `php artisan test --filter="WhatsAppWebhookTest|AssistantInboxTest"` → PASS.
+- [x] **Step 6:** Commit: `fix: asistan aynı hesaptaki başka numaraya gelen mesajı yanıtlamaz`
 
 ### Task 5: Paraşüt ağ hataları ve boş yanıtlar
 

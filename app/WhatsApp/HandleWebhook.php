@@ -52,11 +52,12 @@ final class HandleWebhook
     private function messages(string $wabaId, array $value): void
     {
         $this->statuses((array) ($value['statuses'] ?? []));
-        $this->inbound($wabaId, (array) ($value['messages'] ?? []));
+        $this->inbound($wabaId, (array) ($value['messages'] ?? []), $value['metadata']['phone_number_id'] ?? null);
     }
 
     /** Customers writing to a tenant's own number (Faz 10): the booking assistant, where it is on. */
-    private function inbound(string $wabaId, array $messages): void
+    /** $phoneNumberId: the number written to; another number of the same business account is not ours to answer. */
+    private function inbound(string $wabaId, array $messages, mixed $phoneNumberId): void
     {
         foreach ($messages as $message) {
             if (! isset($message['from'], $message['id'])) {
@@ -72,8 +73,11 @@ final class HandleWebhook
             if ($text === null || $text === '') {
                 continue;
             }
-            $this->onConnection($wabaId, fn (WhatsAppConnection $c, Tenant $tenant) => app(ReceiveCustomerMessage::class)
-                ->handle($c, $tenant, (string) $message['from'], (string) $message['id'], $text));
+            $this->onConnection($wabaId, function (WhatsAppConnection $c, Tenant $tenant) use ($message, $text, $phoneNumberId) {
+                if ($phoneNumberId === null || (string) $phoneNumberId === $c->phone_number_id) {
+                    app(ReceiveCustomerMessage::class)->handle($c, $tenant, (string) $message['from'], (string) $message['id'], $text);
+                }
+            });
         }
     }
 

@@ -29,13 +29,13 @@ function assistantTenant(string $plan = 'profesyonel', bool $aiEnabled = true, s
 }
 
 /** Meta's webhook for one inbound message (signed like Meta signs it). */
-function inbound(string $id = 'wamid.IN1', ?string $text = 'Yarın 15.00 boş musunuz?', string $type = 'text')
+function inbound(string $id = 'wamid.IN1', ?string $text = 'Yarın 15.00 boş musunuz?', string $type = 'text', ?string $phoneNumberId = '222')
 {
     $message = ['from' => '905321234567', 'id' => $id, 'timestamp' => '1798000000', 'type' => $type]
         + ($type === 'text' ? ['text' => ['body' => $text]] : [$type => ['id' => 'media-1']]);
     $body = json_encode(['object' => 'whatsapp_business_account', 'entry' => [['id' => '111', 'changes' => [[
         'field' => 'messages',
-        'value' => ['messaging_product' => 'whatsapp', 'metadata' => ['phone_number_id' => '222'], 'contacts' => [['wa_id' => '905321234567', 'profile' => ['name' => 'Zeynep']]], 'messages' => [$message]],
+        'value' => ['messaging_product' => 'whatsapp'] + ($phoneNumberId === null ? [] : ['metadata' => ['phone_number_id' => $phoneNumberId]]) + ['contacts' => [['wa_id' => '905321234567', 'profile' => ['name' => 'Zeynep']]], 'messages' => [$message]],
     ]]]]]);
 
     return test()->call('POST', '/webhooks/whatsapp', [], [], [], [
@@ -59,6 +59,24 @@ it('stores a customer text and queues an answer', function () {
         ->and(app(CurrentTenant::class)->run($tenant, fn () => AiConversation::sole()->phone))->toBe('+905321234567')
         ->and(app(CurrentTenant::class)->run($tenant, fn () => DB::table('ai_messages')->value('body')))->toBeString()->not->toContain('boş musunuz'); // encrypted at rest
     Queue::assertPushed(AnswerCustomerJob::class, fn (AnswerCustomerJob $job) => $job->tenantId === $tenant->id && $job->messageId === $messages[0]->id && $job->conversationId === $messages[0]->ai_conversation_id);
+});
+
+it('ignores customer messages sent to another number of the same business account', function () {
+    [$tenant] = assistantTenant();
+
+    inbound(phoneNumberId: '333')->assertOk();
+
+    expect(aiMessages($tenant))->toHaveCount(0);
+    Queue::assertNotPushed(AnswerCustomerJob::class);
+});
+
+it('still answers when the payload has no metadata', function () {
+    [$tenant] = assistantTenant();
+
+    inbound(phoneNumberId: null)->assertOk();
+
+    expect(aiMessages($tenant))->toHaveCount(1);
+    Queue::assertPushed(AnswerCustomerJob::class, 1);
 });
 
 it('ignores a message delivered twice', function () {
