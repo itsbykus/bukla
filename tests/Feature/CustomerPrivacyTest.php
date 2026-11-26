@@ -223,3 +223,20 @@ it('prunes assistant messages past retention', function () {
 
     inPrivacyTenant($tenant, fn () => expect(AiMessage::query()->pluck('body')->all())->toBe(['yeni']));
 });
+
+it('prunes assistant conversations left without messages', function () {
+    [$tenant] = privacyFixture();
+    inPrivacyTenant($tenant, function () {
+        $old = fn (string $phone) => tap(AiConversation::create(['phone' => $phone]))->forceFill(['updated_at' => now()->subMonths(25)])->saveQuietly();
+        $old('+905320000001'); // old, empty: goes
+        $old('+905320000002'); // old, still has a message: stays
+        AiMessage::create(['ai_conversation_id' => AiConversation::query()->where('phone', '+905320000002')->value('id'), 'role' => 'customer', 'body' => 'yeni']);
+        AiConversation::create(['phone' => '+905320000003']); // new, empty: stays
+
+    });
+
+    app(CurrentTenant::class)->clear();
+    $this->artisan('bukla:prune')->assertSuccessful();
+
+    inPrivacyTenant($tenant, fn () => expect(AiConversation::query()->orderBy('phone')->pluck('phone')->all())->toBe(['+905320000002', '+905320000003']));
+});

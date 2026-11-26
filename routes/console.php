@@ -45,8 +45,12 @@ Artisan::command('bukla:prune', function () {
         DB::table('customer_messages')->where('created_at', '<', now()->subMonths($months['messages_months']))->delete(),
         DB::table('notifications')->where('created_at', '<', now()->subMonths($months['notifications_months']))->delete(),
         DB::table('ai_messages')->where('created_at', '<', now()->subMonths($months['messages_months']))->delete(), // Faz 10 assistant
+        // A conversation keeps the customer's phone: once its messages are gone and it is quiet, it goes too.
+        DB::table('ai_conversations')->where('updated_at', '<', now()->subMonths($months['messages_months']))
+            ->whereNotExists(fn ($q) => $q->select(DB::raw(1))->from('ai_messages')->whereColumn('ai_messages.ai_conversation_id', 'ai_conversations.id'))
+            ->delete(),
     ]);
-    $this->info("Pruned {$deleted[0]} messages, {$deleted[1]} notifications, {$deleted[2]} assistant messages.");
+    $this->info("Pruned {$deleted[0]} messages, {$deleted[1]} notifications, {$deleted[2]} assistant messages, {$deleted[3]} assistant conversations.");
 })->purpose('Delete customer messages and notifications past their retention period');
 Schedule::command('bukla:prune')->name('prune-retention')->dailyAt('04:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 

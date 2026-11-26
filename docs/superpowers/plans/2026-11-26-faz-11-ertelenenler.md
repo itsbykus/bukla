@@ -159,11 +159,11 @@ Bütün API çağrıları (`get`/`post`) `ConnectionException`'ı `token()` ile 
 
 `ai_messages` silindikten sonra mesajı kalmayan ve `updated_at`'i `messages_months` süresinden eski `ai_conversations` satırları silinir (telefon numarası taşıyorlar). Çıktı satırına dördüncü sayı eklenir.
 
-- [ ] **Step 1: Failing test** `it('prunes assistant conversations left without messages')` — eski ve mesajsız konuşma silinir; eski ama yeni mesajı olan ve yeni ama mesajsız olan kalır.
-- [ ] **Step 2:** Test FAIL.
-- [ ] **Step 3:** Uygula (`whereNotExists` alt sorgusu, `Rls::bypass` içinde).
-- [ ] **Step 4:** Test PASS.
-- [ ] **Step 5:** Commit: `fix: mesajı kalmayan yapay zekâ konuşmaları budanır`
+- [x] **Step 1: Failing test** `it('prunes assistant conversations left without messages')` — eski ve mesajsız konuşma silinir; eski ama yeni mesajı olan ve yeni ama mesajsız olan kalır.
+- [x] **Step 2:** Test FAIL.
+- [x] **Step 3:** Uygula (`whereNotExists` alt sorgusu, `Rls::bypass` içinde).
+- [x] **Step 4:** Test PASS.
+- [x] **Step 5:** Commit: `fix: mesajı kalmayan yapay zekâ konuşmaları budanır`
 
 ### Task 8: Faz kapısı
 
