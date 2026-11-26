@@ -61,6 +61,6 @@
         @endif
         @include('public.partials.legal-footer')
 
-        <livewire:booking-sheet :tenant-id="$tenant->id" :order-id="$paymentOrderId" />
+        <livewire:booking-sheet :tenant-id="$tenant->id" :order-id="$paymentOrderId" :kvkk-url="$kvkkUrl" />
     </div>
 </x-public.layout>

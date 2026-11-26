@@ -52,7 +52,7 @@ class DataRequestResource extends Resource
             ->columns([
                 TextColumn::make('tenant.name')->label(__('kvkk.panel.tenant'))->searchable(),
                 TextColumn::make('customer_id')->label(__('kvkk.panel.customer_id')),
-                TextColumn::make('requested_at')->label(__('kvkk.panel.requested_at'))->date('d.m.Y'),
+                TextColumn::make('requested_at')->label(__('kvkk.panel.requested_at'))->date('d.m.Y', 'Europe/Istanbul'),
                 TextColumn::make('due')->label(__('kvkk.panel.due'))
                     ->state(fn (DataRequest $record) => $record->dueAt()->format('d.m.Y'))
                     ->color(fn (DataRequest $record) => $record->isOverdue() ? 'danger' : null),

@@ -24,6 +24,12 @@ it('lists tenants across all tenants', function () {
     livewire(ListTenants::class)->assertCanSeeTableRecords($tenants);
 });
 
+it('shows dates in Istanbul time', function () {
+    Tenant::factory()->create(['created_at' => '2027-01-04 23:30:00']); // UTC
+
+    livewire(ListTenants::class)->assertSee('05.01.2027 02:30')->assertDontSee('04.01.2027 23:30');
+});
+
 it('searches tenants by slug', function () {
     $hit = Tenant::factory()->create(['slug' => 'kadirberber']);
     $miss = Tenant::factory()->create(['slug' => 'aysediyet']);

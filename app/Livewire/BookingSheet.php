@@ -83,6 +83,10 @@ class BookingSheet extends Component
     #[Locked]
     public ?string $orderId = null;
 
+    /** The privacy notice on the host the visitor came to; updates go to /livewire/update, which knows no host. */
+    #[Locked]
+    public ?string $kvkkUrl = null;
+
     /** The package balance offered at the use_package step (Faz 4). */
     #[Locked]
     public ?int $packageId = null;
@@ -111,9 +115,10 @@ class BookingSheet extends Component
         }
     }
 
-    public function mount(string $tenantId, ?string $orderId = null): void
+    public function mount(string $tenantId, ?string $orderId = null, ?string $kvkkUrl = null): void
     {
         $this->tenantId = $tenantId;
+        $this->kvkkUrl = $kvkkUrl;
         $this->boot();
 
         $order = $orderId ? Order::query()->with('offer', 'appointment.offer', 'appointment.staffMember')->find($orderId) : null;

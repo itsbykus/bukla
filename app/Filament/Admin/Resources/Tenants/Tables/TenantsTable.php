@@ -41,7 +41,7 @@ class TenantsTable
                         'disconnected' => 'danger',
                         default => 'gray',
                     }),
-                TextColumn::make('created_at')->label(__('admin.tenants.registered_at'))->dateTime('d.m.Y H:i')->sortable(),
+                TextColumn::make('created_at')->label(__('admin.tenants.registered_at'))->dateTime('d.m.Y H:i', 'Europe/Istanbul')->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('admin.tenants.status'))->options(

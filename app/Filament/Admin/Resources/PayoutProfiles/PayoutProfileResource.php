@@ -63,7 +63,7 @@ class PayoutProfileResource extends Resource
                         PayoutProfileStatus::Draft => 'gray',
                     }),
                 TextColumn::make('rejection_reason')->label(__('payouts.admin.reason'))->wrap()->placeholder('—'),
-                TextColumn::make('registered_at')->label(__('payouts.admin.registered_at'))->dateTime('d.m.Y H:i')->placeholder('—'),
+                TextColumn::make('registered_at')->label(__('payouts.admin.registered_at'))->dateTime('d.m.Y H:i', 'Europe/Istanbul')->placeholder('—'),
             ])
             ->filters([
                 SelectFilter::make('status')->label(__('payouts.admin.status'))->options(

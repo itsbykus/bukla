@@ -144,12 +144,12 @@ Bütün API çağrıları (`get`/`post`) `ConnectionException`'ı `token()` ile 
 
 `kvkkUrl` mount'ta verilir çünkü Livewire güncellemeleri `/livewire/update`'e gider; host oradan bilinmez.
 
-- [ ] **Step 1: Failing test** `BookingSheetTest`: `it('links the privacy notice on the visitor host')` — `{slug}.{app_domain}` alt alan adında sayfa açılır; yanıtta `href="/kvkk"` var, `/{slug}/kvkk` yok.
-- [ ] **Step 2: Failing test** bir admin listesinde 23:30 UTC kaydı ertesi günün tarihiyle (`d.m.Y`, İstanbul) görünür.
-- [ ] **Step 3:** `php artisan test --filter="BookingSheetTest|AdminLogsTest"` → yeni testler FAIL.
-- [ ] **Step 4:** Uygula.
-- [ ] **Step 5:** `php artisan test --filter="BookingSheet|Admin"` → PASS.
-- [ ] **Step 6:** Commit: `fix: randevu penceresinde kvkk linki ziyaretçinin adresinde; superadmin tarihleri istanbul saatiyle`
+- [x] **Step 1: Failing test** `BookingSheetTest`: `it('links the privacy notice on the visitor host')` — `{slug}.{app_domain}` alt alan adında sayfa açılır; yanıtta `href="/kvkk"` var, `/{slug}/kvkk` yok.
+- [x] **Step 2: Failing test** bir admin listesinde 23:30 UTC kaydı ertesi günün tarihiyle (`d.m.Y`, İstanbul) görünür.
+- [x] **Step 3:** `php artisan test --filter="BookingSheetTest|AdminLogsTest"` → yeni testler FAIL.
+- [x] **Step 4:** Uygula.
+- [x] **Step 5:** `php artisan test --filter="BookingSheet|Admin"` → PASS.
+- [x] **Step 6:** Commit: `fix: randevu penceresinde kvkk linki ziyaretçinin adresinde; superadmin tarihleri istanbul saatiyle`
 
 ### Task 7: Boş kalan yapay zekâ konuşmalarını buda
 

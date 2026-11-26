@@ -50,6 +50,13 @@ it('books a free time and shows the summary', function () {
         ->and($a->starts_at->equalTo(CarbonImmutable::parse('2027-01-04 10:00', 'Europe/Istanbul')))->toBeTrue();
 });
 
+it('links the privacy notice on the visitor host', function () {
+    Livewire::test(BookingSheet::class, ['tenantId' => $this->tenant->id, 'kvkkUrl' => '/kvkk'])->call('openFor', $this->offer->id)
+        ->set('time', '10:00')->call('next')->assertSee('href="/kvkk"', false)->assertDontSee('/'.$this->tenant->slug.'/kvkk');
+
+    $this->get('http://'.$this->tenant->slug.'.'.config('bukla.app_domain').'/')->assertOk(); // the page passes its own link in
+});
+
 it('validates the name and phone', function () {
     sheet()->set('time', '10:00')->call('next')->set('name', 'Z')->set('phone', '123')->call('book')->passOtp()
         ->assertHasErrors(['name', 'phone'])->assertSet('step', 'details');

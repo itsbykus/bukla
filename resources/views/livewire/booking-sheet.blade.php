@@ -87,7 +87,7 @@
             </label>
             <p class="small m-0 text-ink-muted">
                 {{ __('booking.privacy_note', ['name' => $tenantName]) }}
-                <a href="{{ route('public.kvkk', $tenantSlug) }}" target="_blank" rel="noopener" class="text-bukla">{{ __('booking.privacy_link') }}</a>
+                <a href="{{ $kvkkUrl ?? route('public.kvkk', $tenantSlug) }}" target="_blank" rel="noopener" class="text-bukla">{{ __('booking.privacy_link') }}</a>
             </p>
             <x-bukla.button block wire:click="book" wire:loading.attr="disabled">{{ $amountNow && ! $amountNow->isZero() ? __('booking.continue') : __('booking.confirm') }}</x-bukla.button>
             @if ($isService)
