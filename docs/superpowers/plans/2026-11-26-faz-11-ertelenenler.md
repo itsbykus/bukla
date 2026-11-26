@@ -167,10 +167,10 @@ Bütün API çağrıları (`get`/`post`) `ConnectionException`'ı `token()` ile 
 
 ### Task 8: Faz kapısı
 
-- [ ] `php artisan test` → hepsi geçiyor (sayı kullanıcıya söylenir).
-- [ ] `vendor/bin/pint --test` → temiz.
-- [ ] `composer audit` → uyarı yok.
-- [ ] Bu plandaki bütün kutular `[x]`.
-- [ ] PROGRESS.md: Faz 11 satırı "tamamlandı"; kapanan maddeler "Notlar"dan silinir (kapsam dışı bölümündeki zaten kapanmış iki madde dahil); yol haritası tablosuna Faz 11 satırı.
-- [ ] `git tag faz-11-tamam`, push (etiketle).
-- [ ] Kullanıcıya özet ve **DUR**.
+- [x] `php artisan test` → hepsi geçiyor (sayı kullanıcıya söylenir).
+- [x] `vendor/bin/pint --test` → temiz.
+- [x] `composer audit` → uyarı yok.
+- [x] Bu plandaki bütün kutular `[x]`.
+- [x] PROGRESS.md: Faz 11 satırı "tamamlandı"; kapanan maddeler "Notlar"dan silinir (kapsam dışı bölümündeki zaten kapanmış iki madde dahil); yol haritası tablosuna Faz 11 satırı.
+- [x] `git tag faz-11-tamam`, push (etiketle).
+- [x] Kullanıcıya özet ve **DUR**.
