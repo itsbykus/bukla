@@ -6,7 +6,6 @@
   "compatibility_date": "2026-12-23",
   "assets": {
     "directory": "./dist",
-    "binding": "ASSETS",
     "run_worker_first": ["/api/*"],
     "not_found_handling": "404-page"
   },
@@ -19,6 +18,8 @@
     }
   ],
   "routes": [{ "pattern": "getbukla.com", "custom_domain": true }],
+  // "Boşta mı" checks: 60 a minute per visitor (IPv4 or IPv6 /64).
+  "ratelimits": [{ "name": "CHECK_LIMITER", "namespace_id": "4801", "simple": { "limit": 60, "period": 60 } }],
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
     // Turnstile widget "getbukla.com" (local dev: .dev.vars uses the always-pass test secret, which accepts any key)

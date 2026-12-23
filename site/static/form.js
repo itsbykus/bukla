@@ -22,6 +22,7 @@
     sinir: "Bugün bu cihazdan yeterince adres ayrıldı. Yarın yeniden dene.",
     alinmis: "Bu adres az önce alındı, başka bir ad seç.",
     bozuk_istek: "Bir şeyler eksik kaldı. Sayfayı yenileyip yeniden dene.",
+    hazir_degil: "Adres ayırma şu an çalışmıyor. Biraz sonra yeniden dene.",
   };
   const say = (text, kind) => {
     hint.textContent = text;
@@ -33,13 +34,17 @@
   name.addEventListener("input", () => {
     clearTimeout(timer);
     const value = name.value.trim().toLowerCase();
-    if (!value) return say(defaultHint);
+    if (!value) {
+      asked = "";
+      return say(defaultHint);
+    }
+    asked = value;
     timer = setTimeout(async () => {
-      asked = value;
       try {
         const res = await (await fetch(`/api/adres/${encodeURIComponent(value)}`)).json();
         if (asked !== value) return;
-        if (res.durum === "uygun") say(`${value}.bukla.app boşta.`, "ok");
+        if (res.hata === "sinir") say("Çok hızlı denedin. Biraz bekleyip yeniden yaz.", "bad");
+        else if (res.durum === "uygun") say(`${value}.bukla.app boşta.`, "ok");
         else if (res.durum === "alinmis") say(`${value}.bukla.app alınmış, başka bir ad seç.`, "bad");
         else say(reasons[res.neden] ?? reasons.bicim, "bad");
       } catch {

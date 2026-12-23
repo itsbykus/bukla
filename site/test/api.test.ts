@@ -1,6 +1,8 @@
 import { createScheduledController } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import consent from "../src/consent.json";
+import { reserve as reserveWith } from "../src/api";
 import site from "../src/index";
 
 const worker = exports.default;
@@ -42,14 +44,34 @@ describe("GET /api/adres/:ad", () => {
   });
 });
 
+describe("GET /api/adres limit", () => {
+  it("answers 429 after 60 checks a minute from one visitor", async () => {
+    const ask = (ip: string) => worker.fetch(new Request("https://getbukla.com/api/adres/kadirberber", { headers: { "CF-Connecting-IP": ip } }));
+    for (let i = 0; i < 60; i++) expect((await ask("192.0.2.10")).status).toBe(200);
+    const res = await ask("192.0.2.10");
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ hata: "sinir" });
+    expect((await ask("192.0.2.11")).status).toBe(200);
+  });
+});
+
 describe("POST /api/bekleme", () => {
+  it("says the service is not ready instead of refusing everyone when a secret is missing", async () => {
+    const request = new Request("https://getbukla.com/api/bekleme", { method: "POST", body: JSON.stringify(form()) });
+    for (const missing of ["TURNSTILE_SECRET", "RATE_SALT"] as const) {
+      const res = await reserveWith(request.clone(), { ...env, [missing]: "" });
+      expect(res.status).toBe(503);
+      expect(await res.json()).toEqual({ hata: "hazir_degil" });
+    }
+  });
+
   it("reserves a free name at once and keeps only email, name and consent", async () => {
     const res = await reserve(form({ ad: " KadirBerber " }));
 
     expect(res.status).toBe(201);
     expect(await res.json()).toEqual({ ad: "kadirberber", adres: "kadirberber.bukla.app" });
     const row = await env.DB.prepare("SELECT * FROM reservations").first<Record<string, unknown>>();
-    expect(row).toMatchObject({ slug: "kadirberber", email: "kadir@example.com", consent_version: "2026-12-23" });
+    expect(row).toMatchObject({ slug: "kadirberber", email: "kadir@example.com", consent_version: consent.version });
     expect(Object.keys(row!).sort()).toEqual(["consent_version", "consented_at", "created_at", "email", "id", "slug"]);
   });
 

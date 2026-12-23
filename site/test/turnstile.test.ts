@@ -12,6 +12,8 @@ describe("verifyTurnstile", () => {
     expect(String(url)).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
     const body = init?.body as FormData;
     expect([body.get("secret"), body.get("response"), body.get("remoteip")]).toEqual(["sec", "tok", "203.0.113.5"]);
+    // A hung siteverify must not hold the visitor's request open.
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it("says no on success: false, a network error or a broken answer", async () => {

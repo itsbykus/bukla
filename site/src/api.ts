@@ -1,9 +1,10 @@
+import consent from "./consent.json";
 import { claimSlot, releaseSlot } from "./limit";
 import { checkSlug } from "./slug";
 import { verifyTurnstile } from "./turnstile";
 
-/** The notice version the visitor agreed to (site/pages/aydinlatma.html). */
-export const CONSENT_VERSION = "2026-12-23";
+/** The notice version the visitor agreed to; build.mjs writes the same value into the notice page. */
+export const CONSENT_VERSION = consent.version;
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -26,6 +27,8 @@ function isForm(body: unknown): body is Form {
 }
 
 export async function reserve(request: Request, env: Env, now = new Date()): Promise<Response> {
+  // Without these every visitor would be refused as a robot, or hashed with a guessable salt.
+  if (!env.TURNSTILE_SECRET || !env.RATE_SALT) return json({ hata: "hazir_degil" }, 503);
   const body: unknown = await request.json().catch(() => null);
   if (!isForm(body)) return json({ hata: "bozuk_istek" }, 400);
 

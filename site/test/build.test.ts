@@ -23,7 +23,23 @@ function allFiles(dir: string): string[] {
   });
 }
 
+const repo = path.join(import.meta.dirname, "..", "..");
+const consent = JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "src", "consent.json"), "utf8"));
+
 describe("built site", () => {
+  it("takes the notice version and the theme colour from their single sources", () => {
+    expect(read("aydinlatma/index.html")).toContain(`Sürüm: ${consent.version}`);
+    const bukla = readFileSync(path.join(repo, "docs/brand/tokens.css"), "utf8").match(/--bukla:\s*(#[0-9a-fA-F]+);/)![1];
+    expect(read("index.html")).toContain(`<meta name="theme-color" content="${bukla}">`);
+    expect(readFileSync(path.join(import.meta.dirname, "..", "pages", "_layout.html"), "utf8")).not.toMatch(/#[0-9a-fA-F]{6}/);
+  });
+
+  it("never shows a stale address check after the field changes", () => {
+    const js = read("assets/form.js");
+    expect(js).toMatch(/if \(!value\) \{\s*asked = "";/);
+    expect(js).toMatch(/asked = value;\s*timer = setTimeout/);
+  });
+
   it.each(pages)("%s has the shared frame", (page) => {
     const html = read(page);
     expect(html).toContain('<html lang="tr">');
@@ -59,7 +75,7 @@ describe("built site", () => {
 
   it("names the data controller and the transfer abroad", () => {
     const html = read("aydinlatma/index.html");
-    for (const text of ["Mithat Kuş", "0537 568 86 89", "destek@bykus.tr", "Cloudflare", "2026-12-23"]) expect(html).toContain(text);
+    for (const text of ["Mithat Kuş", "0537 568 86 89", "destek@bykus.tr", "Cloudflare"]) expect(html).toContain(text);
   });
 
   it("serves its own fonts, no emoji, no raw colours in its own css", () => {

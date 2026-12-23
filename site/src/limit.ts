@@ -5,7 +5,8 @@ export const today = (now: Date): string => now.toISOString().slice(0, 10);
 
 /** One visitor: an IPv4 address, or an IPv6 /64 (one home or phone gets a whole /64). */
 export function visitorKey(ip: string): string {
-  if (!ip.includes(":")) return ip;
+  // IPv4, or IPv4 inside an IPv4-mapped IPv6 address (::ffff:a.b.c.d).
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1);
   const [head, tail = ""] = ip.toLowerCase().split("::");
   const left = head ? head.split(":") : [];
   const right = ip.includes("::") && tail ? tail.split(":") : [];

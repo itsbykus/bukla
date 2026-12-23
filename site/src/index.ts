@@ -1,5 +1,5 @@
 import { checkName, reserve } from "./api";
-import { dropOldCounts } from "./limit";
+import { dropOldCounts, visitorKey } from "./limit";
 
 // Static pages are served from dist/ before this runs; only /api/* reaches the Worker (run_worker_first).
 export default {
@@ -8,6 +8,8 @@ export default {
     const name = url.pathname.match(/^\/api\/adres\/([^/]+)$/);
 
     if (request.method === "GET" && name) {
+      const { success } = await env.CHECK_LIMITER.limit({ key: visitorKey(request.headers.get("CF-Connecting-IP") ?? "") });
+      if (!success) return Response.json({ hata: "sinir" }, { status: 429 });
       let raw: string;
       try {
         raw = decodeURIComponent(name[1]);

@@ -10,7 +10,14 @@ const pages = path.join(site, "pages");
 
 // wrangler.jsonc: only whole-line // comments are used there.
 const wrangler = JSON.parse(readFileSync(path.join(site, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, ""));
-const values = { turnstile: wrangler.vars.TURNSTILE_SITE_KEY, yil: String(new Date().getFullYear()) };
+const tokens = readFileSync(path.join(repo, "docs/brand/tokens.css"), "utf8");
+const values = {
+  turnstile: wrangler.vars.TURNSTILE_SITE_KEY,
+  // The notice version the API stores with each consent (src/consent.json).
+  onay_surumu: JSON.parse(readFileSync(path.join(site, "src/consent.json"), "utf8")).version,
+  // <meta name="theme-color"> cannot use var(--bukla): copy the light-theme value.
+  tema: tokens.match(/--bukla:\s*(#[0-9a-fA-F]+);/)[1],
+};
 
 rmSync(dist, { recursive: true, force: true });
 mkdirSync(path.join(dist, "assets"), { recursive: true });

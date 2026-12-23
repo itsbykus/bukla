@@ -8,7 +8,8 @@ export async function verifyTurnstile(token: string, secret: string, ip: string 
   if (ip) body.set("remoteip", ip);
 
   try {
-    const answer = await (await fetch(SITEVERIFY, { method: "POST", body })).json<{ success?: unknown }>();
+    // A hung siteverify must not hold the visitor's request open: the timeout lands in the catch.
+    const answer = await (await fetch(SITEVERIFY, { method: "POST", body, signal: AbortSignal.timeout(5000) })).json<{ success?: unknown }>();
     return answer.success === true;
   } catch {
     return false;
