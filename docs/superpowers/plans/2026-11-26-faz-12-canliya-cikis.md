@@ -66,7 +66,7 @@ Her görev yalnızca kendi ön koşulu tamamsa başlar. Ön koşulu eksik görev
 
 - [ ] **Step 1:** İki kod değişikliği yapılır. Push edilir, CI'da imaj ve yedek denemesi yeşil.
 - [ ] **Step 2 (onay):** Hetzner: iki Cloud sunucu (`bukla-app`, `bukla-db`, en az 4 GB, aynı özel ağ, DE/FI), Storage Box, Object Storage (`bukla-digital`, `bukla-db-backup`) ve S3 anahtarı açılır. Kimin açacağı (kullanıcı ya da Claude `HCLOUD_TOKEN` ile) adım başında sorulur.
-- [ ] **Step 3:** Coolify kurulur ya da var olana bağlanır (Task 0 kararı). Proxy Caddy, `bukla-db` uzak sunucu, GitHub App yalnızca `ornek-hesap/Bukla`.
+- [ ] **Step 3:** Coolify kurulur ya da var olana bağlanır (Task 0 kararı). Proxy Caddy, `bukla-db` uzak sunucu, GitHub App yalnızca `itsbykus/bukla`.
 - [ ] **Step 4:** KURULUM §2: Storage Box SSH anahtarı, `known_hosts`, izinler (999, 600), veritabanı kaynağı ve ortam değişkenleri. Yedek şifreleri ikinci bir güvenli yerde de saklanır (kullanıcı onaylar).
 - [ ] **Step 5:** `docker exec -u postgres <db> bukla-backup`. Beklenen: `pgbackrest info`'da **iki repoda da** `full backup`.
 - [ ] **Step 6:** Zamanlanmış görevler (03:00 yedek, ayın 1'i ve 15'i geri yükleme denemesi) ve "Scheduled task failed" e-postası kurulur.

@@ -24,7 +24,7 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
 1. `bukla-app` sunucusuna Coolify kurulur (resmî tek satırlık kurulum betiği).
 2. Coolify'da proxy olarak **Caddy** seçilir. Esnafların kendi alan adlarına ihtiyaç anında sertifika almak için Caddy gerekir.
 3. `bukla-db` sunucusu Coolify'a "uzak sunucu" olarak eklenir (SSH anahtarıyla).
-4. Coolify'a GitHub bağlantısı eklenir (GitHub App, yalnızca `ornek-hesap/Bukla` deposu).
+4. Coolify'a GitHub bağlantısı eklenir (GitHub App, yalnızca `itsbykus/bukla` deposu).
 
 ## 2. Veritabanı (`bukla-db`)
 
@@ -32,7 +32,7 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
    `ssh-keyscan -p 23 <kullanıcı>.your-storagebox.de > /root/.ssh/pgbackrest/known_hosts`
    Klasördeki dosyaların sahibi 999 (konteynerdeki `postgres` kullanıcısı), izinleri 600 olur.
 2. Coolify'da yeni kaynak açılır:
-   - Tür: Docker Compose. Depo `ornek-hesap/Bukla`, dal `main`. Compose yolu `/deploy/db/compose.yml`. Sunucu `bukla-db`.
+   - Tür: Docker Compose. Depo `itsbykus/bukla`, dal `main`. Compose yolu `/deploy/db/compose.yml`. Sunucu `bukla-db`.
 3. Ortam değişkenleri girilir:
    - `DB_PRIVATE_IP`: `bukla-db`'nin özel ağ adresi. Port yalnızca bu adrese açılır, boşsa Compose başlamaz.
    - `POSTGRES_PASSWORD`, `APP_DB_PASSWORD`: iki ayrı uzun rastgele parola.
@@ -52,7 +52,7 @@ WAL arşivi sürekli çalışır (`archive_command`, en geç 60 saniyede bir: `a
 ## 3. Uygulama (`bukla-app`)
 
 1. Coolify'da yeni kaynak açılır:
-   - Tür: Docker Compose. Depo `ornek-hesap/Bukla`, dal `main`. Compose yolu `/deploy/app/compose.yml`. Sunucu `bukla-app`.
+   - Tür: Docker Compose. Depo `itsbykus/bukla`, dal `main`. Compose yolu `/deploy/app/compose.yml`. Sunucu `bukla-app`.
    - Otomatik deploy kapalı olur, deploy'u GitHub Actions tetikler (bölüm 7).
 2. Ortam değişkenleri girilir. Tam liste `deploy/app/compose.yml`'de. Sabit değerler (sürücüler, `SESSION_DOMAIN` boş, `DIGITAL_DISK=s3`) dosyada yazılı; girilecek olanlar:
    - `APP_KEY`: `php artisan key:generate --show` çıktısı, bir kez üretilir ve hiç değişmez. Değişirse şifreli alanlar (danışan notları, ödeme anahtarları) okunamaz.
