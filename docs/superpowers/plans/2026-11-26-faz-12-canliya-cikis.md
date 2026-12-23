@@ -200,7 +200,7 @@ Tanıtım sitesi: `site/`, tasarım `docs/superpowers/specs/2026-12-23-getbukla-
 - [ ] **Step 1:** Uygulamaya `slug_reservations` tablosu (slug benzersiz, email, reserved_at, notified_at, expires_at) ve onu dolduran içe aktarma komutu (`bukla:import-reservations <dosya>`); kayıt formu ayrılmış bir adı yalnızca aynı e-postayla kayıt olana verir (`SlugGenerator::isAvailable` ve `RegisterTenant`). Testlerle.
 - [ ] **Step 2:** `cd site && npx wrangler d1 export getbukla --remote --table reservations --output reservations.sql` (dosya git dışı, iş bitince silinir); içe aktarılır.
 - [ ] **Step 3:** Açılış e-postası herkese uygulamanın e-posta ayarıyla gider; `expires_at` = gönderim + 14 gün. Süresi dolan ayırmalar zamanlanmış görevle silinir.
-- [ ] **Step 4:** Bekleme listesi formu kapatılır (site metni "Bukla açıldı" + kayıt linki); `bukla.app` → `getbukla.com` yönlendirme kuralı silinir; D1 kayıtları aktarım doğrulanınca silinir (aydınlatma metnindeki saklama süresi).
+- [ ] **Step 4:** Bekleme listesi formu kapatılır (site metni "Bukla açıldı" + kayıt linki); `bukla.app` → `getbukla.com` yönlendirme kuralı ve geçici `AAAA 100::` kayıtları (`bukla.app`, `www.bukla.app`) silinir; D1 kayıtları aktarım doğrulanınca silinir (aydınlatma metnindeki saklama süresi).
 - [ ] **Step 5:** Sitedeki aydınlatma metni ve veri sorumlusu bilgileri şirket bilgileriyle güncellenir.
 
 ### Task 11: Açılış

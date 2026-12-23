@@ -14,14 +14,14 @@
     {
       "binding": "DB",
       "database_name": "getbukla",
-      // Task 5: real id from `wrangler d1 create getbukla`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "8bd398ae-eb01-4b2a-b122-969f142ad268",
       "migrations_dir": "migrations"
     }
   ],
+  "routes": [{ "pattern": "getbukla.com", "custom_domain": true }],
   "triggers": { "crons": ["17 3 * * *"] },
   "vars": {
-    // Turnstile's always-pass test key until Task 5
-    "TURNSTILE_SITE_KEY": "1x00000000000000000000AA"
+    // Turnstile widget "getbukla.com" (local dev: .dev.vars uses the always-pass test secret, which accepts any key)
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG978trs0Wsukco4"
   }
 }
