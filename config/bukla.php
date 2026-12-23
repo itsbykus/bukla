@@ -7,7 +7,7 @@
 return [
     'name' => env('BUKLA_NAME', 'Bukla'),
 
-    // Where tenant pages live: {app_domain}/{slug} and {slug}.{app_domain}.
+    // Where tenant pages live: {slug}.{app_domain} (the old {app_domain}/{slug} form redirects there).
     'app_domain' => env('BUKLA_APP_DOMAIN', 'bukla.app'),
 
     // Own domains (Faz 7): esnaf points a CNAME here; only these IPs may ask whether a certificate may be issued.

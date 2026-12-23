@@ -13,7 +13,7 @@
 - **"Kaldığın yerden devam et":** PROGRESS.md → aktif plan dosyası → `git status` + `git log -3` → yarım değişiklik varsa incele ve testleri çalıştır → ilk `[ ]` adımdan devam et.
 - Biten her adımın kutusunu `[x]` yap. Biten her görevden sonra yerel commit at ve PROGRESS.md'yi güncelle.
 - **GitHub:** Depo `https://github.com/itsbykus/bukla` (herkese açık, MIT; son sürüm `v1.2.0`). Biten her görevin commit'i `main`'e push edilir → GitHub Actions (testler, imaj, yedek denemesi) → depoda `COOLIFY_WEBHOOK_URL` tanımlıysa Coolify deploy. Kurulum: `docs/deploy/KURULUM.md`.
-- n8n, Supabase, Cloudflare kullanılmaz.
+- n8n ve Supabase kullanılmaz. Cloudflare yalnızca DNS, alan adları (Cloudflare Registrar) ve tanıtım sitesi `getbukla.com` (Workers + D1, `site/`) için; uygulama Hetzner'de (kullanıcı kararı 2026-12-23).
 - Gizli değerler: `~/.secrets/anahtarlar.env` okunmaz. Gerekenler komutla `.env`'ye kopyalanır. `.env` git dışında kalır, adlar `.env.example`'da tutulur.
 - Kullanıcıyla Türkçe konuş.
 

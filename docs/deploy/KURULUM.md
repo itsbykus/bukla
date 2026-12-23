@@ -6,7 +6,7 @@ Gizli değerler `~/.secrets/anahtarlar.env` dosyasından gelir. Hiçbiri bu rehb
 
 ## 0. Hazırlık (hesaplar)
 
-- Alan adları: `bukla.app` (uygulama ve esnaf alt alan adları) ve `getbukla.com` (tanıtım). Cloudflare kullanılmaz.
+- Alan adları: `bukla.app` (uygulama ve esnaf alt alan adları) ve `getbukla.com` (tanıtım). İkisi de Cloudflare Registrar'da; DNS Cloudflare'de kalır. Uygulama trafiği Cloudflare proxy'sinden geçmez (kayıtlar "DNS only"); tanıtım sitesi Cloudflare Workers'ta.
 - Google Workspace: `bukla.app` için kurumsal e-posta. Gönderim adresi için bir uygulama parolası alınır (2 adımlı doğrulama açık olmalı).
 - Hetzner:
   - İki Cloud sunucu, aynı özel ağda (Network). Konum Almanya ya da Finlandiya; aydınlatma metinleri bunu söylüyor.
