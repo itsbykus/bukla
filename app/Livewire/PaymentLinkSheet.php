@@ -28,10 +28,13 @@ class PaymentLinkSheet extends Component
     public int $customerId;
 
     /** consent | pay | unavailable */
+    #[Locked]
     public string $step = 'consent';
 
     public bool $consent = false;
 
+    /** The provider's form markup, rendered unescaped: locked so the browser can never set it. */
+    #[Locked]
     public ?string $checkoutHtml = null;
 
     public ?string $error = null;

@@ -2,21 +2,8 @@
 
 use App\Models\Offer;
 use App\Models\Tenant;
-use App\Models\TenantProfile;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
-
-function publicTenant(array $attributes = [], int $offers = 0): Tenant
-{
-    [$tenant] = bookingFixture($attributes + ['name' => 'Kadir Berber', 'slug' => 'kadirberber']);
-    app(CurrentTenant::class)->run($tenant, function () use ($offers) {
-        Offer::query()->delete();
-        Offer::factory()->count($offers)->create();
-        TenantProfile::create(['headline' => 'Moda, Kadıköy', 'bio' => 'Usta eller, sakin salon.']);
-    });
-
-    return $tenant;
-}
 
 it('opens the Bio view by default with the tenant name', function () {
     publicTenant();

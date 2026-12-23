@@ -115,3 +115,19 @@ it('is placed on the public page and opened from the offer cards', function () {
         ->assertSeeLivewire(BookingSheet::class)
         ->assertSee("\$dispatch('open-booking', { offerId: {$this->offer->id} })", false);
 });
+
+it('drops a date, time or place the browser made up instead of failing', function () {
+    sheet()->set('date', 'yarın')->assertSet('date', null)->assertSet('time', null)
+        ->set('date', '2027-02-31')->assertSet('date', null)
+        ->set('date', '2027-01-04')->set('time', '25:99')->assertSet('time', null)
+        ->set('location', 'uzay')->assertSet('location', 'in_person')
+        ->assertOk();
+});
+
+it('books nothing when book is called without a time', function () {
+    sheet()->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
+        ->assertSet('step', 'pick')->assertSee(__('booking.errors.pick_time'));
+
+    app(CurrentTenant::class)->set($this->tenant);
+    expect(Appointment::count())->toBe(0);
+});

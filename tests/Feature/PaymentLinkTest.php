@@ -17,6 +17,7 @@ use Filament\Facades\Filament;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Mail;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
 use function Pest\Livewire\livewire;
@@ -145,3 +146,14 @@ function staffWithCustomer(Tenant $tenant, Customer $customer): array
 
     return [$user];
 }
+
+it('never lets the browser set the payment form markup or the step', function (string $property, string $value) {
+    [$tenant, , $customer, $package] = linkFixture();
+    app(CurrentTenant::class)->clear();
+
+    Livewire::test(PaymentLinkSheet::class, ['tenantId' => $tenant->id, 'offerId' => $package->id, 'customerId' => $customer->id])
+        ->set($property, $value);
+})->with([
+    'markup' => ['checkoutHtml', '<script>alert(1)</script>'],
+    'step' => ['step', 'pay'],
+])->throws(CannotUpdateLockedPropertyException::class);

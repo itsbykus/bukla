@@ -1,10 +1,62 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+    <img src=".github/readme/banner-light.svg" alt="Bukla: Linkini paylaş, gerisi Bukla'da." width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/itsbykus/bukla/actions/workflows/ci.yml"><img src="https://github.com/itsbykus/bukla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-0e5a4b" alt="Lisans: MIT"></a>
+  <img src="https://img.shields.io/badge/PHP-8.4-0e5a4b" alt="PHP 8.4">
+  <img src="https://img.shields.io/badge/Laravel-13-0e5a4b" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/Filament-5-0e5a4b" alt="Filament 5">
+  <img src="https://img.shields.io/badge/PostgreSQL-17%20%2B%20RLS-0e5a4b" alt="PostgreSQL 17 ve RLS">
+</p>
+
+<p align="center">
+  <a href="#neler-var">Neler var</a> ·
+  <a href="#nasıl-çalışır">Nasıl çalışır</a> ·
+  <a href="#yerelde-çalıştırma">Yerelde çalıştırma</a> ·
+  <a href="#canlıya-alma">Canlıya alma</a> ·
+  <a href="#belgeler">Belgeler</a>
+</p>
+
 # Bukla
 
-Hizmet satan herkes için tek link. Kuaför, berber, diyetisyen, psikolog, koç ya da freelancer kendi sayfasını açar; randevu verir, kapora ya da tam ödeme alır, paket, üyelik ve dijital ürün satar. Müşteri hesap açmadan randevu alır ve öder.
+**Hizmet satan herkes için tek link.** Kuaför, berber, diyetisyen, psikolog, koç ya da freelancer kendi sayfasını açar; randevu verir, kapora ya da tam ödeme alır, paket, üyelik ve dijital ürün satar. Müşteri hesap açmadan randevu alır ve öder.
 
 Bukla çok kiracılı (multi-tenant) bir Laravel uygulamasıdır. Kendi sunucunda çalıştırabilir, değiştirebilir ve kendi ürününe temel yapabilirsin. Lisans: [MIT](LICENSE).
 
+> [!IMPORTANT]
 > **Durum:** Kod tamam, testler geçiyor, ama henüz canlıda çalışmadı. Ödeme, WhatsApp, Google Takvim ve Paraşüt bağlantıları testlerde sahte istemcilerle ve sağlayıcıların deneme ortamlarında yazıldı. Gerçek hesaplarla doğrulanmadı. Yasal metinler (`resources/views/legal/`) taslaktır ve avukat onayından geçmedi. Kendi işinde kullanmadan önce bunları kendin kontrol et.
+
+## Bir bakışta
+
+| | |
+|---|---|
+| **Esnaf için** | Tek link, kendi alan adı, panelden randevu, kazanç ve muhasebe özeti |
+| **Müşteri için** | Hesap yok: saat seç, telefonu doğrula, öde, WhatsApp'tan onay al |
+| **Ödeme** | iyzico pazaryeri, PayTR ya da esnafın kendi iyzico hesabı; Paraşüt ile e-arşiv |
+| **Veri** | Kiracı ayrımı hem uygulamada hem PostgreSQL RLS ile; hassas alanlar şifreli |
+| **Dil** | Türkçe ve İngilizce arayüz |
+
+## Nasıl çalışır
+
+```mermaid
+flowchart LR
+    M([Müşteri]) -->|linke tıklar| S[Esnaf sayfası]
+    S --> Saat[Uygun saati seçer]
+    Saat --> OTP[Telefonu doğrular]
+    OTP --> Odeme{Ödeme var mı?}
+    Odeme -->|evet| Pay[iyzico / PayTR]
+    Odeme -->|hayır| R[Randevu kesinleşir]
+    Pay --> R
+    R --> WA[WhatsApp onayı ve hatırlatma]
+    R --> Panel[Esnaf paneli ve Web Push]
+    R --> Takvim[Google Takvim]
+    Pay --> Fatura[Paraşüt e-arşiv]
+```
 
 ## Neler var
 

@@ -11,7 +11,7 @@
 - **Sıradaki adım:** Kullanıcı şirket kurulduğunu ve ön koşulları söyleyince Faz 12 Task 0. Ön koşul tablosu planda; her görev kendi ön koşulu tamamsa başlar.
 - **Son commit:** `git log -1` (faz-11-tamam)
 - **Uygulama yöntemi:** Native; ledger'lar silindi, kararlar aşağıda "Notlar"da
-- **Depo:** https://github.com/ornek-hesap/Bukla (özel). Her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
+- **Depo:** https://github.com/itsbykus/bukla (herkese açık, MIT; eski özel depo https://github.com/ornek-hesap/Bukla). Her commit `main`e push edilir; GitHub Actions testleri, imajı ve yedek denemesini çalıştırır. Deploy, depoda `COOLIFY_WEBHOOK_URL` değişkeni ve `COOLIFY_TOKEN` sırrı tanımlanınca kendiliğinden açılır.
 
 ## Fazlar
 
@@ -85,3 +85,5 @@
 - Faz 11 (2026-11-26): ertelenen küçük işler kapandı: `league/csv` güvenlik güncellemesi; erteleme kendi saatiyle çakışan saati kabul eder (aynı saate "erteleme" reddedilir); asistan aynı WABA'daki başka numaraya yanıt vermez; Paraşüt ağ hatası 500 vermez ve tekrar denenir, boş id hata sayılır (tekrar denenmez); iade edilmiş siparişte "Kesilemedi" yerine "Kesilmedi"; kendi alan adında KVKK linki doğru adres; superadmin tarihleri İstanbul saatiyle; mesajı kalmayan yapay zekâ konuşmaları budanır. Zil bildirimlerinin işletmeye göre süzülmesi zaten yapılmıştı.
 - Faz 11 kararları: Google etkinliğinin personel değişince taşınması yapılmadı — kodda randevunun personelini değiştiren yol yok; personel taşıma özelliği eklenirse onunla birlikte yapılır. Superadmin saat dilimi sütun başına verildi (global ayar değil).
 - Faz 11 ertelenen küçükler: tamamen iade edilmiş siparişte fatura `pending`/`issuing` iken kısa süre "Kesilmedi" görünür (eşleme yalnızca `failed`'e uygulanmalı); randevu penceresindeki KVKK linki testi sayfanın `:kvkk-url` geçirdiğini doğrulamıyor.
+- Güvenlik incelemesi ve v1.1.0 (2026-12-23): ödeme penceresinde sağlayıcı formu ve adım `#[Locked]`; randevu penceresi bozuk tarih/saat/şube değerini temizler (500 yerine doğrulama); teklif, ekip ve sayfa ayarları yalnızca işletme sahibine açık (personel değiştirebiliyordu). Bağımlılıklar güncellendi (`composer audit` 92 açıktan 1'e indi). README yenilendi (banner `.github/readme/`).
+- Güvenlik incelemesi açık notlar: `openspout` 4.x'te okuyucu DoS açığı (PKSA-fzw3-cjhk-3239) yamasız; Filament ^4 bağlıyor, uygulama yalnızca yazıcıyı kullanıyor (erişilemez), Filament openspout 5'e geçince güncelle. Doğrulanmamış alan adı benzersiz olduğu için başkasının alan adı işgal edilebilir; doğrulanmış alan adı bir daha denetlenmiyor; `PaymentLinkSheet::pay` hız sınırı yok; personel başka personele randevu açabiliyor; `.env.example`'da iyzico webhook imzası kapalı (compose'da açık).

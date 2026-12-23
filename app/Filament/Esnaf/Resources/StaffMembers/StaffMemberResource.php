@@ -9,6 +9,7 @@ use App\Filament\Esnaf\Resources\StaffMembers\RelationManagers\TimeOffsRelationM
 use App\Filament\Esnaf\Resources\StaffMembers\Schemas\StaffMemberForm;
 use App\Filament\Esnaf\Resources\StaffMembers\Tables\StaffMembersTable;
 use App\Models\StaffMember;
+use App\Panel\Visibility;
 use App\Support\Terminology;
 use BackedEnum;
 use Filament\Facades\Filament;
@@ -24,6 +25,12 @@ class StaffMemberResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 
     protected static ?int $navigationSort = 30;
+
+    /** Owner only (spec §5, Visibility): staff see their own appointments and customers, not the team list. */
+    public static function canAccess(): bool
+    {
+        return Visibility::isOwner();
+    }
 
     /** "Usta / Uzman / Ekip üyesi" depending on the tenant's profession. */
     public static function getModelLabel(): string

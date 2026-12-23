@@ -8,6 +8,7 @@ use App\Filament\Esnaf\Resources\Offers\Pages\ListOffers;
 use App\Filament\Esnaf\Resources\Offers\Schemas\OfferForm;
 use App\Filament\Esnaf\Resources\Offers\Tables\OffersTable;
 use App\Models\Offer;
+use App\Panel\Visibility;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -22,6 +23,12 @@ class OfferResource extends Resource
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 
     protected static ?int $navigationSort = 20;
+
+    /** Owner only (spec §5, Visibility): staff see their own appointments and customers, not prices and products. */
+    public static function canAccess(): bool
+    {
+        return Visibility::isOwner();
+    }
 
     public static function getModelLabel(): string
     {

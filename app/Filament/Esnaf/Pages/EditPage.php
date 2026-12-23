@@ -6,6 +6,7 @@ use App\Filament\Pages\EditProfile;
 use App\Models\Tenant;
 use App\Models\TenantProfile;
 use App\Models\WhatsAppConnection;
+use App\Panel\Visibility;
 use App\Support\BrandTokens;
 use App\Support\PhoneNumber;
 use App\WhatsApp\SyncTemplatesJob;
@@ -38,6 +39,12 @@ class EditPage extends Page
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaintBrush;
 
     protected static ?int $navigationSort = 5;
+
+    /** Owner only (spec §5, Visibility): staff see their own appointments and customers, not the public page or booking rules. */
+    public static function canAccess(): bool
+    {
+        return Visibility::isOwner();
+    }
 
     /** @var array<string, mixed> */
     public ?array $data = [];

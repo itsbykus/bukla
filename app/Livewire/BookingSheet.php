@@ -181,9 +181,28 @@ class BookingSheet extends Component
         $this->open = false;
     }
 
+    /** The browser sets date, time and location: anything but a real value is dropped, so parsing never breaks. */
     public function updatedDate(): void
     {
         $this->time = null;
+        $day = $this->date === null ? null : \DateTimeImmutable::createFromFormat('!Y-m-d', $this->date);
+        if ($this->date !== null && ($day === false || $day->format('Y-m-d') !== $this->date)) {
+            $this->date = null;
+        }
+    }
+
+    public function updatedTime(): void
+    {
+        if ($this->time !== null && preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $this->time) !== 1) {
+            $this->time = null;
+        }
+    }
+
+    public function updatedLocation(): void
+    {
+        if (LocationMode::tryFrom($this->location) === null) {
+            $this->location = LocationMode::InPerson->value;
+        }
     }
 
     public function updatedStaffId(): void
@@ -443,6 +462,12 @@ class BookingSheet extends Component
         if ($offer === null || ($this->staffId && $staff === null)) {
             $this->staffId = null;
             $this->failBack(__('booking.errors.unavailable'));
+
+            return null;
+        }
+        // A public action can be called without passing next(): no time picked, nothing to book.
+        if (! $this->date || ! $this->time) {
+            $this->failBack(__('booking.errors.pick_time'));
 
             return null;
         }

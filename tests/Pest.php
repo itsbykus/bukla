@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\PayoutProfile;
 use App\Models\StaffMember;
 use App\Models\Tenant;
+use App\Models\TenantProfile;
 use App\Models\User;
 use App\Models\WorkingHour;
 use App\Payments\Checkout\CompleteCheckout;
@@ -180,4 +181,17 @@ function ownedPackage(array $fx, string $phone = '+905321234567', array $attribu
             'customer_id' => $customer->id, 'offer_id' => $package->id, 'order_id' => $order->id,
         ]);
     });
+}
+
+/** A public page tenant ("Kadir Berber", slug kadirberber) with a profile and $offers offers. Shared by the page and legal tests. */
+function publicTenant(array $attributes = [], int $offers = 0): Tenant
+{
+    [$tenant] = bookingFixture($attributes + ['name' => 'Kadir Berber', 'slug' => 'kadirberber']);
+    app(CurrentTenant::class)->run($tenant, function () use ($offers) {
+        Offer::query()->delete();
+        Offer::factory()->count($offers)->create();
+        TenantProfile::create(['headline' => 'Moda, Kadıköy', 'bio' => 'Usta eller, sakin salon.']);
+    });
+
+    return $tenant;
 }
