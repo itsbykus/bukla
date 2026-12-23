@@ -193,6 +193,16 @@ Doğrulanacaklar (PROGRESS, Faz 10 PayTR):
 - [ ] **Step 4:** Coolify'da `LEGAL_COMPANY_*` doldurulur, `LEGAL_DRAFT=false` yapılır.
 - [ ] **Step 5:** VERBİS, ETBİS ve yurt dışı aktarım bildiriminin yapıldığı kullanıcıdan teyit alınır.
 
+### Task 10b: getbukla.com bekleme listesinin devri
+
+Tanıtım sitesi: `site/`, tasarım `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Ayrılan adresler D1 `getbukla` veritabanında (`reservations`: slug, email, consent_version, consented_at, created_at).
+
+- [ ] **Step 1:** Uygulamaya `slug_reservations` tablosu (slug benzersiz, email, reserved_at, notified_at, expires_at) ve onu dolduran içe aktarma komutu (`bukla:import-reservations <dosya>`); kayıt formu ayrılmış bir adı yalnızca aynı e-postayla kayıt olana verir (`SlugGenerator::isAvailable` ve `RegisterTenant`). Testlerle.
+- [ ] **Step 2:** `cd site && npx wrangler d1 export getbukla --remote --table reservations --output reservations.sql` (dosya git dışı, iş bitince silinir); içe aktarılır.
+- [ ] **Step 3:** Açılış e-postası herkese uygulamanın e-posta ayarıyla gider; `expires_at` = gönderim + 14 gün. Süresi dolan ayırmalar zamanlanmış görevle silinir.
+- [ ] **Step 4:** Bekleme listesi formu kapatılır (site metni "Bukla açıldı" + kayıt linki); `bukla.app` → `getbukla.com` yönlendirme kuralı silinir; D1 kayıtları aktarım doğrulanınca silinir (aydınlatma metnindeki saklama süresi).
+- [ ] **Step 5:** Sitedeki aydınlatma metni ve veri sorumlusu bilgileri şirket bilgileriyle güncellenir.
+
 ### Task 11: Açılış
 
 - [ ] **Step 1 (onay):** `APP_ENV=production`. Beklenen: konteyner açılır, yani `bukla:preflight` geçti. Geçmezse log'daki eksikler tamamlanır.
@@ -201,6 +211,6 @@ Doğrulanacaklar (PROGRESS, Faz 10 PayTR):
   - deneme esnafla uçtan uca randevu (kapora, onay mesajı, hatırlatma, Randevularım),
   - iki repodan geri yükleme denemesi. Bu kez veriyle; dönen zaman birkaç dakika öncesine yakın olmalı.
 - [ ] **Step 3:** Deneme verisi silinir ya da deneme esnafları askıya alınır. Superadmin dışında deneme hesabı kalmaz.
-- [ ] **Step 4:** `git tag v1.1.0` (ilk canlı sürüm), push.
+- [ ] **Step 4:** Sıradaki sürüm etiketi (ilk canlı sürüm; `v1.2.0` canlı öncesi son sürümdü), push.
 - [ ] **Step 5:** PROGRESS: Faz 12 "tamamlandı", "Kullanıcının işleri" ve açık iş satırlarından kapananlar silinir, kalanlar yazılır. Yol haritasına satır eklenir. `git tag faz-12-tamam`, push.
 - [ ] **Step 6:** Kullanıcıya özet ve **DUR**.

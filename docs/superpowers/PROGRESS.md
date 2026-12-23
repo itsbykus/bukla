@@ -4,7 +4,7 @@
 
 ## Şu an
 
-- **Ara iş (2026-12-23):** getbukla.com tanıtım sitesi. Plan: `docs/superpowers/plans/2026-12-23-getbukla-tanitim-sitesi.md`, tasarım: `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Yöntem: Native. Kaldığın yerden: planda ilk `[ ]` adım.
+- **Ara iş (2026-12-23):** getbukla.com tanıtım sitesi. Plan: `docs/superpowers/plans/2026-12-23-getbukla-tanitim-sitesi.md`, tasarım: `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Yöntem: Native, ledger `.superpowers/sdd/2026-12-23-getbukla-tanitim-sitesi/progress.md`. Görev 1–4 ve 6 (yayın dışı kısmı) bitti; **Görev 5 (Cloudflare kurulumu) bekliyor:** `~/.secrets/anahtarlar.env` okuma izin kuralıyla engellendi, kullanıcı `grep '^CLOUDFLARE_' ~/.secrets/anahtarlar.env >> site/.env` komutunu kendisi çalıştıracak.
 
 - **Aktif faz:** Faz 12 (canlıya çıkış) — planlandı, şirket kurulunca başlar. Faz 11 tamamlandı (2026-11-26, etiket faz-11-tamam).
 - **Faz durumu:** Kod tarafı tamam. Canlıya çıkış ve dış hesaplarla doğrulamalar kullanıcı işlerinde (aşağıda) ve "Notlar"da listeli.
@@ -46,6 +46,8 @@
 - [ ] iyzico'ya sor: pazaryerinde kayıtlı kartla alt üye kırılımlı tekrarlı çekim (üyelik otomatik tahsilatı için)
 - [ ] Paraşüt geliştirici uygulaması (devhub.parasut.com): confidential istemci, yönlendirme adresi `/panel/parasut/donus`, önce staging'de (`id-staging.parasut.com`, e-belgeler "Dummy Integration" ile GİB'e gitmez) dene. Anahtarlar.env'ye: PARASUT_CLIENT_ID, PARASUT_CLIENT_SECRET
 - [ ] Anthropic API anahtarı (yapay zekâ ile WhatsApp randevusu, Faz 10): Anthropic Console'da hesap + faturalandırma; anahtarlar.env'ye ANTHROPIC_API_KEY. Avukat: aydınlatma metnine yapay zekâ ve Anthropic (ABD) alıcısı
+- [ ] Avukat: getbukla.com bekleme listesi aydınlatma metni (`site/pages/aydinlatma.html`, açık rıza ve yurt dışı aktarım dili)
+- [ ] KVKK: bekleme listesi verisi Cloudflare'de (ABD) — yurt dışı aktarım bildirimi/standart sözleşme gerekip gerekmediği
 - [ ] Yayın (Faz 9 rehberi `docs/deploy/KURULUM.md`): Hetzner 2 sunucu + Storage Box + Object Storage, Coolify (Caddy), DNS (`bukla.app`, `*.bukla.app`, `getbukla.com`), Google Workspace e-posta + uygulama parolası, GlitchTip; ardından açılış kontrol listesi (§9)
 
 ## Notlar / yarım kalanlar
@@ -91,3 +93,4 @@
 - Güvenlik incelemesi açık not: `openspout` 4.x'te okuyucu DoS açığı (PKSA-fzw3-cjhk-3239) yamasız; Filament ^4 bağlıyor, uygulama yalnızca yazıcıyı kullanıyor (erişilemez). Filament openspout 5'e geçince güncelle.
 - Güvenlik incelemesi kalanları kapandı (2026-12-23): yalnızca doğrulanmış alan adı benzersiz (doğrulanmamış talep sahibini engellemez); doğrulanmış alan adı her gün 05.00'te yeniden denetlenir, kayıt 3 gün üst üste görünmezse yayından kalkar; ödeme linkinde ziyaretçi başına saatlik deneme sınırı (işletmenin randevu deneme sınırı); personel yalnızca kendine randevu açar; `.env.example`'da iyzico webhook imzası açık ve `bukla:preflight` bunu denetler; CI eylemleri Node 24'lü sürümlerde (checkout@v7, setup-node@v7).
 - Esnaf adresi (kullanıcı kararı 2026-12-23): `{slug}.{BUKLA_APP_DOMAIN}`. Eski `/{slug}/…` adresleri 301 ile alt alan adına gider (sorgu korunur; eski imzalı linklerin imzası geçmez, canlıda veri yok). Yerelde `BUKLA_APP_DOMAIN=localhost` (`kadirberber.localhost:8000`); testlerde `bukla.app` (phpunit.xml). Testlerde sayfa adresi `tenantUrl()` ile kurulur.
+- Tanıtım sitesi (2026-12-23): `site/` (Cloudflare Workers + D1 `getbukla` + Turnstile), `getbukla.com`. Adres ayırma doğrulamasız (kullanıcı kararı); ziyaretçi (IPv4 ya da IPv6 /64) başına günde 3 ayırma, sayaç atomik ve IP yalnızca günlük tuzlu özet olarak 1 gün tutulur. Yasaklı adlar `SlugGenerator::RESERVED` ile `site/src/slug-rules.json`'da aynı (Pest testi). Kayıt silme komutu `site/README.md`'de. Açılışta devir: Faz 12 Task 10b.

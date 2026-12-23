@@ -24,7 +24,7 @@
 
 # Bukla
 
-**Hizmet satan herkes için tek link.** Kuaför, berber, diyetisyen, psikolog, koç ya da freelancer kendi sayfasını açar; randevu verir, kapora ya da tam ödeme alır, paket, üyelik ve dijital ürün satar. Müşteri hesap açmadan randevu alır ve öder.
+**Hizmet satan herkes için tek link.** Tanıtım ve bekleme listesi: [getbukla.com](https://getbukla.com). Kuaför, berber, diyetisyen, psikolog, koç ya da freelancer kendi sayfasını açar; randevu verir, kapora ya da tam ödeme alır, paket, üyelik ve dijital ürün satar. Müşteri hesap açmadan randevu alır ve öder.
 
 Bukla çok kiracılı (multi-tenant) bir Laravel uygulamasıdır. Kendi sunucunda çalıştırabilir, değiştirebilir ve kendi ürününe temel yapabilirsin. Lisans: [MIT](LICENSE).
 
