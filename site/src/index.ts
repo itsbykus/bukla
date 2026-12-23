@@ -1,5 +1,5 @@
 import { checkName, reserve } from "./api";
-import { dropOldHits } from "./limit";
+import { dropOldCounts } from "./limit";
 
 // Static pages are served from dist/ before this runs; only /api/* reaches the Worker (run_worker_first).
 export default {
@@ -22,6 +22,6 @@ export default {
   },
 
   async scheduled(_controller, env): Promise<void> {
-    await dropOldHits(env.DB, new Date());
+    await dropOldCounts(env.DB, new Date());
   },
 } satisfies ExportedHandler<Env>;

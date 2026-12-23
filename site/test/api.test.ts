@@ -26,7 +26,7 @@ async function check(name: string) {
 }
 
 beforeEach(async () => {
-  await env.DB.exec("DELETE FROM reservations; DELETE FROM rate_hits;");
+  await env.DB.exec("DELETE FROM reservations; DELETE FROM rate_counts;");
   turnstileSays(true);
 });
 afterEach(() => vi.restoreAllMocks());
@@ -93,9 +93,30 @@ describe("POST /api/bekleme", () => {
     expect((await reserve(form({ ad: "dort-salon" }), "198.51.100.7")).status).toBe(201);
   });
 
+  it("holds the daily limit under concurrent requests from one visitor", async () => {
+    const names = ["bir-salon", "iki-salon", "uc-salon", "dort-salon", "bes-salon", "alti-salon"];
+    const statuses = (await Promise.all(names.map((ad) => reserve(form({ ad }))))).map((r) => r.status);
+    expect(statuses.filter((s) => s === 201)).toHaveLength(3);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(3);
+  });
+
+  it("does not count a refused name against the limit", async () => {
+    await reserve(form(), "198.51.100.7");
+    expect((await reserve(form())).status).toBe(409);
+    for (const ad of ["bir-salon", "iki-salon", "uc-salon"]) expect((await reserve(form({ ad }))).status).toBe(201);
+  });
+
+  it("counts a whole IPv6 /64 as one visitor", async () => {
+    for (const [ad, ip] of [["bir-salon", "2001:db8:1:2::1"], ["iki-salon", "2001:db8:1:2:aaaa::9"], ["uc-salon", "2001:0db8:0001:0002:ffff:ffff:ffff:ffff"]]) {
+      expect((await reserve(form({ ad }), ip)).status).toBe(201);
+    }
+    expect((await reserve(form({ ad: "dort-salon" }), "2001:db8:1:2::77")).status).toBe(429);
+    expect((await reserve(form({ ad: "dort-salon" }), "2001:db8:1:3::1")).status).toBe(201);
+  });
+
   it("never stores the visitor's ip", async () => {
     await reserve(form());
-    const hit = await env.DB.prepare("SELECT ip_hash FROM rate_hits").first<string>("ip_hash");
+    const hit = await env.DB.prepare("SELECT ip_hash FROM rate_counts").first<string>("ip_hash");
     expect(hit).toMatch(/^[0-9a-f]{64}$/);
     expect(hit).not.toContain("203.0.113.5");
   });
@@ -110,11 +131,11 @@ describe("POST /api/bekleme", () => {
 describe("scheduled cleanup", () => {
   it("drops yesterday's rate counters and keeps today's", async () => {
     const today = new Date().toISOString().slice(0, 10);
-    await env.DB.prepare("INSERT INTO rate_hits (day, ip_hash) VALUES ('2000-01-01', 'old'), (?, 'new')").bind(today).run();
+    await env.DB.prepare("INSERT INTO rate_counts (day, ip_hash, n) VALUES ('2000-01-01', 'old', 1), (?, 'new', 1)").bind(today).run();
 
     await site.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "17 3 * * *" }), env);
 
-    const left = await env.DB.prepare("SELECT ip_hash FROM rate_hits").all<{ ip_hash: string }>();
+    const left = await env.DB.prepare("SELECT ip_hash FROM rate_counts").all<{ ip_hash: string }>();
     expect(left.results.map((r) => r.ip_hash)).toEqual(["new"]);
   });
 });

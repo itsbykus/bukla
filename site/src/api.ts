@@ -1,4 +1,4 @@
-import { recordHit, underDailyLimit } from "./limit";
+import { claimSlot, releaseSlot } from "./limit";
 import { checkSlug } from "./slug";
 import { verifyTurnstile } from "./turnstile";
 
@@ -37,7 +37,7 @@ export async function reserve(request: Request, env: Env, now = new Date()): Pro
 
   const ip = request.headers.get("CF-Connecting-IP");
   if (!(await verifyTurnstile(body.turnstile, env.TURNSTILE_SECRET, ip))) return json({ hata: "robot" }, 400);
-  if (!(await underDailyLimit(env.DB, ip ?? "", env.RATE_SALT, now))) return json({ hata: "sinir" }, 429);
+  if (!(await claimSlot(env.DB, ip ?? "", env.RATE_SALT, now))) return json({ hata: "sinir" }, 429);
 
   const at = now.toISOString();
   try {
@@ -46,10 +46,10 @@ export async function reserve(request: Request, env: Env, now = new Date()): Pro
       .bind(name.slug, email, CONSENT_VERSION, at, at)
       .run();
   } catch (e) {
+    await releaseSlot(env.DB, ip ?? "", env.RATE_SALT, now);
     if (String(e).includes("UNIQUE constraint failed")) return json({ hata: "alinmis" }, 409);
     throw e;
   }
-  await recordHit(env.DB, ip ?? "", env.RATE_SALT, now);
 
   return json({ ad: name.slug, adres: `${name.slug}.bukla.app` }, 201);
 }

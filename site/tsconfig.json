@@ -11,5 +11,7 @@
     "skipLibCheck": true,
     "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "worker-configuration.d.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "worker-configuration.d.ts"],
+  // Runs in Node (vitest "build" project), not in workerd.
+  "exclude": ["test/build.test.ts"]
 }

@@ -1,4 +1,4 @@
--- getbukla.com bekleme listesi. Yalnızca e-posta, ad ve onay; IP saklanmaz (rate_hits yalnızca günlük tuzlu özet, ertesi gün silinir).
+-- getbukla.com bekleme listesi. Yalnızca e-posta, ad ve onay; IP saklanmaz (rate_counts yalnızca günlük tuzlu özet, ertesi gün silinir).
 CREATE TABLE reservations (
   id INTEGER PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
@@ -9,8 +9,10 @@ CREATE TABLE reservations (
 );
 CREATE INDEX reservations_email ON reservations (email);
 
-CREATE TABLE rate_hits (
+-- One row per visitor per day; n is claimed atomically (src/limit.ts).
+CREATE TABLE rate_counts (
   day TEXT NOT NULL,
-  ip_hash TEXT NOT NULL
+  ip_hash TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  PRIMARY KEY (day, ip_hash)
 );
-CREATE INDEX rate_hits_day_ip ON rate_hits (day, ip_hash);
