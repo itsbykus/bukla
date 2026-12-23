@@ -4,6 +4,8 @@
 
 ## Şu an
 
+- **Ara iş (2026-12-23):** getbukla.com tanıtım sitesi. Plan: `docs/superpowers/plans/2026-12-23-getbukla-tanitim-sitesi.md`, tasarım: `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Yöntem: Native. Kaldığın yerden: planda ilk `[ ]` adım.
+
 - **Aktif faz:** Faz 12 (canlıya çıkış) — planlandı, şirket kurulunca başlar. Faz 11 tamamlandı (2026-11-26, etiket faz-11-tamam).
 - **Faz durumu:** Kod tarafı tamam. Canlıya çıkış ve dış hesaplarla doğrulamalar kullanıcı işlerinde (aşağıda) ve "Notlar"da listeli.
 - **Aktif plan dosyası:** docs/superpowers/plans/2026-11-26-faz-12-canliya-cikis.md (başlamadı)
