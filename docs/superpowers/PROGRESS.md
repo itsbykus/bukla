@@ -4,7 +4,7 @@
 
 ## Şu an
 
-- **Ara iş (2026-12-23):** getbukla.com tanıtım sitesi. Plan: `docs/superpowers/plans/2026-12-23-getbukla-tanitim-sitesi.md`, tasarım: `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Yöntem: Native, ledger `.superpowers/sdd/2026-12-23-getbukla-tanitim-sitesi/progress.md`. Görev 1–4 ve 6 (yayın dışı kısmı) bitti; **Görev 5 (Cloudflare kurulumu) bekliyor:** `~/.secrets/anahtarlar.env` okuma izin kuralıyla engellendi, kullanıcı `grep '^CLOUDFLARE_' ~/.secrets/anahtarlar.env >> site/.env` komutunu kendisi çalıştıracak.
+- **Ara iş (2026-12-23):** getbukla.com tanıtım sitesi. Plan: `docs/superpowers/plans/2026-12-23-getbukla-tanitim-sitesi.md`, tasarım: `docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`. Yöntem: Native, ledger `.superpowers/sdd/2026-12-23-getbukla-tanitim-sitesi/progress.md`. Site yayında: https://getbukla.com (D1 `getbukla`, Turnstile widget "getbukla.com", `bukla.app` → getbukla.com 302). **Kalan:** `destek@bykus.tr` Cloudflare doğrulama e-postası onaylanınca `destek@getbukla.com` → `destek@bykus.tr` yönlendirme kuralı eklenecek (zone getbukla.com, Email Routing).
 
 - **Aktif faz:** Faz 12 (canlıya çıkış) — planlandı, şirket kurulunca başlar. Faz 11 tamamlandı (2026-11-26, etiket faz-11-tamam).
 - **Faz durumu:** Kod tarafı tamam. Canlıya çıkış ve dış hesaplarla doğrulamalar kullanıcı işlerinde (aşağıda) ve "Notlar"da listeli.
