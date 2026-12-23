@@ -6,6 +6,8 @@
 </p>
 
 <p align="center">
+  <a href="https://getbukla.com"><img src="https://img.shields.io/badge/getbukla.com-yak%C4%B1nda-0e5a4b" alt="getbukla.com: yakında"></a>
+  <a href="https://www.instagram.com/getbukla/"><img src="https://img.shields.io/badge/Instagram-%40getbukla-0e5a4b?logo=instagram&logoColor=white" alt="Instagram: @getbukla"></a>
   <a href="https://github.com/itsbykus/bukla/actions/workflows/ci.yml"><img src="https://github.com/itsbykus/bukla/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/lisans-MIT-0e5a4b" alt="Lisans: MIT"></a>
   <img src="https://img.shields.io/badge/PHP-8.4-0e5a4b" alt="PHP 8.4">
