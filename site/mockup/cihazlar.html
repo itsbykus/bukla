@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<!--
+  Source of site/static/cihazlar.png (the device picture on the home page).
+  Not deployed. To regenerate: npm run build, copy this file to dist/_cihazlar.html, serve dist/,
+  open it at 1600px width and screenshot #sahne with a transparent background (see site/README.md).
+  Example businesses are made up. Colours come from tokens.css; device bodies use --ink.
+-->
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/assets/fonts.css">
+<link rel="stylesheet" href="/assets/tokens.css">
+<link rel="stylesheet" href="/assets/components.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; background: transparent; }
+  body { font-family: var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  #sahne { position: relative; width: 1600px; height: 930px; }
+
+  /* Devices */
+  .device { position: absolute; }
+  .bezel { background: var(--ink); box-shadow: 0 24px 60px rgba(29,41,37,0.28); }
+  .screen { position: relative; overflow: hidden; background: var(--surface); }
+  .vp { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: var(--surface); }
+
+  .pc { left: 300px; top: 0; }
+  .pc .bezel { width: 1000px; height: 625px; border-radius: 22px; padding: 18px; }
+  .pc .screen { width: 964px; height: 589px; border-radius: 6px; }
+  .pc .neck { width: 150px; height: 120px; margin: 0 auto; background: var(--line-strong); clip-path: polygon(22% 0, 78% 0, 88% 100%, 12% 100%); }
+  .pc .foot { width: 340px; height: 18px; margin: 0 auto; background: var(--line-strong); border-radius: 18px 18px 6px 6px; }
+
+  .laptop { left: 900px; top: 420px; }
+  .laptop .bezel { width: 640px; height: 412px; border-radius: 20px 20px 0 0; padding: 14px 14px 18px; }
+  .laptop .screen { width: 612px; height: 380px; border-radius: 4px; }
+  .laptop .base { width: 760px; height: 26px; margin-left: -60px; background: var(--line-strong); border-radius: 0 0 26px 26px; position: relative; }
+  .laptop .base::after { content: ""; position: absolute; left: 50%; top: 0; width: 120px; height: 9px; margin-left: -60px; background: var(--ink-muted); border-radius: 0 0 10px 10px; }
+
+  .tablet { left: 40px; top: 370px; }
+  .tablet .bezel { width: 380px; height: 520px; border-radius: 34px; padding: 20px; }
+  .tablet .screen { width: 340px; height: 480px; border-radius: 14px; }
+
+  .phone { left: 800px; top: 505px; z-index: 3; }
+  .phone .bezel { width: 210px; height: 420px; border-radius: 38px; padding: 10px; }
+  .phone .screen { width: 190px; height: 400px; border-radius: 30px; }
+
+  /* Esnaf page (mirrors resources/views/public/page.blade.php) */
+  .page { width: 100%; min-height: 100%; background: var(--surface); }
+  .col { max-width: 480px; margin: 0 auto; }
+  .hero { background: var(--bukla-soft); padding: 28px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .avatar { width: 80px; height: 80px; border-radius: var(--radius-pill); background: var(--surface-raised); color: var(--bukla); display: flex; align-items: center; justify-content: center; }
+  .toggle-row { display: flex; justify-content: center; padding: 12px 0; }
+  .stack { display: flex; flex-direction: column; gap: 16px; padding: 0 16px 24px; }
+  .review { background: var(--lokum); border-radius: var(--radius-lg); padding: 16px; }
+  .muted { color: var(--ink-muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px 24px; }
+  .bk-offer-media { aspect-ratio: 4 / 3; }
+  .shade { position: absolute; inset: 0; background: rgba(29,41,37,0.4); }
+  .sheet { position: absolute; left: 50%; top: 50%; width: 440px; transform: translate(-50%, -50%); background: var(--surface-raised); border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+  .days { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .day { border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); padding: 8px 0; text-align: center; font-size: 13px; line-height: 16px; background: var(--surface-raised); }
+  .day b { display: block; font-size: 17px; line-height: 22px; }
+  .day.is-on { background: var(--bukla); border-color: var(--bukla); color: var(--on-bukla); }
+
+  /* Panel (mirrors the esnaf panel's Bugün screen) */
+  .panel { display: grid; grid-template-columns: 250px 1fr; width: 1440px; height: 900px; background: var(--surface); }
+  .side { background: var(--surface-raised); border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .side .bk-logo { gap: 8px; margin: 0 8px 24px; }
+  .nav { padding: 10px 12px; border-radius: var(--radius-sm); font-weight: 600; font-size: 15px; color: var(--ink-muted); }
+  .nav.is-on { background: var(--bukla-soft); color: var(--bukla); }
+  .main { padding: 32px 40px; display: flex; flex-direction: column; gap: 24px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .stat { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .stat .big { font-family: var(--font-display); font-size: 34px; line-height: 40px; font-weight: 700; }
+  .table { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; }
+  .tr { display: grid; grid-template-columns: 90px 1.3fr 1.5fr 1fr 150px; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--line); font-size: 15px; }
+  .tr.head { border-top: 0; background: var(--surface-sunken); font-size: 13px; font-weight: 600; color: var(--ink-muted); }
+  .time { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .link-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--bukla-soft); border-radius: var(--radius-lg); padding: 16px 20px; }
+</style>
+</head>
+<body>
+<div id="sahne">
+
+  <!-- Masaüstü: esnaf paneli, Bugün -->
+  <div class="device pc">
+    <div class="bezel"><div class="screen">
+      <div class="vp" style="width:1440px;height:900px;transform:scale(0.6694)">
+        <div class="panel">
+          <aside class="side">
+            <span class="bk-logo bk-logo-brand">
+              <svg class="bk-mark" width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M20 54V17c0-7-7-10-11-6-3 3-1 8 3 7" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="41" r="13" stroke="currentColor" stroke-width="7"/></svg>
+              <span class="bk-logo-word" style="font-size:28px">bukla</span>
+            </span>
+            <span class="nav is-on">Bugün</span>
+            <span class="nav">Takvim</span>
+            <span class="nav">Randevular</span>
+            <span class="nav">Müşteriler</span>
+            <span class="nav">Hizmetler</span>
+            <span class="nav">Kazançlar</span>
+            <span class="nav">Sayfam</span>
+            <span class="nav">Ayarlar</span>
+          </aside>
+          <section class="main">
+            <div>
+              <p class="small muted" style="margin:0">24 Kasım Pazartesi</p>
+              <h1 class="display" style="margin:4px 0 0">Günaydın, Kadir</h1>
+            </div>
+            <div class="link-bar">
+              <span class="body-lg"><b>kadirberber.bukla.app</b> <span class="muted">· sayfan yayında</span></span>
+              <span class="bk-btn bk-btn-primary bk-btn-sm">Linki kopyala</span>
+            </div>
+            <div class="stats">
+              <div class="stat"><span class="label muted">Bugünkü randevular</span><span class="big">8</span><span class="small muted">2 boş saat kaldı</span></div>
+              <div class="stat"><span class="label muted">Bu hafta kazanç</span><span class="big">₺12.450</span><span class="small muted">IBAN'ına aktarılacak</span></div>
+              <div class="stat"><span class="label muted">Alınan kapora</span><span class="big">₺1.200</span><span class="small muted">Bu hafta, 8 randevu</span></div>
+            </div>
+            <div class="table">
+              <div class="tr head"><span>Saat</span><span>Müşteri</span><span>Hizmet</span><span>Usta</span><span>Durum</span></div>
+              <div class="tr"><span class="time">10.00</span><span>Mert Y.</span><span>Saç kesimi</span><span>Kadir</span><span><span class="bk-badge bk-badge-bukla">Kapora alındı</span></span></div>
+              <div class="tr"><span class="time">10.30</span><span>Can A.</span><span>Saç + sakal</span><span>Mehmet</span><span><span class="bk-badge bk-badge-bukla">Ödendi</span></span></div>
+              <div class="tr"><span class="time">11.30</span><span>Emre K.</span><span>Sakal tıraşı</span><span>Kadir</span><span><span class="bk-badge bk-badge-neutral">Salonda öde</span></span></div>
+              <div class="tr"><span class="time">13.00</span><span>Burak T.</span><span>Saç kesimi</span><span>Mehmet</span><span><span class="bk-badge bk-badge-bukla">Kapora alındı</span></span></div>
+              <div class="tr"><span class="time">14.30</span><span>Ozan D.</span><span>Çocuk saç kesimi</span><span>Kadir</span><span><span class="bk-badge bk-badge-neutral">Salonda öde</span></span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div></div>
+    <div class="neck"></div>
+    <div class="foot"></div>
+  </div>
+
+  <!-- Tablet: Mağaza -->
+  <div class="device tablet">
+    <div class="bezel"><div class="screen">
+      <div class="vp" style="width:540px;height:763px;transform:scale(0.6296)">
+        <div class="page" style="height:763px"><div class="col">
+          <header class="hero">
+            <span class="avatar title">ED</span>
+            <h1 class="title" style="margin:0">Elif Diyet</h1>
+            <p class="small muted" style="margin:0">Diyetisyen · Online ve yüz yüze</p>
+          </header>
+          <div class="toggle-row"><div class="bk-toggle"><span class="bk-toggle-item" style="display:inline-flex;align-items:center;justify-content:center">Bio</span><span class="bk-toggle-item is-on" style="display:inline-flex;align-items:center;justify-content:center">Mağaza · 4</span></div></div>
+          <div class="grid2">
+            <article class="bk-offer"><div class="bk-offer-media"><span class="bk-offer-kind">Randevu</span></div><div class="bk-offer-body"><h3 class="bk-offer-title">İlk görüşme</h3><p class="bk-offer-meta">60 dk · online ya da yüz yüze</p><p class="bk-offer-price"><span>₺900</span></p><span class="bk-btn bk-btn-primary bk-btn-sm bk-btn-block">Randevu al</span></div></article>
+            <article class="bk-offer"><div class="bk-offer-media"><span class="bk-offer-kind">Paket</span><span class="bk-offer-badge"><span class="bk-badge bk-badge-safran">İndirim</span></span></div><div class="bk-offer-body"><h3 class="bk-offer-title">4 Seans Paketi</h3><p class="bk-offer-meta">4 kontrol · 60 gün geçerli</p><p class="bk-offer-price"><span>₺3.200</span><s class="bk-offer-old">₺3.600</s></p><span class="bk-btn bk-btn-primary bk-btn-sm bk-btn-block">Satın al</span></div></article>
+            <article class="bk-offer"><div class="bk-offer-media"><span class="bk-offer-kind">Üyelik</span></div><div class="bk-offer-body"><h3 class="bk-offer-title">Aylık takip</h3><p class="bk-offer-meta">Haftalık kontrol, mesajla destek</p><p class="bk-offer-price"><span>₺1.500</span></p><span class="bk-btn bk-btn-primary bk-btn-sm bk-btn-block">Abone ol</span></div></article>
+            <article class="bk-offer"><div class="bk-offer-media"><span class="bk-offer-kind">Dijital</span><span class="bk-offer-badge"><span class="bk-badge bk-badge-safran">Yeni</span></span></div><div class="bk-offer-body"><h3 class="bk-offer-title">Beslenme Rehberi</h3><p class="bk-offer-meta">PDF, 42 sayfa</p><p class="bk-offer-price"><span>₺250</span></p><span class="bk-btn bk-btn-primary bk-btn-sm bk-btn-block">Satın al</span></div></article>
+          </div>
+        </div></div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- Dizüstü: randevu penceresi -->
+  <div class="device laptop">
+    <div class="bezel"><div class="screen">
+      <div class="vp" style="width:1280px;height:795px;transform:scale(0.478)">
+        <div class="page" style="height:795px;position:relative"><div class="col">
+          <header class="hero">
+            <span class="avatar title">AK</span>
+            <h1 class="title" style="margin:0">Ayşe Kuaför</h1>
+            <p class="small muted" style="margin:0">Kadın kuaförü · Moda</p>
+          </header>
+          <div class="stack" style="padding-top:16px"><p class="body-lg" style="text-align:center;margin:0">Kesim, fön ve renk. Randevunu 2 dakikada al.</p><span class="bk-btn bk-btn-primary bk-btn-md bk-btn-block">Randevu al</span></div>
+        </div>
+          <div class="shade"></div>
+          <div class="sheet">
+            <div style="display:flex;justify-content:space-between;align-items:center"><h2 class="heading" style="margin:0">Saç kesimi ve fön</h2><span class="small muted">45 dk · ₺650</span></div>
+            <div class="days">
+              <span class="day">Pzt<b>24</b></span><span class="day is-on">Sal<b>25</b></span><span class="day">Çar<b>26</b></span><span class="day">Per<b>27</b></span><span class="day">Cum<b>28</b></span>
+            </div>
+            <div class="bk-slots">
+              <span class="bk-slot" style="display:inline-flex;align-items:center;justify-content:center">10.00</span>
+              <span class="bk-slot is-full" style="display:inline-flex;align-items:center;justify-content:center">10.45</span>
+              <span class="bk-slot" style="display:inline-flex;align-items:center;justify-content:center">11.30</span>
+              <span class="bk-slot is-on" style="display:inline-flex;align-items:center;justify-content:center">13.00</span>
+              <span class="bk-slot is-full" style="display:inline-flex;align-items:center;justify-content:center">13.45</span>
+              <span class="bk-slot" style="display:inline-flex;align-items:center;justify-content:center">14.30</span>
+              <span class="bk-slot" style="display:inline-flex;align-items:center;justify-content:center">15.15</span>
+              <span class="bk-slot" style="display:inline-flex;align-items:center;justify-content:center">16.00</span>
+            </div>
+            <p class="small muted" style="margin:0">Kapora: ₺150. Kalanı salonda ödersin.</p>
+            <span class="bk-btn bk-btn-primary bk-btn-md bk-btn-block">Devam et</span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="base"></div>
+  </div>
+
+  <!-- Telefon: Bio -->
+  <div class="device phone">
+    <div class="bezel"><div class="screen">
+      <div class="vp" style="width:390px;height:821px;transform:scale(0.4872)">
+        <div class="page" style="height:821px">
+          <header class="hero">
+            <span class="avatar title">KB</span>
+            <h1 class="title" style="margin:0">Kadir Berber</h1>
+            <p class="small muted" style="margin:0">Erkek kuaförü · Kadıköy</p>
+          </header>
+          <div class="toggle-row"><div class="bk-toggle"><span class="bk-toggle-item is-on" style="display:inline-flex;align-items:center;justify-content:center">Bio</span><span class="bk-toggle-item" style="display:inline-flex;align-items:center;justify-content:center">Mağaza · 6</span></div></div>
+          <div class="stack">
+            <p class="body-lg" style="text-align:center;margin:0">Usta eller, sakin salon. Pazartesi hariç her gün 09.00–20.00.</p>
+            <span class="bk-btn bk-btn-primary bk-btn-md bk-btn-block">Randevu al</span>
+            <span class="bk-link"><span class="bk-link-text"><span class="bk-link-label">Instagram</span></span></span>
+            <span class="bk-link"><span class="bk-link-text"><span class="bk-link-label">Yol tarifi al</span><span class="bk-link-sub">Moda Cad. 12, Kadıköy</span></span></span>
+            <div class="review"><p class="body" style="margin:0">Randevu almak hiç bu kadar kolay olmamıştı.</p><p class="small muted" style="margin:8px 0 0">Mert Y.</p></div>
+            <span class="bk-btn bk-btn-whatsapp bk-btn-md bk-btn-block">WhatsApp'tan yaz</span>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+</div>
+</body>
+</html>

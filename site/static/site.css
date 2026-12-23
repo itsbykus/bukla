@@ -73,3 +73,4 @@ a.bk-btn { text-decoration: none; }
   .display-xl { font-size: 40px; line-height: 44px; }
   .display { font-size: 32px; line-height: 38px; }
 }
+.devices { width: 100%; height: auto; display: block; }

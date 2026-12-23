@@ -11,6 +11,7 @@ Tasarım: [`docs/superpowers/specs/2026-12-23-getbukla-tanitim-sitesi-design.md`
 - `src/`: Worker. `GET /api/adres/:ad` (boşta mı), `POST /api/bekleme` (ayır).
 - `src/slug-rules.json`: adres kuralları ve yasaklı adlar; uygulamadaki `App\Tenancy\SlugGenerator` ile aynı olmak zorunda (`tests/Feature/SiteSlugRulesTest.php` denetler).
 - `migrations/`: D1 şeması.
+- `mockup/cihazlar.html`: ana sayfadaki cihaz görselinin (`static/cihazlar.png`, 1600×930, şeffaf) kaynağı. Yeniden üretmek için: `npm run build`, dosyayı `dist/_cihazlar.html` olarak kopyala, `dist/`'i yerelde sun, 1600px genişlikte açıp `#sahne` öğesinin şeffaf zeminli ekran görüntüsünü al. Örnek işletmeler uydurmadır.
 
 ## Yerelde
 

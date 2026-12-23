@@ -47,6 +47,7 @@ describe("built site", () => {
     expect(html).toContain('href="/destek/"');
     expect(html).toContain('href="https://github.com/itsbykus/bukla"');
     expect(html).toContain('href="/aydinlatma/"');
+    expect(html).toContain('href="https://www.instagram.com/getbukla/"');
     expect(html).not.toContain("{{");
   });
 
@@ -66,6 +67,11 @@ describe("built site", () => {
   it("moves focus to the result so screen readers announce it", () => {
     expect(read("index.html")).toMatch(/<h2[^>]*tabindex="-1"[^>]*>Adresin ayrıldı/);
     expect(read("assets/form.js")).toContain(".focus()");
+  });
+
+  it("shows the example screens on the home page", () => {
+    expect(read("index.html")).toMatch(/<img src="\/assets\/cihazlar\.png" width="1600" height="930" alt="[^"]{40,}"/);
+    expect(statSync(path.join(dist, "assets/cihazlar.png")).size).toBeGreaterThan(50_000);
   });
 
   it("keeps the promises on the support page", () => {
