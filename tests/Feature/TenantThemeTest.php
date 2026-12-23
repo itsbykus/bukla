@@ -67,7 +67,7 @@ it('applies the chosen theme colour on the public page only through the bukla to
     app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::create(['headline' => 'Salon', 'theme_color' => 'nar']));
     $nar = BrandTokens::tenantThemes()['nar'];
 
-    $this->get('/narsalon')->assertOk()
+    $this->get(tenantUrl('narsalon'))->assertOk()
         ->assertSee('data-tenant-theme="nar"', false)
         // tokens.css derives --focus-ring from --bukla at :root; re-derive it inside the themed page.
         ->assertSee('--focus-ring: var(--bukla);', false)
@@ -79,7 +79,7 @@ it('keeps the Bukla colour when no theme is chosen', function () {
     [$tenant] = bookingFixture(['slug' => 'varsayilan']);
     app(CurrentTenant::class)->run($tenant, fn () => TenantProfile::create(['headline' => 'Salon']));
 
-    $this->get('/varsayilan')->assertOk()->assertDontSee('data-tenant-theme', false);
+    $this->get(tenantUrl('varsayilan'))->assertOk()->assertDontSee('data-tenant-theme', false);
 });
 
 it('migrates existing profiles off the old free hex colour', function () {

@@ -2,6 +2,7 @@
 
 use App\Billing\EnforceSubscriptions;
 use App\Billing\SyncPlanPrices;
+use App\Domains\VerifyDomain;
 use App\Google\SyncBusyBlocks;
 use App\Memberships\SendRenewalReminders;
 use App\Messaging\SendDueReminders;
@@ -31,6 +32,9 @@ Schedule::call(fn () => app(EnforceSubscriptions::class)->handle())
 // Google Calendar (Faz 7): busy times of connected staff calendars.
 Schedule::call(fn () => app(SyncBusyBlocks::class)->all())
     ->name('sync-google-busy')->everyTenMinutes()->withoutOverlapping();
+// Custom domains (security review 2026-12-23): a domain whose TXT record is gone stops being served.
+Schedule::call(fn () => app(VerifyDomain::class)->recheckAll())
+    ->name('recheck-domains')->dailyAt('05:00')->timezone('Europe/Istanbul')->withoutOverlapping();
 // Memberships (Faz 7): one renewal link before a month ends.
 Schedule::call(fn () => app(SendRenewalReminders::class)->handle())
     ->name('send-renewal-reminders')->dailyAt('09:00')->timezone('Europe/Istanbul')->withoutOverlapping();

@@ -86,8 +86,8 @@ it('sells a package without an appointment and opens a balance', function () {
         ->and($order->consent_text)->toContain('5 seans');
 
     app(PaymentGateway::class)->settle($order->provider_token, paid: true);
-    $this->post('/odeme/donus', ['token' => $order->provider_token])->assertRedirect("/{$tenant->slug}?odeme={$order->id}");
-    $this->get("/{$tenant->slug}?odeme={$order->id}")->assertSee(__('booking.result.package_ready', ['sessions' => 5, 'date' => '4 Nisan 2027']));
+    $this->post('/odeme/donus', ['token' => $order->provider_token])->assertRedirect(tenantUrl($tenant->slug, "?odeme={$order->id}"));
+    $this->get(tenantUrl($tenant->slug, "/?odeme={$order->id}"))->assertSee(__('booking.result.package_ready', ['sessions' => 5, 'date' => '4 Nisan 2027']));
 
     app(CurrentTenant::class)->run($tenant, function () use ($order) {
         expect($order->fresh()->status)->toBe(OrderStatus::Paid);
@@ -142,13 +142,13 @@ it('approves a purchase payout a day after payment', function () {
 it('shows packages on the store with the buy button', function () {
     [$tenant, , , , $package] = packageFixture();
 
-    $this->get("/{$tenant->slug}/magaza")->assertOk()
+    $this->get(tenantUrl($tenant->slug, '/magaza'))->assertOk()
         ->assertSee('5 Seans Paketi')->assertSee(__('bukla.offer.cta.package'))
         ->assertSee(__('public.package_meta', ['sessions' => 5, 'days' => 90]));
 
     // Not sellable once payments are off: hidden from the store.
     app(CurrentTenant::class)->run($tenant, fn () => PayoutProfile::query()->update(['status' => 'rejected']));
-    $this->get("/{$tenant->slug}/magaza")->assertDontSee('5 Seans Paketi');
+    $this->get(tenantUrl($tenant->slug, '/magaza'))->assertDontSee('5 Seans Paketi');
     expect($package->type)->toBe(OfferType::Package);
 });
 

@@ -45,7 +45,7 @@ final readonly class InvoiceDraft
             netUnitPrice: self::netUnitPrice($order->amount_minor, $connection->vat_rate),
             vatRate: $connection->vat_rate,
             description: "Bukla sipariş {$order->id}",
-            saleUrl: url('/'.$tenant->slug),
+            saleUrl: route('public.bio', ['slug' => $tenant->slug]),
             paymentPlatform: $order->provider === 'paytr' ? 'PayTR' : 'iyzico',
         );
     }

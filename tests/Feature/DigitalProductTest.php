@@ -76,7 +76,7 @@ it('delivers a download link after payment', function () {
     [$tenant, $offer] = digitalFixture();
 
     $order = buyFile($tenant, $offer, 'zeynep@example.com');
-    $this->get("/{$tenant->slug}?odeme={$order->id}")->assertSee(__('booking.download'))->assertSee('/indir/'.$order->id, false);
+    $this->get(tenantUrl($tenant->slug, "/?odeme={$order->id}"))->assertSee(__('booking.download'))->assertSee('/indir/'.$order->id, false);
     Mail::assertQueued(DigitalDelivery::class, fn (DigitalDelivery $mail) => $mail->hasTo('zeynep@example.com') && $mail->orderId === $order->id);
 });
 
@@ -144,7 +144,7 @@ it('shows the download link on the result page only to the verified buyer on thi
     $order = buyFile($tenant, $offer);
     app()->forgetInstance(PhoneVerification::class); // a fresh device: no verified phone
 
-    $this->get("/{$tenant->slug}?odeme={$order->id}")
+    $this->get(tenantUrl($tenant->slug, "/?odeme={$order->id}"))
         ->assertSee(__('booking.download_elsewhere'))->assertDontSee('/indir/', false);
 });
 
@@ -171,7 +171,7 @@ it('renders the delivery e-mail with the link and my bookings', function () {
 
     $html = (new DigitalDelivery($order, $tenant))->render();
 
-    expect($html)->toContain('Beslenme Rehberi')->toContain('/indir/'.$order->id)->toContain("/{$tenant->slug}/randevularim");
+    expect($html)->toContain('Beslenme Rehberi')->toContain('/indir/'.$order->id)->toContain(tenantUrl($tenant->slug, '/randevularim'));
 });
 
 // Found in the browser run: a queued job starts without a tenant, so models cannot be restored by id.

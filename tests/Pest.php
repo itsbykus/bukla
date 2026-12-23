@@ -75,6 +75,12 @@ function bookingFixture(array $tenantAttributes = []): array
     });
 }
 
+/** A public tenant page on its subdomain, as the app builds it: tenantUrl('kadirberber', '/magaza'). */
+function tenantUrl(string $slug, string $path = '/'): string
+{
+    return rtrim(route('public.bio', ['slug' => $slug]), '/').$path;
+}
+
 /** Signs in as the owner of a new tenant inside the esnaf panel (livewire tests skip panel middleware). */
 function actAsEsnaf(array $tenantAttributes = []): Tenant
 {

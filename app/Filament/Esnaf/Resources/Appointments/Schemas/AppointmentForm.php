@@ -6,6 +6,7 @@ use App\Booking\AvailabilityService;
 use App\Enums\LocationMode;
 use App\Models\Offer;
 use App\Models\StaffMember;
+use App\Panel\Visibility;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -26,10 +27,13 @@ class AppointmentForm
             Section::make()->columns(2)->schema([
                 Select::make('offer_id')->label(__('appointments.fields.offer'))->required()->live()
                     ->options(fn () => Offer::query()->active()->where('type', 'service')->orderBy('sort')->pluck('name', 'id')),
+                // Staff book only for themselves (spec §5); "anyone" would let the engine pick a colleague.
                 Select::make('staff_member_id')->label(__('appointments.fields.staff'))->live()
-                    ->placeholder(__('appointments.fields.anyone'))
+                    ->placeholder(__('appointments.fields.anyone'))->required(fn () => ! Visibility::isOwner())
                     ->options(fn (Get $get) => $get('offer_id')
-                        ? Offer::find($get('offer_id'))?->staffMembers()->where('staff_members.is_active', true)->pluck('staff_members.name', 'staff_members.id')
+                        ? Offer::find($get('offer_id'))?->staffMembers()->where('staff_members.is_active', true)
+                            ->when(! Visibility::isOwner(), fn ($q) => $q->whereIn('staff_members.id', Visibility::staffIds()))
+                            ->pluck('staff_members.name', 'staff_members.id')
                         : []),
                 DatePicker::make('date')->label(__('appointments.fields.date'))->required()->live()
                     ->native(false)->displayFormat('d.m.Y')->default(fn () => self::today())

@@ -47,8 +47,8 @@ final class PublicPageController
         return view('public.my-bookings', $this->pageLook($tenant) + [
             'tenant' => $tenant,
             'prefillPhone' => $prefill,
-            'bioUrl' => $this->url($request, $tenant, ''),
-            'kvkkUrl' => $this->url($request, $tenant, '/kvkk'),
+            'bioUrl' => $this->url(''),
+            'kvkkUrl' => $this->url('/kvkk'),
         ]);
     }
 
@@ -62,7 +62,7 @@ final class PublicPageController
             'title' => LegalDocuments::title('musteri-aydinlatma'),
             'version' => LegalDocuments::version('musteri-aydinlatma'),
             'text' => LegalDocuments::render('musteri-aydinlatma', LegalDocuments::tenantData($tenant), $tenant->country, $tenant->locale),
-            'back' => ['name' => $tenant->name, 'url' => $this->url($request, $tenant, '')],
+            'back' => ['name' => $tenant->name, 'url' => $this->url('')],
         ]);
     }
 
@@ -90,10 +90,10 @@ final class PublicPageController
             'storeCount' => $offers->count(),
             'initialView' => $initialView,
             'showBranding' => ! $this->entitlements->can($tenant, Feature::RemoveBranding),
-            'bioUrl' => $this->url($request, $tenant, ''),
-            'storeUrl' => $this->url($request, $tenant, '/magaza'),
-            'myUrl' => $this->url($request, $tenant, '/randevularim'),
-            'kvkkUrl' => $this->url($request, $tenant, '/kvkk'),
+            'bioUrl' => $this->url(''),
+            'storeUrl' => $this->url('/magaza'),
+            'myUrl' => $this->url('/randevularim'),
+            'kvkkUrl' => $this->url('/kvkk'),
             // After the payment form: only an order of this tenant (scoped), by its unguessable id.
             'paymentOrderId' => $this->paymentOrderId($request),
         ]);
@@ -121,11 +121,9 @@ final class PublicPageController
         return is_string($id) && Str::isUlid($id) ? Order::query()->whereKey(strtolower($id))->value('id') : null;
     }
 
-    /** Same host the visitor used: path form (/{slug}), or the host root on {slug}.{app_domain} and an own domain. */
-    private function url(Request $request, Tenant $tenant, string $suffix): string
+    /** Same host the visitor used: {slug}.{app_domain} or an own domain, both rooted at "/". */
+    private function url(string $suffix): string
     {
-        $onOwnHost = $request->getHost() === "{$tenant->slug}.".config('bukla.app_domain') || $request->route('customHost') !== null;
-
-        return $onOwnHost ? ($suffix ?: '/') : "/{$tenant->slug}{$suffix}";
+        return $suffix ?: '/';
     }
 }

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * "/{slug}/ode/{offer}?c=…" (Faz 7): a signed link the esnaf sent, or a membership renewal link.
+ * "{slug}.{app_domain}/ode/{offer}?c=…" (Faz 7): a signed link the esnaf sent, or a membership renewal link.
  * The signature fixes who pays for what; services are booked with a time, never paid by link.
  */
 final class PaymentLinkController

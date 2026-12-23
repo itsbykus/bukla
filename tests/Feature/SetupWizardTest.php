@@ -40,7 +40,7 @@ it('takes a new tenant from registration to a live page in three steps', functio
             ->and(substr(WorkingHour::query()->value('starts_at'), 0, 5))->toBe('10:00');
     });
     app(CurrentTenant::class)->clear();
-    $this->get('/yeni-berber')->assertOk()->assertSee('Saç kesimi');
+    $this->get(tenantUrl('yeni-berber'))->assertOk()->assertSee('Saç kesimi');
 });
 
 it('resumes the wizard without duplicating the service', function () {

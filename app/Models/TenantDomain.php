@@ -6,6 +6,7 @@ use App\Billing\Entitlements;
 use App\Enums\Feature;
 use App\Enums\TenantStatus;
 use App\Tenancy\BelongsToTenant;
+use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,7 @@ class TenantDomain extends Model
 {
     use BelongsToTenant;
 
-    protected $fillable = ['domain', 'token', 'verified_at', 'last_checked_at'];
+    protected $fillable = ['domain', 'token', 'verified_at', 'last_checked_at', 'failed_checks'];
 
     protected function casts(): array
     {
@@ -59,6 +60,13 @@ class TenantDomain extends Model
         }
 
         return $host === parse_url((string) config('app.url'), PHP_URL_HOST);
+    }
+
+    /** Another business has already proven this name. */
+    public static function verifiedElsewhere(string $domain): bool
+    {
+        return Rls::bypass(fn () => DB::table('tenant_domains')->where('domain', $domain)->whereNotNull('verified_at')
+            ->where('tenant_id', '!=', app(CurrentTenant::class)->id())->exists());
     }
 
     /** The active tenant a verified domain serves now, read outside any tenant context; null when none or not entitled. */

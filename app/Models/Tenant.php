@@ -133,7 +133,7 @@ class Tenant extends Model
         app(ApplyPlanLimits::class)->handle($this);
     }
 
-    /** The page address to share: the verified own domain while the plan allows it, else bukla.app/{slug}. */
+    /** The page address to share: the verified own domain while the plan allows it, else {slug}.bukla.app. */
     public function publicUrl(): string
     {
         $domain = Rls::bypass(fn () => DB::table('tenant_domains')->where('tenant_id', $this->id)->whereNotNull('verified_at')->value('domain'));

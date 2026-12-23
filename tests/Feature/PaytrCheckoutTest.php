@@ -99,7 +99,7 @@ it('sends the top window back to the tenant page', function () {
     [$tenant, $order] = paytrOrder();
 
     $this->get(paytrReturn($order, 'ok'))->assertOk()
-        ->assertSee('window.top.location.replace', false)->assertSee("/{$tenant->slug}?odeme={$order->id}", false);
+        ->assertSee('window.top.location.replace', false)->assertSee(tenantUrl($tenant->slug, "?odeme={$order->id}"), false);
 });
 
 it('ignores a return for an unknown order', function () {

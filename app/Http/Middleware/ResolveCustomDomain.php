@@ -9,7 +9,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/** A tenant's own domain (Faz 7): the same context ResolvePublicTenant sets for /{slug}. */
+/** A tenant's own domain (Faz 7): the same context ResolvePublicTenant sets for {slug}.{app_domain}. */
 final class ResolveCustomDomain
 {
     public function __construct(private readonly CurrentTenant $current) {}

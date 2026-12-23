@@ -25,6 +25,7 @@ beforeEach(function () {
         'database.connections.pgsql.options' => [],
         'payments.driver' => 'iyzico',
         'payments.iyzico.base_url' => 'https://api.iyzipay.com',
+        'payments.iyzico.webhook_signature_required' => true,
         'whatsapp.driver' => 'cloud',
         'bukla.otp.driver' => 'whatsapp',
         'services.google.driver' => 'google',

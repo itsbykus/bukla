@@ -21,6 +21,7 @@ use App\Http\Controllers\WhatsAppWebhookController;
 use App\Http\Middleware\ResolveCustomDomain;
 use App\Http\Middleware\ResolvePublicTenant;
 use App\Tenancy\SlugGenerator;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +39,25 @@ Route::domain('{customHost}')
         Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.custom.store');
         Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.custom.my');
         Route::get('/kvkk', [PublicPageController::class, 'privacy'])->name('public.custom.kvkk');
+    });
+
+/*
+ * Public tenant pages live on {slug}.{app_domain} (user decision 2026-12-23). The slug pattern itself
+ * excludes reserved words (admin, panel, www…), so these names can never shadow our own.
+ * Registered before every host-less route, which would otherwise match these hosts first.
+ */
+$reserved = implode('|', array_map(fn ($w) => preg_quote($w, '/'), SlugGenerator::RESERVED));
+$slugPattern = "(?!(?i:{$reserved})(?:/|$))[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*";
+
+Route::domain('{slug}.'.config('bukla.app_domain'))
+    ->middleware(ResolvePublicTenant::class)
+    ->where(['slug' => $slugPattern])
+    ->group(function () {
+        Route::get('/', [PublicPageController::class, 'bio'])->name('public.bio');
+        Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.store');
+        Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.my');
+        Route::get('/kvkk', [PublicPageController::class, 'privacy'])->name('public.kvkk');
+        Route::get('/ode/{offer}', PaymentLinkController::class)->whereNumber('offer')->middleware(['signed', 'throttle:30,1'])->name('public.pay');
     });
 
 // Caddy on-demand TLS asks here before issuing a certificate (Faz 7).
@@ -95,30 +115,10 @@ Route::get('/_bukla', function () {
     return view('bukla-preview');
 })->name('bukla.preview');
 
-/*
- * Public tenant pages. The slug pattern itself excludes reserved words (admin, panel, livewire…),
- * so these routes can never shadow our own, whatever the registration order. Uppercase is allowed
- * here only so ResolvePublicTenant can 301 it to lowercase.
- */
-$reserved = implode('|', array_map(fn ($w) => preg_quote($w, '/'), SlugGenerator::RESERVED));
-$slugPattern = "(?!(?i:{$reserved})(?:/|$))[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*";
+// The old path form ({app_domain}/{slug}/…) moves to the subdomain, query string kept.
+Route::get('/{slug}/{page?}', function (Request $request, string $slug, ?string $page = null) {
+    $url = rtrim(route('public.bio', ['slug' => mb_strtolower($slug)]), '/').'/'.$page;
+    $query = $request->getQueryString();
 
-Route::domain('{slug}.'.config('bukla.app_domain'))
-    ->middleware(ResolvePublicTenant::class)
-    ->where(['slug' => $slugPattern])
-    ->group(function () {
-        Route::get('/', [PublicPageController::class, 'bio'])->name('public.sub.bio');
-        Route::get('/magaza', [PublicPageController::class, 'store'])->name('public.sub.store');
-        Route::get('/randevularim', [PublicPageController::class, 'myBookings'])->name('public.sub.my');
-        Route::get('/kvkk', [PublicPageController::class, 'privacy'])->name('public.sub.kvkk');
-    });
-
-Route::middleware(ResolvePublicTenant::class)
-    ->where(['slug' => $slugPattern])
-    ->group(function () {
-        Route::get('/{slug}', [PublicPageController::class, 'bio'])->name('public.bio');
-        Route::get('/{slug}/magaza', [PublicPageController::class, 'store'])->name('public.store');
-        Route::get('/{slug}/randevularim', [PublicPageController::class, 'myBookings'])->name('public.my');
-        Route::get('/{slug}/kvkk', [PublicPageController::class, 'privacy'])->name('public.kvkk');
-        Route::get('/{slug}/ode/{offer}', PaymentLinkController::class)->whereNumber('offer')->middleware(['signed', 'throttle:30,1'])->name('public.pay');
-    });
+    return redirect()->away($query ? "{$url}?{$query}" : $url, 301);
+})->where(['slug' => $slugPattern, 'page' => 'magaza|randevularim|kvkk'])->name('public.legacy');

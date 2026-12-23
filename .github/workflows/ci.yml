@@ -30,13 +30,13 @@ jobs:
       DB_USERNAME: platform
       DB_PASSWORD: platform
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
           extensions: pdo_pgsql, intl, bcmath, gd, exif, zip
           coverage: none
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -60,7 +60,7 @@ jobs:
         ports: ["5432:5432"]
         options: --health-cmd pg_isready --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build -t bukla-app .
       - name: No secrets or local state in the image
         run: docker run --rm --entrypoint sh bukla-app -c 'test ! -e .env && test ! -e .local && test ! -e .git'
@@ -106,7 +106,7 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: sh deploy/db/ci-backup-test.sh
 
   deploy:

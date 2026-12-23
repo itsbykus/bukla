@@ -31,6 +31,6 @@ final class PaytrReturnController
             report($e); // the page says "checking", the callback or reconcile finishes it
         }
 
-        return response()->view('payments.paytr-return', ['url' => "/{$tenant->slug}?odeme={$orderId}"]);
+        return response()->view('payments.paytr-return', ['url' => route('public.bio', ['slug' => $tenant->slug, 'odeme' => $orderId])]);
     }
 }

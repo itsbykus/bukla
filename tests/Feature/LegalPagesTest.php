@@ -24,7 +24,7 @@ it('shows every platform document with its version', function () {
 it('fills the customer notice with the tenant\'s details', function () {
     publicTenant();
 
-    $this->get('/kadirberber/kvkk')->assertOk()
+    $this->get(tenantUrl('kadirberber', '/kvkk'))->assertOk()
         ->assertSee('Kadir Berber')->assertSee('veri sorumlusu')
         ->assertSee(LegalDocuments::version('musteri-aydinlatma'));
 });
@@ -32,7 +32,7 @@ it('fills the customer notice with the tenant\'s details', function () {
 it('hides the customer notice of a suspended tenant', function () {
     publicTenant()->changeStatus(TenantStatus::Suspended);
 
-    $this->get('/kadirberber/kvkk')->assertNotFound();
+    $this->get(tenantUrl('kadirberber', '/kvkk'))->assertNotFound();
 });
 
 it('marks drafts', function () {
@@ -50,7 +50,7 @@ it('falls back to TR/tr', function () {
 it('marks a legal text shown in Turkish on an English page', function () {
     publicTenant()->update(['locale' => 'en']);
 
-    $this->get('/kadirberber/kvkk')->assertOk()
+    $this->get(tenantUrl('kadirberber', '/kvkk'))->assertOk()
         ->assertSee('This text is available in Turkish only.')->assertSee('veri sorumlusu');
     expect(LegalDocuments::render('aydinlatma'))->not->toContain('This text is available in Turkish only.');
 });
@@ -61,10 +61,10 @@ it('refuses an unknown document', function () {
 
 it('links the notices from public pages', function () {
     publicTenant();
-    $cookies = route('legal.show', 'cerez');
+    $cookies = tenantUrl('kadirberber', '/yasal/cerez'); // host-less routes keep the visitor's host
 
-    $this->get('/kadirberber')->assertOk()->assertSee('href="/kadirberber/kvkk"', false)->assertSee('href="'.$cookies.'"', false);
-    $this->get('/kadirberber/randevularim')->assertOk()->assertSee('href="/kadirberber/kvkk"', false)->assertSee('href="'.$cookies.'"', false);
+    $this->get(tenantUrl('kadirberber'))->assertOk()->assertSee('href="/kvkk"', false)->assertSee('href="'.$cookies.'"', false);
+    $this->get(tenantUrl('kadirberber', '/randevularim'))->assertOk()->assertSee('href="/kvkk"', false)->assertSee('href="'.$cookies.'"', false);
 });
 
 it('links the customer notice from the booking details step, free bookings too', function () {

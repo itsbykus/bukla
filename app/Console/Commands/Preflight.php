@@ -67,6 +67,7 @@ class Preflight extends Command
             [empty(config('database.connections.pgsql.options')[PDO::ATTR_PERSISTENT] ?? false), 'DB connection must not be persistent'],
             [config('payments.driver') === 'iyzico', 'PAYMENT_DRIVER must be iyzico'],
             [config('payments.iyzico.base_url') === 'https://api.iyzipay.com', 'IYZICO_BASE_URL must be the live API'],
+            [config('payments.iyzico.webhook_signature_required') === true, 'IYZICO_WEBHOOK_SIGNATURE_REQUIRED must be true'],
             [config('whatsapp.driver') === 'cloud', 'WHATSAPP_DRIVER must be cloud'],
             [config('bukla.otp.driver') === 'whatsapp', 'OTP_DRIVER must be whatsapp'],
             [config('services.google.driver') === 'google', 'GOOGLE_DRIVER must be google'],

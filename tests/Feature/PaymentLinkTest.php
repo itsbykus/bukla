@@ -63,6 +63,19 @@ it('pays a package through a signed link without an OTP', function () {
     expect(app(CurrentTenant::class)->run($tenant, fn () => CustomerPackage::query()->where('order_id', $order->id)->value('sessions_total')))->toBe(4);
 });
 
+it('limits payment attempts per visitor with the tenant\'s booking limit', function () {
+    [$tenant, , $customer, $package] = linkFixture();
+    $tenant->forceFill(['booking_attempts_per_hour' => 1])->save();
+    $params = ['tenantId' => $tenant->id, 'offerId' => $package->id, 'customerId' => $customer->id];
+    app(CurrentTenant::class)->clear();
+
+    Livewire::test(PaymentLinkSheet::class, $params)->set('consent', true)->call('pay')->assertSet('step', 'pay');
+    Livewire::test(PaymentLinkSheet::class, $params)->set('consent', true)->call('pay')
+        ->assertSet('step', 'consent')->assertSet('error', __('booking.errors.too_many'));
+
+    expect(app(CurrentTenant::class)->run($tenant, fn () => Order::count()))->toBe(1);
+});
+
 it('refuses an expired or tampered link', function () {
     [$tenant, , $customer, $package] = linkFixture();
     $url = linkFor($tenant, $customer, $package);
@@ -116,7 +129,7 @@ it('sends the link from the customer page', function () {
     Bus::assertDispatched(SendCustomerMessage::class, fn (SendCustomerMessage $job) => $job->kind === 'payment_link'
         && $job->customerId === $customer->id
         && $job->params[2] === '4 Seans Paketi'
-        && str_contains($job->params[3], "/{$tenant->slug}/ode/{$package->id}") && str_contains($job->params[3], 'signature='));
+        && str_contains($job->params[3], tenantUrl($tenant->slug, "/ode/{$package->id}")) && str_contains($job->params[3], 'signature='));
 });
 
 it('does not give staff the payment link action', function () {

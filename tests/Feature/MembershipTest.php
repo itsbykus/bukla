@@ -77,7 +77,7 @@ function usable(Tenant $tenant, Offer $service, string $utc): ?CustomerPackage
 it('sells a membership and books covered services from it', function () {
     [$tenant, , $service, , $membership] = membershipFixture();
     app(CurrentTenant::class)->clear();
-    $this->get("/{$tenant->slug}/magaza")->assertOk()->assertSee('Aylık sınırsız kesim')->assertSee(__('bukla.offer.cta.membership'));
+    $this->get(tenantUrl($tenant->slug, '/magaza'))->assertOk()->assertSee('Aylık sınırsız kesim')->assertSee(__('bukla.offer.cta.membership'));
 
     // Bought through the sheet like any package.
     Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
@@ -151,7 +151,7 @@ it('refuses a membership offer on Başlangıç', function () {
     livewire(CreateOffer::class)->fillForm(['type' => 'membership', 'name' => 'Üyelik', 'price_minor' => '1500'])
         ->call('create')->assertHasFormErrors(['type']);
     app(CurrentTenant::class)->clear();
-    $this->get("/{$tenant->slug}/magaza")->assertDontSee('Aylık sınırsız kesim');
+    $this->get(tenantUrl($tenant->slug, '/magaza'))->assertDontSee('Aylık sınırsız kesim');
 });
 
 it('lets the esnaf create a membership on Standart', function () {

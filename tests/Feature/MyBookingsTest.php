@@ -187,9 +187,9 @@ it('links to my bookings from the done screen', function () {
     Livewire::test(BookingSheet::class, ['tenantId' => $tenant->id])
         ->call('openFor', $offer->id)->set('time', '10:00')->call('next')
         ->set('name', 'Zeynep Kaya')->set('phone', '0532 123 45 67')->call('book')->passOtp()
-        ->assertSet('step', 'done')->assertSee("/{$tenant->slug}/randevularim?c=", false);
+        ->assertSet('step', 'done')->assertSee(tenantUrl($tenant->slug, '/randevularim?c='), false);
 
-    $this->get("/{$tenant->slug}")->assertSee("/{$tenant->slug}/randevularim", false);
+    $this->get(tenantUrl($tenant->slug))->assertSee('href="/randevularim"', false);
 });
 
 /** bookingFixture + the owner + a customer for +905321234567 (Monday 2027-01-04 09.00 Istanbul). */

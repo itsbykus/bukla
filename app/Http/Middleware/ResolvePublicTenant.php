@@ -11,8 +11,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Public tenant pages (/{slug}, /{slug}/magaza, {slug}.{app_domain}): finds the active tenant,
- * sets its context (scope + RLS, never bypass) and its language. Uppercase slugs → 301 lowercase.
+ * Public tenant pages on {slug}.{app_domain}: finds the active tenant, sets its context
+ * (scope + RLS, never bypass) and its language. Host names arrive lowercase.
  */
 final class ResolvePublicTenant
 {
@@ -20,15 +20,7 @@ final class ResolvePublicTenant
 
     public function handle(Request $request, Closure $next): Response
     {
-        $slug = (string) $request->route('slug');
-        $lower = mb_strtolower($slug);
-
-        if ($slug !== $lower) {
-            $path = preg_replace('#^/'.preg_quote($slug, '#').'(?=/|$)#', '/'.$lower, $request->getPathInfo());
-
-            return redirect()->to($request->getSchemeAndHttpHost().$path, 301);
-        }
-
+        $slug = mb_strtolower((string) $request->route('slug'));
         abort_if(SlugGenerator::isReserved($slug), 404);
 
         Rls::setBypass(false);

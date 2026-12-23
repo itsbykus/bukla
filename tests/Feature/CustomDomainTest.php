@@ -2,11 +2,13 @@
 
 use App\Domains\DnsResolver;
 use App\Domains\FakeDnsResolver;
+use App\Domains\VerifyDomain;
 use App\Filament\Esnaf\Pages\DomainSettings;
 use App\Filament\Esnaf\Pages\Today;
 use App\Models\Tenant;
 use App\Models\TenantDomain;
 use App\Tenancy\CurrentTenant;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 use function Pest\Livewire\livewire;
 
@@ -63,6 +65,43 @@ it('refuses a domain that belongs to someone else or to the platform', function 
     expect(app(CurrentTenant::class)->run($other, fn () => TenantDomain::count()))->toBe(1);
 });
 
+it('lets an unverified claim never lock the real owner out', function () {
+    [$squatter] = bookingFixture(['plan_code' => 'standart']);
+    $claim = app(CurrentTenant::class)->run($squatter, fn () => TenantDomain::create(['domain' => 'salon.example.com', 'token' => str_repeat('s', 32)]));
+    domainTenant();
+
+    livewire(DomainSettings::class)->fillForm(['domain' => 'salon.example.com'])->call('save')->assertHasNoFormErrors();
+    $mine = TenantDomain::sole();
+    $this->dns->set('_bukla.salon.example.com', ["bukla-dogrulama={$mine->token}", 'bukla-dogrulama='.str_repeat('s', 32)]);
+    livewire(DomainSettings::class)->call('verify')->assertNotified(__('domains.verified'));
+
+    // Both records published, but the name is already proven by someone else.
+    expect(fn () => app(CurrentTenant::class)->run($squatter, fn () => app(VerifyDomain::class)->handle($claim)))
+        ->toThrow(UniqueConstraintViolationException::class);
+    expect(app(CurrentTenant::class)->run($squatter, fn () => $claim->fresh()->verified_at))->toBeNull();
+});
+
+it('stops serving a verified domain after three daily checks miss its record', function () {
+    $tenant = domainTenant();
+    $domain = verifiedDomain($tenant);
+    app(CurrentTenant::class)->clear();
+
+    app(VerifyDomain::class)->recheckAll();
+    app(VerifyDomain::class)->recheckAll();
+    expect(TenantDomain::servedTenant('salon.example.com')?->id)->toBe($tenant->id);
+
+    $this->dns->set('_bukla.salon.example.com', ['bukla-dogrulama='.str_repeat('a', 32)]);
+    app(VerifyDomain::class)->recheckAll();
+    expect(app(CurrentTenant::class)->run($tenant, fn () => $domain->fresh()->failed_checks))->toBe(0);
+
+    $this->dns->set('_bukla.salon.example.com', []);
+    foreach (range(1, VerifyDomain::MAX_FAILED_CHECKS) as $_) {
+        app(VerifyDomain::class)->recheckAll();
+    }
+    expect(TenantDomain::servedTenant('salon.example.com'))->toBeNull()
+        ->and(app(CurrentTenant::class)->run($tenant, fn () => $domain->fresh()->verified_at))->toBeNull();
+});
+
 it('starts over when the domain is changed', function () {
     $tenant = domainTenant();
     verifiedDomain($tenant);
@@ -104,7 +143,7 @@ it('stops serving the domain after a downgrade', function () {
     app(CurrentTenant::class)->clear();
 
     $this->get('http://salon.example.com/')->assertNotFound();
-    $this->get('/kadirberber')->assertOk()->assertSee('Kadir Berber');
+    $this->get(tenantUrl('kadirberber'))->assertOk()->assertSee('Kadir Berber');
 });
 
 it('keeps the page closed on Başlangıç', function () {

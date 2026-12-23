@@ -67,7 +67,7 @@ it('confirms a booking from the sheet, a paid return and the panel once each', f
     expect(sentKinds($fx[0]))->toBe(['confirmation']);
     $params = app(WhatsAppGateway::class)->callsTo('sendTemplate');
     expect(end($params)['bodyParams'])->toMatchArray([0 => 'Zeynep Kaya', 3 => '4 Ocak Pazartesi 11.00'])
-        ->and(end($params)['bodyParams'][4])->toContain("/{$fx[0]->slug}/randevularim?c=");
+        ->and(end($params)['bodyParams'][4])->toContain(tenantUrl($fx[0]->slug, '/randevularim?c='));
 });
 
 it('tells the customer about a reschedule and a cancellation', function () {

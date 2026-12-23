@@ -41,6 +41,6 @@ final class PaymentReturnController
             report($e);
         }
 
-        return redirect("/{$tenant->slug}?odeme={$orderId}", 303);
+        return redirect(route('public.bio', ['slug' => $tenant->slug, 'odeme' => $orderId]), 303);
     }
 }

@@ -94,11 +94,11 @@ it('shows the branding again after a downgrade', function () {
     [$tenant] = threeStaff();
     $tenant->changePlan('standart');
     app(CurrentTenant::class)->clear();
-    $this->get("/{$tenant->slug}")->assertOk()->assertDontSee(__('bukla.built_with', ['brand' => mb_strtolower(config('bukla.name'))]));
+    $this->get(tenantUrl($tenant->slug))->assertOk()->assertDontSee(__('bukla.built_with', ['brand' => mb_strtolower(config('bukla.name'))]));
 
     $tenant->fresh()->changePlan('baslangic');
     app(CurrentTenant::class)->clear();
-    $this->get("/{$tenant->slug}")->assertOk()->assertSee(__('bukla.built_with', ['brand' => mb_strtolower(config('bukla.name'))]));
+    $this->get(tenantUrl($tenant->slug))->assertOk()->assertSee(__('bukla.built_with', ['brand' => mb_strtolower(config('bukla.name'))]));
 });
 
 it('maps every offer type to one feature', function () {

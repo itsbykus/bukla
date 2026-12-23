@@ -10,6 +10,7 @@ use App\Enums\LocationMode;
 use App\Filament\Esnaf\Resources\Appointments\AppointmentResource;
 use App\Models\Offer;
 use App\Models\StaffMember;
+use App\Panel\Visibility;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
@@ -25,6 +26,9 @@ class CreateAppointment extends CreateRecord
     protected function handleRecordCreation(array $data): Model
     {
         $tz = Filament::getTenant()->timezone;
+        if (! Visibility::isOwner() && ! in_array((int) ($data['staff_member_id'] ?? 0), Visibility::staffIds(), true)) {
+            throw ValidationException::withMessages(['data.staff_member_id' => __('validation.in', ['attribute' => __('appointments.fields.staff')])]);
+        }
 
         try {
             return app(BookAppointment::class)->handle(

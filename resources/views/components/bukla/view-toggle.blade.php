@@ -2,7 +2,7 @@
     Bio / Mağaza switch under the profile header (the container makes it sticky).
     Default is always bio; with shop-count 0 the Mağaza option is hidden.
     Alpine: binds to the variable named by `model` (default "view") in the surrounding x-data,
-    so the page decides what a switch does (e.g. history.pushState to /{slug} or /{slug}/magaza).
+    so the page decides what a switch does (e.g. history.pushState to / or /magaza).
 --}}
 @props(['value' => 'bio', 'shopCount' => 0, 'model' => 'view'])
 

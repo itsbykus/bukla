@@ -19,6 +19,7 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
+        <env name="BUKLA_APP_DOMAIN" value="bukla.app"/>
         <env name="PAYMENT_DRIVER" value="fake"/>
         <env name="OTP_DRIVER" value="array"/>
         <env name="WHATSAPP_DRIVER" value="fake"/>

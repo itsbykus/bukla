@@ -111,7 +111,7 @@ it('shows the staff choice only when several people provide the service', functi
 it('is placed on the public page and opened from the offer cards', function () {
     app(CurrentTenant::class)->run($this->tenant, fn () => Offer::query()->update(['name' => 'Saç Kesimi']));
 
-    $this->get("/{$this->tenant->slug}/magaza")
+    $this->get(tenantUrl($this->tenant->slug, '/magaza'))
         ->assertSeeLivewire(BookingSheet::class)
         ->assertSee("\$dispatch('open-booking', { offerId: {$this->offer->id} })", false);
 });

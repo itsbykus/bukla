@@ -7,8 +7,10 @@ use App\Filament\Esnaf\Resources\Appointments\Pages\ListAppointments;
 use App\Filament\Esnaf\Resources\Customers\Pages\ListCustomers;
 use App\Models\Appointment;
 use App\Models\Customer;
+use App\Models\StaffMember;
 use App\Models\Tenant;
 use App\Models\User;
+use App\Models\WorkingHour;
 use App\Tenancy\CurrentTenant;
 use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
@@ -88,6 +90,29 @@ it('lets the esnaf book a phone appointment inside the minimum notice', function
     $a = Appointment::sole();
     expect($a->starts_at->equalTo(CarbonImmutable::parse('2027-01-04 09:30', 'Europe/Istanbul')))->toBeTrue()
         ->and($a->customer->phone)->toBe('+905321112233');
+});
+
+it('lets staff book only for themselves', function () {
+    $colleague = StaffMember::factory()->create(['name' => 'Mehmet']);
+    foreach (range(1, 6) as $weekday) {
+        WorkingHour::create(['staff_member_id' => $colleague->id, 'weekday' => $weekday, 'starts_at' => '09:00', 'ends_at' => '18:00']);
+    }
+    $this->offer->staffMembers()->attach($colleague);
+    $user = User::factory()->create();
+    $user->tenants()->attach($this->tenant, ['role' => 'staff']);
+    $this->staff->update(['user_id' => $user->id]);
+    $this->actingAs($user);
+    $form = [
+        'offer_id' => $this->offer->id, 'date' => '2027-01-04', 'time' => '09:30',
+        'location' => 'in_person', 'customer_name' => 'Telefon Müşterisi', 'customer_phone' => '0532 111 22 33',
+    ];
+
+    livewire(CreateAppointment::class)->fillForm($form + ['staff_member_id' => $colleague->id])->call('create')->assertHasFormErrors(['staff_member_id']);
+    livewire(CreateAppointment::class)->fillForm($form + ['staff_member_id' => null])->call('create')->assertHasFormErrors(['staff_member_id']);
+    expect(Appointment::count())->toBe(0);
+
+    livewire(CreateAppointment::class)->fillForm($form + ['staff_member_id' => $this->staff->id])->call('create')->assertHasNoFormErrors();
+    expect(Appointment::sole()->staff_member_id)->toBe($this->staff->id);
 });
 
 it('never lets the esnaf book a past day even with a long notice setting', function () {

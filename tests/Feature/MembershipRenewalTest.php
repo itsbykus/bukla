@@ -73,7 +73,7 @@ it('sends one renewal link three days before the period ends', function () {
         ->and($job->params[0])->toBe('Zeynep Kaya')
         ->and($job->params[1])->toBe('Aylık sınırsız kesim')
         ->and($job->params[2])->toBe('10 Şubat')
-        ->and($job->params[3])->toContain("/{$tenant->slug}/ode/{$membership->id}")->toContain('signature=');
+        ->and($job->params[3])->toContain(tenantUrl($tenant->slug, "/ode/{$membership->id}"))->toContain('signature=');
 });
 
 it('sends the renewal only once', function () {

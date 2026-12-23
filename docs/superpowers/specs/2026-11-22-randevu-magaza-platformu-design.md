@@ -103,7 +103,7 @@ Görsel referans: `.superpowers/brainstorm/*/content/bio-magaza-v2.html`, **A se
   - Profil başlığı (avatar, ad, kısa unvan, konum) iki görünümde de görünür.
   - Altında **üstte yapışık duran Bio / Mağaza düğmesi** var. Sayfa kaydırılırken de görünür kalır **[Karar]**.
   - Geçiş anlık olur, sayfa yeniden yüklenmez.
-- **Adresler:** Her görünümün kendi adresi vardır: `/{slug}` (Bio) ve `/{slug}/magaza`. İkisi de sunucuda oluşturulur (SEO için) ve paylaşılabilir **[Öneri/Claude]**.
+- **Adresler:** Her görünümün kendi adresi vardır: `{slug}.bukla.app` (Bio) ve `{slug}.bukla.app/magaza`. İkisi de sunucuda oluşturulur (SEO için) ve paylaşılabilir **[Öneri/Claude]**.
 - **Varsayılan görünüm her zaman Bio'dur [Karar].** Ayarlanabilir değildir.
 - Mağaza düğmesinde ürün sayısı görünür ("Mağaza · 6"). Mağaza boşsa düğme gizlenir **[Öneri/Claude]**.
 - **Bio'nun içeriği:** Tanıtım metni, sosyal medya ikonları, sıralanabilir link listesi, öne çıkan "Randevu al" düğmesi, konum ve çalışma saatleri, esnafın elle girdiği müşteri yorumları, WhatsApp'tan yaz düğmesi.
@@ -114,7 +114,7 @@ Görsel referans: `.superpowers/brainstorm/*/content/bio-magaza-v2.html`, **A se
 - **Sepet yok [Karar]:** Her teklif tek tıkla doğrudan ödenir.
 - **Randevu penceresi:** "Randevu al"a basınca alttan bir pencere açılır. Sırasıyla tarih, (varsa) personel, saat ve yer (online / yüz yüze) seçilir, sonra ödemeye geçilir. Sayfadan çıkılmaz.
 - **Adres yapısı:**
-  - Başlangıç ve Standart paketler: `bukla.app/{slug}` ya da `{slug}.bukla.app`. Hangisinin birincil olacağı **[Builder]**, ikisi de desteklenmeli.
+  - Tüm paketler: `{slug}.bukla.app` **[Karar 2026-12-23]**. Eski `bukla.app/{slug}` adresleri kalıcı olarak (301) oraya yönlenir.
   - Standart ve Profesyonel paketler: esnafın kendi alan adı. SSL sertifikası otomatik alınır (§13).
 - **Görünüm ayarları:** Esnaf panelden tema rengi, kapak görseli ve logo seçer. Ücretsiz pakette sayfanın altında "bukla ile oluşturuldu" yazısı görünür.
 
@@ -323,7 +323,7 @@ Canlıya çıkış kapsamın tamamı hazır olduğunda yapılacak. Ama işler ş
 
 ## 18. Uygulayıcıya bırakılanlar
 
-- Birincil adres yapısı (`bukla.app/{slug}` mi, `{slug}.bukla.app` mi), OTP hatırlama süresi
+- ~~Birincil adres yapısı~~ (2026-12-23: `{slug}.bukla.app`), OTP hatırlama süresi
 - "Farketmez" seçildiğinde personel atama kuralı
 - Abonelik tahsilatı başarısız olduğunda yeniden deneme süresi
 - Paket düşürüldüğünde hangi verinin pasife alınacağının ayrıntıları

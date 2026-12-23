@@ -163,7 +163,7 @@ class EditPage extends Page
     {
         return [
             Action::make('view')->label(__('page.actions.view'))->color('gray')
-                ->url(fn () => url('/'.$this->tenant()->slug))->openUrlInNewTab(),
+                ->url(fn () => $this->tenant()->publicUrl())->openUrlInNewTab(),
         ];
     }
 

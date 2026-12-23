@@ -30,7 +30,7 @@ it('saves the bio and links and shows them on the public page', function () {
         ->fillForm(pageForm(['bio' => 'Kilo yönetimi.', 'links' => [['label' => 'Tarifler', 'url' => 'https://example.com/tarif']]]))
         ->call('save')->assertHasNoFormErrors();
 
-    $this->get('/aysediyet')->assertSee('Kilo yönetimi.')->assertSee('Tarifler')->assertSee('https://example.com/tarif');
+    $this->get(tenantUrl('aysediyet'))->assertSee('Kilo yönetimi.')->assertSee('Tarifler')->assertSee('https://example.com/tarif');
 });
 
 it('refuses links that are not http(s)', function () {
@@ -42,7 +42,7 @@ it('refuses links that are not http(s)', function () {
 it('escapes markup typed into the bio', function () {
     livewire(EditPage::class)->fillForm(pageForm(['bio' => '<script>alert(1)</script>']))->call('save')->assertHasNoFormErrors();
 
-    $this->get('/aysediyet')->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
+    $this->get(tenantUrl('aysediyet'))->assertDontSee('<script>alert(1)</script>', false)->assertSee('&lt;script&gt;', false);
 });
 
 it('normalises the WhatsApp number and rejects junk', function () {

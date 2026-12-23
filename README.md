@@ -61,7 +61,7 @@ flowchart LR
 ## Neler var
 
 **Esnaf sayfası ve randevu**
-- `{alan-adı}/{esnaf}` adresinde herkese açık sayfa ve mağaza. Esnaf kendi alan adını da bağlayabilir; sertifika Caddy ile anında alınır.
+- `{esnaf}.{alan-adı}` adresinde herkese açık sayfa ve mağaza (eski `{alan-adı}/{esnaf}` biçimi oraya yönlenir). Esnaf kendi alan adını da bağlayabilir; sertifika Caddy ile anında alınır.
 - Hizmet, personel, çalışma saatleri ve tatiller. Uygun saatler bunlardan hesaplanır, aynı saat iki kez satılmaz.
 - Telefon doğrulamalı randevu, iptal ve erteleme kuralları, "Randevularım" sayfası.
 - Paketler (ör. 10 seans), aylık yenilenen üyelikler, satın alınınca indirilen dijital dosyalar.

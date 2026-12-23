@@ -100,15 +100,15 @@ class DomainSettings extends Page
             return;
         }
 
-        try {
-            // Own savepoint: a taken name must not poison the page's transaction.
-            DB::transaction(function () use ($current, $domain) {
-                $current?->delete();
-                TenantDomain::create(['domain' => $domain, 'token' => Str::lower(Str::random(32))]);
-            });
-        } catch (UniqueConstraintViolationException) {
+        // Only a proven name is taken: an unverified claim must not lock the real owner out.
+        if (TenantDomain::verifiedElsewhere($domain)) {
             throw ValidationException::withMessages(['data.domain' => __('domains.errors.taken')]);
         }
+
+        DB::transaction(function () use ($current, $domain) {
+            $current?->delete();
+            TenantDomain::create(['domain' => $domain, 'token' => Str::lower(Str::random(32))]);
+        });
 
         $this->form->fill(['domain' => $domain]);
         Notification::make()->success()->title(__('domains.saved'))->send();
@@ -121,7 +121,15 @@ class DomainSettings extends Page
             return;
         }
 
-        $verify->handle($domain)
+        try {
+            $verified = $verify->handle($domain);
+        } catch (UniqueConstraintViolationException) {
+            Notification::make()->danger()->title(__('domains.errors.taken'))->send();
+
+            return;
+        }
+
+        $verified
             ? Notification::make()->success()->title(__('domains.verified'))->send()
             : Notification::make()->warning()->title(__('domains.not_verified'))->send();
     }

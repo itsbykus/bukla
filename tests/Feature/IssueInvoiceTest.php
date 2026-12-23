@@ -68,7 +68,7 @@ it('issues an e-archive when an order is paid', function () {
     $draft = invoiceProvider()->callsTo('createSalesInvoice')[0]['draft'];
     expect($draft->issueDate)->toBe('2027-01-04')->and($draft->vatRate)->toBe(20)->and($draft->netUnitPrice)->toBe('375.0000')
         ->and($draft->lineDescription)->toBe('5 Seans Paketi')->and($draft->contactName)->toBe('Zeynep Kaya')
-        ->and($draft->saleUrl)->toBe(url('/'.$tenant->slug))->and($draft->paymentPlatform)->toBe('iyzico');
+        ->and($draft->saleUrl)->toBe(tenantUrl($tenant->slug, ''))->and($draft->paymentPlatform)->toBe('iyzico');
 });
 
 it('does nothing without a connection or with auto issue off', function () {

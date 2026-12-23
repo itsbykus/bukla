@@ -108,7 +108,7 @@ it('refunds a late payment when the time was taken', function () {
     gateway()->settle($order->provider_token, paid: true);
 
     $this->post('/odeme/donus', ['token' => $order->provider_token])
-        ->assertRedirect("/gecodeme?odeme={$order->id}");
+        ->assertRedirect(tenantUrl('gecodeme', "?odeme={$order->id}"));
 
     app(CurrentTenant::class)->run($fx[0], function () use ($order) {
         $order = $order->fresh();
@@ -118,7 +118,7 @@ it('refunds a late payment when the time was taken', function () {
             ->and($order->refunds()->sole()->commission_minor)->toBe($order->commission_minor)
             ->and($order->appointment->cancellation_reason)->toBe('slot_lost');
     });
-    $this->get("/gecodeme?odeme={$order->id}")->assertSee(__('booking.result.slot_lost'));
+    $this->get(tenantUrl('gecodeme', "/?odeme={$order->id}"))->assertSee(__('booking.result.slot_lost'));
 });
 
 it('keeps a fraud review pending and settles it on reconcile', function () {
@@ -150,9 +150,9 @@ it('shows the result in the sheet after the return', function () {
     gateway()->settle($order->provider_token, paid: true);
 
     $this->post('/odeme/donus', ['token' => $order->provider_token])
-        ->assertStatus(303)->assertRedirect("/sonuc?odeme={$order->id}");
+        ->assertStatus(303)->assertRedirect(tenantUrl('sonuc', "?odeme={$order->id}"));
 
-    $this->get("/sonuc?odeme={$order->id}")->assertOk()->assertSee(__('booking.result.paid'));
+    $this->get(tenantUrl('sonuc', "/?odeme={$order->id}"))->assertOk()->assertSee(__('booking.result.paid'));
 });
 
 it('settles the fake payment page from its own buttons', function () {
@@ -170,8 +170,8 @@ it('never shows another tenant\'s order on the result page', function () {
     gateway()->settle($order->provider_token, paid: true);
     complete($fx, $order);
 
-    $this->get("/ikinci?odeme={$order->id}")->assertOk()->assertDontSee(__('booking.result.paid'));
-    $this->get('/birinci?odeme=not-a-ulid')->assertOk()->assertDontSee(__('booking.result.paid'));
+    $this->get(tenantUrl('ikinci', "/?odeme={$order->id}"))->assertOk()->assertDontSee(__('booking.result.paid'));
+    $this->get(tenantUrl('birinci', '/?odeme=not-a-ulid'))->assertOk()->assertDontSee(__('booking.result.paid'));
 });
 
 it('redirects an unknown token home without an error', function () {
@@ -196,10 +196,10 @@ it('shows "checking" instead of an error when the provider does not answer on re
     $order = pendingOrder($fx);
     gateway()->failNext('fetchCheckout', 'timeout', retryable: true);
 
-    $this->post('/odeme/donus', ['token' => $order->provider_token])->assertRedirect("/yavas?odeme={$order->id}");
+    $this->post('/odeme/donus', ['token' => $order->provider_token])->assertRedirect(tenantUrl('yavas', "?odeme={$order->id}"));
 
     app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::Pending));
-    $this->get("/yavas?odeme={$order->id}")->assertSee(__('booking.result.pending'));
+    $this->get(tenantUrl('yavas', "/?odeme={$order->id}"))->assertSee(__('booking.result.pending'));
 });
 
 // Review I5
@@ -240,7 +240,7 @@ it('keeps a refund the provider refused as pending and retries it', function () 
     app(CurrentTenant::class)->run($fx[0], fn () => expect($order->fresh()->status)->toBe(OrderStatus::RefundPending)
         ->and($order->fresh()->refund_due_minor)->toBe(45000)
         ->and($order->fresh()->refunds()->count())->toBe(0));
-    $this->get("/iadebekliyor?odeme={$order->id}")->assertSee(__('booking.result.refund_pending'));
+    $this->get(tenantUrl('iadebekliyor', "/?odeme={$order->id}"))->assertSee(__('booking.result.refund_pending'));
 
     app(ReconcilePendingOrders::class)->handle();
 

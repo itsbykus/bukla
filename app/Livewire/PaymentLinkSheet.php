@@ -11,6 +11,7 @@ use App\Payments\PaymentProviderError;
 use App\Tenancy\CurrentTenant;
 use App\Tenancy\Rls;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
@@ -67,6 +68,15 @@ class PaymentLinkSheet extends Component
             return;
         }
         $this->validate(['consent' => ['accepted']], ['consent.accepted' => __('booking.errors.consent')]);
+
+        // Each attempt opens a provider session; a reloaded link starts at "consent" again.
+        $throttle = "payment-link:{$this->tenant->id}:".request()->ip();
+        if (RateLimiter::tooManyAttempts($throttle, $this->tenant->booking_attempts_per_hour)) {
+            $this->error = __('booking.errors.too_many');
+
+            return;
+        }
+        RateLimiter::hit($throttle, 3600);
 
         $customer = Customer::query()->findOrFail($this->customerId);
         try {
