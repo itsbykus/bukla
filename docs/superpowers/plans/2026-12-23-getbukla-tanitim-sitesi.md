@@ -118,7 +118,7 @@
 - [x] **Step 2:** `npx wrangler d1 create getbukla` → `database_id` `wrangler.jsonc`'ye; `npx wrangler d1 migrations apply getbukla --remote` → 0001 uygulandı.
 - [x] **Step 3:** Turnstile widget'ı (API ya da panel; alan adları `getbukla.com`), site anahtarı `vars`'a; `npx wrangler secret put TURNSTILE_SECRET` ve `RATE_SALT` (rastgele 32 bayt, ekrana yazılmadan üretilip borulanır).
 - [x] **Step 4:** `npm run deploy`; Worker'a özel alan adı `getbukla.com` (`routes: [{ pattern: "getbukla.com", custom_domain: true }]`); `www.getbukla.com` → `https://getbukla.com` 301 (Redirect Rule); `bukla.app` ve `www.bukla.app` → `https://getbukla.com` 302 (Redirect Rule; `bukla.app` zonunda DNS kaydı gerekirse proxied `AAAA 100::`).
-- [ ] **Step 5 (hedef adres doğrulaması bekliyor):** Email Routing: `getbukla.com`'da etkinleştir, `destek@getbukla.com` → `destek@bykus.tr` (hedef adres doğrulama e-postasını kullanıcı onaylar).
+- [x] **Step 5:** Email Routing: `getbukla.com`'da etkinleştir, `destek@getbukla.com` → `destek@bykus.tr` (hedef adres doğrulama e-postasını kullanıcı onaylar).
 - [x] **Step 6: Doğrulama:** `curl -sI https://getbukla.com` 200; `/belgeler/`, `/destek/`, `/aydinlatma/`, olmayan sayfa 404; `curl https://getbukla.com/api/adres/admin` → `gecersiz`; `curl -sI https://bukla.app` 302 → getbukla.com; tarayıcıda gerçek bir ayırma yapılır ve `npx wrangler d1 execute getbukla --remote --command "select slug from reservations"` ile görülür, sonra o deneme satırı silinir.
 - [x] **Step 7:** Yetki yetmeyen her adım kullanıcıya panel adımı olarak yazılır. Commit `chore(site): cloudflare kurulumu`.
 
