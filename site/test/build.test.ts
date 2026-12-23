@@ -70,7 +70,7 @@ describe("built site", () => {
   });
 
   it("shows the example screens on the home page", () => {
-    expect(read("index.html")).toMatch(/<img src="\/assets\/cihazlar\.png" width="1600" height="930" alt="[^"]{40,}"/);
+    expect(read("index.html")).toMatch(/<img src="\/assets\/cihazlar\.png" width="1600" height="1000" alt="[^"]{40,}"/);
     expect(statSync(path.join(dist, "assets/cihazlar.png")).size).toBeGreaterThan(50_000);
   });
 
