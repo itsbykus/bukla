@@ -29,6 +29,7 @@
           <span><a href="/aydinlatma/" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum; e-postamın ve seçtiğim adresin bu amaçla işlenmesine ve yurt dışında (Cloudflare, ABD) saklanmasına açık rıza veriyorum.</span>
         </label>
         <div class="cf-turnstile" data-sitekey="{{turnstile}}" data-language="tr"></div>
+        <script>if (innerWidth < 360) document.currentScript.previousElementSibling.dataset.size = "compact"; // 300px box does not fit</script>
         <p class="hint is-bad" id="form-hata" aria-live="assertive"></p>
         <button class="bk-btn bk-btn-primary bk-btn-md bk-btn-block" type="submit" disabled>Adresimi ayır</button>
         <noscript><p class="note small">Adresini ayırmak için tarayıcında JavaScript açık olmalı.</p></noscript>

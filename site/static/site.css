@@ -25,6 +25,8 @@ p { margin: 0; }
 .lead { color: var(--ink-muted); max-width: 60ch; }
 
 .hero { display: grid; gap: var(--space-6); align-items: start; }
+/* Grid items default to min-width: auto: one wide child (the 300px Turnstile box) would widen the page on small phones. */
+.hero > * { min-width: 0; }
 @media (min-width: 840px) { .hero { grid-template-columns: 1.1fr 0.9fr; } }
 
 .card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); }
@@ -69,6 +71,7 @@ dl.faq dd { margin: var(--space-2) 0 0; color: var(--ink-muted); }
 a.bk-btn { text-decoration: none; }
 @media (max-width: 480px) {
   .menu { gap: var(--space-3); font-size: 14px; }
+  .card { padding: var(--space-5) var(--space-3); }
   .top .bk-logo-word { font-size: 22px; }
   .display-xl { font-size: 40px; line-height: 44px; }
   .display { font-size: 32px; line-height: 38px; }
