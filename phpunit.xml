@@ -21,6 +21,8 @@
         <env name="APP_ENV" value="testing"/>
         <env name="BUKLA_APP_DOMAIN" value="bukla.app"/>
         <env name="PAYMENT_DRIVER" value="fake"/>
+        <!-- Signature tests turn it on themselves; .env.example has it on for real setups. -->
+        <env name="IYZICO_WEBHOOK_SIGNATURE_REQUIRED" value="false"/>
         <env name="OTP_DRIVER" value="array"/>
         <env name="WHATSAPP_DRIVER" value="fake"/>
         <env name="GOOGLE_DRIVER" value="fake"/>
