@@ -21,6 +21,8 @@ final class SlugGenerator
         'register', 'kayit', 'destek', 'yardim', 'blog', 'fiyatlar', 'hakkimizda', 'iletisim',
         'kvkk', 'yasal', 'gizlilik', 'sozlesme', 'odeme', 'webhook', 'storage', 'assets', 'livewire',
         'filament', 'up',
+        // own hosts and brand names (getbukla.com reserves names before launch; site/src/slug-rules.json mirrors this list)
+        'sites', 'domains', 'bukla', 'getbukla',
         // Filament panel segments
         'new', 'logout', 'profile', 'password-reset', 'email-verification', 'email-change-verification',
         'multi-factor-authentication', 'push', 'google', 'parasut', 'fatura', 'gozunden-cik',
