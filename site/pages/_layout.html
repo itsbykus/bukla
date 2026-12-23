@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{baslik}}</title>
+  <meta name="description" content="{{aciklama}}">
+  <meta property="og:title" content="{{baslik}}">
+  <meta property="og:description" content="{{aciklama}}">
+  <meta name="theme-color" content="#0e5a4b">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/plus-jakarta-sans/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts.css">
+  <link rel="stylesheet" href="/assets/tokens.css">
+  <link rel="stylesheet" href="/assets/components.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip" href="#icerik">İçeriğe geç</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a href="/" class="bk-logo bk-logo-brand" aria-label="Bukla ana sayfa">
+        <svg class="bk-mark" width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M20 54V17c0-7-7-10-11-6-3 3-1 8 3 7" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="41" r="13" stroke="currentColor" stroke-width="7"/></svg>
+        <span class="bk-logo-word">bukla</span>
+      </a>
+      <nav aria-label="Ana menü" class="menu">
+        <a href="/belgeler/">Belgeler</a>
+        <a href="/destek/">Destek</a>
+        <a href="https://github.com/itsbykus/bukla">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="icerik">
+{{icerik}}
+  </main>
+  <footer class="foot">
+    <div class="wrap foot-row small">
+      <span>Bukla açık kaynaktır (MIT).</span>
+      <a href="/aydinlatma/">Aydınlatma metni</a>
+      <a href="/destek/">Destek</a>
+      <a href="https://github.com/itsbykus/bukla">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

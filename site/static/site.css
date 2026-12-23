@@ -1,0 +1,75 @@
+/* getbukla.com: values come from tokens.css; layout rules from docs/brand/MARKA-KITABI.md. */
+* { box-sizing: border-box; }
+html { background: var(--surface); }
+body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 22px; background: var(--surface); color: var(--ink); -webkit-font-smoothing: antialiased; }
+a { color: var(--bukla); }
+a:focus-visible, input:focus-visible, button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus-ring); border-radius: var(--radius-sm); }
+h1, h2, h3 { margin: 0; }
+p { margin: 0; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 0 var(--space-4); }
+.narrow { max-width: 680px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--space-4); top: var(--space-4); background: var(--surface-raised); padding: var(--space-2) var(--space-3); z-index: 1; }
+
+.top { border-bottom: 1px solid var(--line); }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 64px; }
+.top .bk-logo { gap: var(--space-2); text-decoration: none; }
+.top .bk-logo-word { font-size: 26px; }
+.menu { display: flex; gap: var(--space-4); }
+.menu a { color: var(--ink); text-decoration: none; font-weight: 600; padding: var(--space-2) 0; }
+.menu a:hover { color: var(--bukla); }
+
+.section { padding: var(--space-7) 0; }
+.section + .section { border-top: 1px solid var(--line); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+.lead { color: var(--ink-muted); max-width: 60ch; }
+
+.hero { display: grid; gap: var(--space-6); align-items: start; }
+@media (min-width: 840px) { .hero { grid-template-columns: 1.1fr 0.9fr; } }
+
+.card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: var(--space-5); }
+.soft { background: var(--bukla-soft); border-radius: var(--radius-lg); padding: var(--space-5); }
+
+.field { display: flex; flex-direction: column; gap: var(--space-1); }
+.field label { font-size: 13px; line-height: 16px; font-weight: 600; }
+.input, .slug-box { height: 48px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--surface-raised); color: var(--ink); font: inherit; font-size: 16px; }
+.input { padding: 0 var(--space-3); width: 100%; }
+.slug-box { display: flex; align-items: center; overflow: hidden; }
+.slug-box:focus-within { border-color: var(--bukla); }
+.slug-box input { border: 0; height: 100%; flex: 1; min-width: 0; padding: 0 var(--space-1) 0 var(--space-3); font: inherit; font-size: 16px; background: transparent; color: var(--ink); text-align: right; }
+.slug-box input:focus-visible { box-shadow: none; }
+.slug-box span { padding-right: var(--space-3); color: var(--ink-muted); }
+.hint { font-size: 13px; line-height: 18px; color: var(--ink-muted); min-height: 18px; }
+.hint.is-ok { color: var(--bukla); font-weight: 600; }
+.hint.is-bad { color: var(--danger); }
+.check { display: flex; gap: var(--space-2); align-items: flex-start; font-size: 13px; line-height: 18px; }
+.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--bukla); flex: none; }
+.done { display: none; }
+.form.is-done .form-fields { display: none; }
+.form.is-done .done { display: flex; }
+
+.grid { display: grid; gap: var(--space-4); }
+@media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.step-no { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius-pill); background: var(--bukla); color: var(--on-bukla); font-weight: 700; }
+ul.list { margin: 0; padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.doc h2 { margin-top: var(--space-6); }
+.doc p, .doc ul, .doc ol { margin-top: var(--space-3); }
+.doc ol { padding-left: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.note { background: var(--lokum); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+.links { display: flex; flex-direction: column; gap: var(--space-3); }
+dl.faq dt { font-weight: 700; margin-top: var(--space-5); }
+dl.faq dd { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+
+.foot { border-top: 1px solid var(--line); padding: var(--space-5) 0; }
+.foot-row { display: flex; flex-wrap: wrap; gap: var(--space-4); color: var(--ink-muted); }
+.foot a { color: var(--ink-muted); }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.stack > .bk-badge { align-self: flex-start; }
+a.bk-btn { text-decoration: none; }
+@media (max-width: 480px) {
+  .menu { gap: var(--space-3); font-size: 14px; }
+  .top .bk-logo-word { font-size: 22px; }
+  .display-xl { font-size: 40px; line-height: 44px; }
+  .display { font-size: 32px; line-height: 38px; }
+}

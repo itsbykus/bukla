@@ -1,0 +1,107 @@
+<!-- baslik: Bukla: Linkini paylaş, gerisi Bukla'da. -->
+<!-- aciklama: Randevu, kapora, paket ve dijital ürün satışı tek linkte. Bukla 2027'de açılıyor; adresini şimdiden ayır. -->
+<section class="section">
+  <div class="wrap hero">
+    <div class="stack">
+      <span class="bk-badge bk-badge-safran">Yakında</span>
+      <h1 class="display-xl">Linkini paylaş, gerisi Bukla'da.</h1>
+      <p class="body-lg lead">Kuaför, berber, diyetisyen, psikolog, koç ya da freelancer: tek linkle randevu ver, kapora al, paket ve dijital ürün sat. Müşterin hesap açmadan randevu alır ve öder.</p>
+      <p class="lead">Bukla 2027'de açılıyor. Adresini şimdiden ayır, açılınca ilk sen kullan.</p>
+    </div>
+
+    <form class="card form stack" id="ayir" novalidate>
+      <div class="form-fields stack">
+        <h2 class="heading">Adresini ayır</h2>
+        <div class="field">
+          <label for="ad">Sayfa adresin</label>
+          <div class="slug-box">
+            <input id="ad" name="ad" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="40" placeholder="esnafadi" aria-describedby="ad-durum" required>
+            <span aria-hidden="true">.bukla.app</span>
+          </div>
+          <p class="hint" id="ad-durum" aria-live="polite">Küçük harf, rakam ve tire. Örnek: kadir-berber</p>
+        </div>
+        <div class="field">
+          <label for="eposta">E-posta</label>
+          <input class="input" id="eposta" name="eposta" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <label class="check">
+          <input type="checkbox" id="onay" name="onay" required>
+          <span><a href="/aydinlatma/" target="_blank" rel="noopener">Aydınlatma metnini</a> okudum; e-postamın ve seçtiğim adresin bu amaçla işlenmesine ve yurt dışında (Cloudflare, ABD) saklanmasına açık rıza veriyorum.</span>
+        </label>
+        <div class="cf-turnstile" data-sitekey="{{turnstile}}" data-language="tr"></div>
+        <p class="hint is-bad" id="form-hata" aria-live="assertive"></p>
+        <button class="bk-btn bk-btn-primary bk-btn-md bk-btn-block" type="submit">Adresimi ayır</button>
+        <noscript><p class="note small">Adresini ayırmak için tarayıcında JavaScript açık olmalı.</p></noscript>
+      </div>
+      <div class="done stack" role="status">
+        <h2 class="heading">Adresin ayrıldı.</h2>
+        <p class="title" id="ayrilan"></p>
+        <p>Bukla 2027'de açılınca sana e-posta göndereceğiz. O e-postadan sonraki 14 gün içinde kayıt olursan adres senin.</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack">
+    <h2 class="title">Neler var</h2>
+    <div class="grid grid-2">
+      <div class="card stack">
+        <h3 class="heading">Sayfan ve randevuların</h3>
+        <ul class="list">
+          <li>Kendi adresinde tanıtım sayfası ve mağaza. İstersen kendi alan adınla.</li>
+          <li>Hizmetlerin, ekibin ve çalışma saatlerin. Boş saatler bunlardan hesaplanır, aynı saat iki kez satılmaz.</li>
+          <li>Müşterin telefonunu doğrulayıp randevu alır; iptal ve erteleme kurallarını sen belirlersin.</li>
+        </ul>
+      </div>
+      <div class="card stack">
+        <h3 class="heading">Ödeme</h3>
+        <ul class="list">
+          <li>Kapora ya da tam ödeme. Kaporasız randevu, gelmeyen müşteri demek.</li>
+          <li>Paran randevudan sonra kendi IBAN'ına geçer. IBAN atma, link at.</li>
+          <li>Paketler (ör. 10 seans), aylık üyelikler, indirilebilir dijital ürünler.</li>
+        </ul>
+      </div>
+      <div class="card stack">
+        <h3 class="heading">WhatsApp ve hatırlatmalar</h3>
+        <ul class="list">
+          <li>Onay ve hatırlatma mesajları kendi WhatsApp numarandan gider.</li>
+          <li>İstersen yapay zekâ asistanı WhatsApp'ta boş saatleri söyler ve randevu alır.</li>
+          <li>Google Takvim ile iki yönlü: dolu saatlerin randevuya kapanır.</li>
+        </ul>
+      </div>
+      <div class="card stack">
+        <h3 class="heading">Panelin</h3>
+        <ul class="list">
+          <li>Randevular, müşteriler, notlar ve kazançlar tek yerde.</li>
+          <li>Muhasebe özeti, Excel dışa aktarma, e-arşiv fatura.</li>
+          <li>Telefonuna anlık bildirim.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap stack">
+    <h2 class="title">Nasıl çalışır</h2>
+    <div class="grid grid-3">
+      <div class="stack"><span class="step-no">1</span><h3 class="heading">Sayfanı aç</h3><p>Hizmetlerini, fiyatlarını ve saatlerini gir. 5 dakikada sayfan yayında.</p></div>
+      <div class="stack"><span class="step-no">2</span><h3 class="heading">Linkini paylaş</h3><p>Instagram biyografine, WhatsApp durumuna, kartvizitine koy.</p></div>
+      <div class="stack"><span class="step-no">3</span><h3 class="heading">Gerisi Bukla'da</h3><p>Müşterin saatini seçer, kaporasını öder, hatırlatmasını alır.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="soft stack">
+      <h2 class="title">Açık kaynak</h2>
+      <p class="lead">Bukla'nın kodu herkese açık (MIT lisansı). Nasıl çalıştığını görebilir, kendi sunucunda deneyebilirsin.</p>
+      <p><a class="bk-btn bk-btn-secondary bk-btn-md" href="https://github.com/itsbykus/bukla">GitHub'da incele</a></p>
+    </div>
+  </div>
+</section>
+
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="/assets/form.js" defer></script>
