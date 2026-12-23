@@ -3,6 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 const dist = path.join(import.meta.dirname, "..", "dist");
+// The key build.mjs writes into the page: whatever wrangler.jsonc holds (test key locally, real key after deploy setup).
+const siteKey = JSON.parse(readFileSync(path.join(import.meta.dirname, "..", "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "")).vars.TURNSTILE_SITE_KEY;
 const read = (file: string) => readFileSync(path.join(dist, file), "utf8");
 
 const pages = [
@@ -36,8 +38,18 @@ describe("built site", () => {
     const html = read("index.html");
     expect(html).toContain("Linkini paylaş, gerisi Bukla'da.");
     expect(html).toContain("2027");
-    expect(html).toContain('data-sitekey="1x00000000000000000000AA"');
+    expect(html).toContain(`data-sitekey="${siteKey}"`);
     expect(html).toContain("<noscript>");
+  });
+
+  it("cannot submit without JavaScript, so the email never lands in a URL", () => {
+    expect(read("index.html")).toMatch(/<button[^>]*type="submit"[^>]*disabled/);
+    expect(read("assets/form.js")).toContain("button.disabled = false;");
+  });
+
+  it("moves focus to the result so screen readers announce it", () => {
+    expect(read("index.html")).toMatch(/<h2[^>]*tabindex="-1"[^>]*>Adresin ayrıldı/);
+    expect(read("assets/form.js")).toContain(".focus()");
   });
 
   it("keeps the promises on the support page", () => {

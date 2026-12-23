@@ -23,3 +23,5 @@ public/storage
 tests
 docs/superpowers
 docs/deploy
+# getbukla.com (Cloudflare): its .env holds the Cloudflare token
+site

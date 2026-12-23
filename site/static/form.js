@@ -6,6 +6,9 @@
   const hint = document.getElementById("ad-durum");
   const error = document.getElementById("form-hata");
   const defaultHint = hint.textContent;
+  const button = form.querySelector("button[type=submit]");
+  // Disabled in the HTML: without this script the browser would send the form as a GET, email in the URL.
+  button.disabled = false;
   const reasons = {
     bicim: "Yalnızca küçük harf, rakam ve tek tire kullan. Türkçe karakter ve boşluk olmaz.",
     uzunluk: "Adres 3 ile 40 karakter arasında olmalı.",
@@ -48,7 +51,6 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     error.textContent = "";
-    const button = form.querySelector("button[type=submit]");
     button.disabled = true;
     try {
       const res = await fetch("/api/bekleme", {
@@ -65,6 +67,7 @@
       if (res.ok) {
         document.getElementById("ayrilan").textContent = body.adres;
         form.classList.add("is-done");
+        form.querySelector(".done h2").focus();
         return;
       }
       error.textContent = errors[body.hata] ?? errors.bozuk_istek;
